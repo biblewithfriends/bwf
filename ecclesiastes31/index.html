@@ -6698,7 +6698,9 @@ function bindPlanView() {
    Projects, the timer, sections and the link are saved as records/settings,
    so they sync through the Records sheet with no backend change.
    ===================================================================== */
-REALMS.living.views.push(['projects', 'Projects', 'sprout']);
+REALMS.living.views.unshift(['projects', 'Projects', 'sprout']);   // Projects is the first page of Living
+const __goRealm = goRealm;
+goRealm = function (r) { if (r === 'living') { setView('projects'); window.scrollTo({ top: 0 }); return; } __goRealm(r); };
 ALL_VIEWS.push('projects');
 
 /* ------------------------------ Projects ------------------------------ */
