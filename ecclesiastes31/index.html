@@ -2555,14 +2555,15 @@ const SYNC_INTERVAL_MS = 60000;   // plus right after every change and whenever 
 const SINCE_KEY = 'ts_since_v1';
 
 const DEFAULT_CATEGORIES = [
-  "Campus Work (CW)", "Gospelizing (GP)", "Lord's Day (LD)", "Prayer Mtg (PM)", "Coordination Mtg (CM)",
-  "Fellowship / Mutual Shepherding (MS)", "Small Group Mtg (VG)", "Truth Pursuit (TP)", "Personal Time with the Lord (PTL)"
+  "Lord's Day (LD)", "Prayer (PR)", "Personal Time with the Lord (PTL)", "Truth Pursuit (TP)", "Bible Reading (BR)"
 ];
+// Starting nesting for a new sheet: Bible Reading sits under Truth Pursuit.
+const DEFAULT_TAG_PARENTS = { "Bible Reading (BR)": "Truth Pursuit (TP)" };
 const TAG_HEX = {
   "Campus Work (CW)": '#8b5cf6', "Gospelizing (GP)": '#10b981', "Lord's Day (LD)": '#f59e0b',
   "Prayer Mtg (PM)": '#3b82f6', "Coordination Mtg (CM)": '#6366f1', "Fellowship / Mutual Shepherding (MS)": '#a855f7',
   "Small Group Mtg (VG)": '#f43f5e', "Truth Pursuit (TP)": '#14b8a6', "Personal Time with the Lord (PTL)": '#0ea5e9',
-  "Body Life (BL)": '#ea580c'
+  "Body Life (BL)": '#ea580c', "Prayer (PR)": '#3b82f6', "Bible Reading (BR)": '#0d9488'
 };
 const PALETTE = ['#ea580c', '#0891b2', '#65a30d', '#db2777', '#ca8a04', '#7c3aed', '#0d9488', '#dc2626', '#2563eb', '#9333ea', '#16a34a', '#c026d3'];
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -2588,8 +2589,8 @@ const realEntries = () => entries.filter(e => !isSample(e.id));
 // Sample data: a believable but random full-timer week pattern over the last 16 weeks (preview only, never stored).
 // A new random set is made every time it's switched on.
 function buildSampleEntries() {
-  const ALIAS = { MR: 'PTL', BR: 'TP', PA: 'MS' };   // morning revival, Bible reading, physical activity
-  const pick = (code, i) => findTag(code) || findTag(ALIAS[code]) || categories[i % Math.max(1, categories.length)] || 'Sample';
+  const ALIAS = { MR: 'PTL', BR: 'TP', PM: 'PR' };   // morning revival, Bible reading, physical activity
+  const pick = (code, i) => findTag(code) || findTag(ALIAS[code]) || null;
   const rnd = Math.random, chance = p => rnd() < p, one = a => a[Math.floor(rnd() * a.length)];
   const between = (a, b, step = 15) => a + step * Math.floor(rnd() * ((b - a) / step + 1));
   const hm = m => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
@@ -2617,7 +2618,7 @@ function buildSampleEntries() {
     const busy = [];
     if (chance(.06)) continue;                                   // the odd day off
     kinds.forEach((k, i) => {
-      if (!k.days.includes(d.getDay()) || !chance(k.p)) return;
+      if (!pick(k.code, i) || !k.days.includes(d.getDay()) || !chance(k.p)) return;
       const s = between(k.start[0], k.start[1]), mins = between(k.dur[0], k.dur[1], 5);
       if (s + mins > 1435 || busy.some(([a, b]) => s < b && s + mins > a)) return;   // keep the day realistic: no overlaps
       if (back === 0 && s + mins > nowMin) return;                // nothing in the future today
@@ -4233,7 +4234,7 @@ const spiritHex = () => isDark() ? '#34d399' : '#047857';
 // Tags that count as "Walking with the Lord" time (chosen in Settings › Tags; synced with Body settings).
 function walkTags() {
   const r = recs.bodycfg && !recs.bodycfg.deleted ? recs.bodycfg.walkTags : null;
-  return Array.isArray(r) ? r.filter(t => categories.includes(t)) : ['PTL', 'TP', 'PM', 'LD'].map(findTag).filter(Boolean);
+  return Array.isArray(r) ? r.filter(t => categories.includes(t)) : ['LD', 'PR', 'PTL', 'TP', 'PM'].map(findTag).filter(Boolean);
 }
 const isWalk = tag => !!walkSource(tag);
 const hasText = j => j && ['dealings', 'operating', 'calling'].some(k => String(j[k] || '').trim());
@@ -5528,9 +5529,9 @@ const realChartViews = () => Array.isArray(cfg().chartViews) ? cfg().chartViews 
 function sampleChartViews() {
   const t = c => findTag(c);
   return [{ id: 'sample_view', name: 'Truth Pursuit (sample)', sample: true, rest: 'other', groups: [
-    { name: 'Truth Pursuit', tags: [t('TP'), t('CW')].filter(Boolean) },
+    { name: 'Truth Pursuit', tags: [t('TP'), t('BR'), t('CW')].filter(Boolean) },
     { name: 'Shepherding', tags: [t('MS'), t('VG')].filter(Boolean) },
-    { name: 'Meetings', tags: [t('LD'), t('PM'), t('CM')].filter(Boolean) }
+    { name: 'Meetings', tags: [t('LD'), t('PR'), t('PM'), t('CM')].filter(Boolean) }
   ].filter(g => g.tags.length) }];
 }
 const chartViews = () => sampleOn ? realChartViews().concat(sampleChartViews()) : realChartViews();
@@ -5736,8 +5737,8 @@ const TOUR = [
   { view: 'log', target: ['#entry-form', '#fab-log'], title: 'Log your time', text: 'Pick a tag and the subject fills itself in. Add who was there (names are remembered for next time), a place or Zoom link, and any agenda or notes.' },
   { view: 'log', target: '.toolbar', title: 'Your week', text: 'Everything you logged this week, labeled by week of the month. Use the arrows to look back, or search by subject, person or tag.' },
   { view: 'weekly', target: '.plant-stat', title: 'Your weekly goal grows', text: 'As hours add up, the plant sprouts, leafs out, buds and blooms. Set your own weekly goal in Settings › Preferences.' },
-  { view: 'weekly', target: '.lens-bar', before: () => lsRawSet(LENS_KEY, ''), title: 'Chart views', text: 'Group tags for the charts only, such as Bible reading and Campus Work under “Truth Pursuit”. Your tags never change. A sample view is here for the tour; make your own with “Edit views”.' },
-  { view: 'weekly', target: '.grid-2:has(#wk-pie)', before: () => lsRawSet(LENS_KEY, 'sample_view'), title: 'A sample view in action', text: 'With “Truth Pursuit (sample)” chosen, Truth Pursuit and Campus Work count together, so do the shepherding and meeting tags, and everything else becomes “Other”. The pie and the daily bars both follow the view.' },
+  { view: 'weekly', target: '.lens-bar', before: () => lsRawSet(LENS_KEY, ''), title: 'Chart views', text: 'Group tags for the charts only, such as Truth Pursuit and Bible Reading together. Your tags never change. A sample view is here for the tour; make your own with “Edit views”.' },
+  { view: 'weekly', target: '.grid-2:has(#wk-pie)', before: () => lsRawSet(LENS_KEY, 'sample_view'), title: 'A sample view in action', text: 'With “Truth Pursuit (sample)” chosen, Truth Pursuit and Bible Reading count together, so do the meeting tags, and everything else becomes “Other”. The pie and the daily bars both follow the view.' },
   { view: 'monthly', target: '.card:has(#mo-accum)', before: () => lsRawSet(LENS_KEY, 'sample_view'), title: 'Hours adding up', text: 'Monthly and Annual show how each group’s hours accumulate. Tap “By tag” any time to go back to the normal view.' },
   { view: 'plan', target: '.planner-scroll', before: () => { ui.planMode = 'week'; }, title: 'The planner', text: 'Tap an empty time in the past to log it, or in the future to make a plan. Plans can repeat weekly and appear in your Google Calendar, with a Join button for Zoom links.' },
   { view: 'annual', target: '.track.lg', title: 'The year at a glance', text: 'Your yearly outlook grows like a vine toward your goal. Monthly and Annual pages also show accumulated hours as line charts.' },
@@ -6338,7 +6339,7 @@ function bindBodyConfirm() {
 // in totals, charts, filters and the Walking with the Lord goal. The nesting is saved with your settings
 // (synced through the Records sheet), so the backend script is unchanged.
 const TOP_LABEL = 'Top level (not nested)';
-function tagParentsMap() { const m = cfg().tagParents; return m && typeof m === 'object' ? m : {}; }
+function tagParentsMap() { const m = cfg().tagParents; return m && typeof m === 'object' ? m : DEFAULT_TAG_PARENTS; }
 // Every tag above this one, nearest first. A broken or looping chain is cut where it breaks.
 function tagAncestors(t) {
   const m = tagParentsMap(), out = [], seen = new Set([t]);
