@@ -976,6 +976,88 @@ input, textarea, select { scroll-margin-top: 96px; scroll-margin-bottom: 120px; 
 .scale .lv cite { font-family: var(--sans); font-style: normal; font-size: 11.5px; color: var(--faint); white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ==== v4: Projects, timer, planned vs logged, Sunday review, sections, private link ==== */
+.proj-lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+@media (max-width: 700px) { .proj-lanes { grid-template-columns: 1fr; gap: 12px; } }
+.proj-lane { background: var(--surface-2); border-radius: var(--radius); padding: 14px; min-height: 120px; }
+.proj-lane-head { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-weight: 600; font-size: 15px; }
+.proj-lane-head .ic { color: var(--accent); }
+.proj-lane-head .count { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--muted); background: var(--surface); border-radius: 99px; padding: 2px 9px; }
+.proj-lane-sub { font-size: 12px; color: var(--muted); margin: -8px 0 12px; }
+.proj-card { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--c, var(--accent)); border-radius: var(--radius-sm); padding: 11px 12px; margin: 0 0 9px; cursor: pointer; }
+.proj-card:hover { border-color: var(--border-strong); border-left-color: var(--c, var(--accent)); }
+.proj-card h4 { margin: 0 0 6px; font-size: 14.5px; font-weight: 600; line-height: 1.35; }
+.proj-card p { margin: 0 0 8px; font-size: 13px; color: var(--muted); line-height: 1.45; white-space: pre-line; }
+.proj-card .proj-foot { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.proj-card .proj-foot .chip { margin-right: auto; }
+.proj-card .btn-icon { width: 32px; height: 32px; }
+.proj-card.bloomed h4 { color: var(--muted); }
+.proj-empty { font-size: 13px; color: var(--faint); text-align: center; padding: 14px 6px; border: 1.5px dashed var(--border-strong); border-radius: var(--radius-sm); }
+.proj-when { font-size: 12px; color: var(--muted); }
+
+.fab-timer { display: none; }
+@media (min-width: 0px) {
+  html[data-page="log"] .fab-timer, html[data-page="living"] .fab-timer, html[data-page="plan"] .fab-timer {
+    display: inline-flex; align-items: center; gap: 6px; position: fixed; right: 150px; bottom: 28px; z-index: 25; height: 54px; padding: 0 20px 0 16px;
+    border-radius: 99px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--accent); font: 600 15px var(--sans); cursor: pointer; box-shadow: var(--shadow); }
+}
+@media (max-width: 900px) {
+  html[data-page="log"] .fab-timer, html[data-page="living"] .fab-timer, html[data-page="plan"] .fab-timer {
+    right: 124px; bottom: calc(86px + env(safe-area-inset-bottom)); height: 52px; padding: 0 16px 0 13px; }
+}
+html.timer-on .fab-timer { display: none !important; }
+.fab-timer .ic { width: 20px; height: 20px; stroke-width: 2.4; }
+.timer-bar { position: sticky; top: calc(61px + env(safe-area-inset-top)); z-index: 16; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
+  padding: 10px 16px; background: var(--accent); color: var(--accent-text); font-size: 14px; }
+.timer-bar .t-dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; animation: tpulse 1.6s ease-in-out infinite; }
+@keyframes tpulse { 50% { opacity: .3; } }
+.timer-bar .t-time { font: 600 20px var(--sans); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.timer-bar .t-what { opacity: .92; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.timer-bar .btn { height: 32px; background: var(--accent-text); color: var(--accent); border: 0; }
+.timer-bar .btn-ghost { background: transparent; color: var(--accent-text); border: 1px solid currentColor; opacity: .85; }
+
+.pvl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name val" "bars bars"; align-items: center; gap: 4px 12px; padding: 9px 0; }
+.pvl-name { grid-area: name; } .pvl-val { grid-area: val; } .pvl-bars { grid-area: bars; }
+.pvl-row + .pvl-row { border-top: 1px solid var(--border); }
+.pvl-name { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pvl-bars .track + .track { margin-top: 2px; }
+.pvl-bars .track.planned > div { opacity: .35; }
+.pvl-val { font-size: 13px; color: var(--muted); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pvl-val b { color: var(--text); font-weight: 600; }
+.pvl-key { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+.pvl-key i { display: inline-block; width: 18px; height: 6px; border-radius: 3px; background: var(--accent); margin-right: 6px; vertical-align: 1px; }
+.pvl-key i.light { opacity: .35; }
+.pvl-sum { font-size: 14px; color: var(--muted); margin: -4px 0 10px; }
+
+.review-card { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: space-between; }
+.review-card p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+.review-card.due { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: var(--accent-softer); }
+.rv-steps { display: flex; gap: 6px; margin: 0 0 18px; }
+.rv-steps span { flex: 1; height: 5px; border-radius: 3px; background: var(--surface-3); }
+.rv-steps span.on { background: var(--accent); }
+.rv-eyebrow { font-size: 12px; color: var(--muted); text-transform: none; margin: 0 0 4px; }
+.rv-title { font-family: var(--serif); font-size: 22px; font-weight: 600; margin: 0 0 14px; }
+.rv-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+.rv-stat { background: var(--surface-2); border-radius: var(--radius-sm); padding: 12px; }
+.rv-stat b { display: block; font-size: 22px; font-weight: 600; }
+.rv-stat span { font-size: 12.5px; color: var(--muted); }
+.rv-list { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
+.rv-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-left: 4px solid var(--c, var(--accent)); border-radius: var(--radius-sm); }
+.rv-item .grow { flex: 1; min-width: 0; font-size: 14px; }
+.rv-item .grow small { display: block; color: var(--muted); font-size: 12px; }
+.rv-item .btn { height: 32px; flex: none; }
+.rv-note { font-size: 13.5px; color: var(--muted); margin: 0 0 12px; line-height: 1.5; }
+.rv-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
+
+.tree-chip { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; height: 30px; padding: 0 11px; border-radius: 99px; text-decoration: none;
+  background: var(--accent-soft); color: var(--accent); font: 600 13px var(--sans); white-space: nowrap; flex: none; }
+.tree-chip:hover { background: color-mix(in srgb, var(--accent) 20%, var(--surface)); }
+.tree-chip .ic { width: 16px; height: 16px; }
+@media (max-width: 900px) { .tree-chip span { display: none; } .tree-chip { padding: 0 8px; } }
+.sec-row { display: flex; align-items: center; gap: 10px; }
+.preview-bar { background: #fde68a; color: #422006; text-align: center; font-size: 13px; padding: 7px 12px; }
+#review-body h3.rv-title { text-transform: none; letter-spacing: -.01em; font-size: 22px; color: var(--text); }
 </style>
 </head>
 <body>
@@ -1019,6 +1101,14 @@ input, textarea, select { scroll-margin-top: 96px; scroll-margin-bottom: 120px; 
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
     <symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5.2 3.1a.5.5 0 0 0 .8-.4V8.3a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
     <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5-12-7.5Z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-seed" viewBox="0 0 24 24"><path d="M12 20c-4.4 0-7-3-7-7 0-5 7-9 7-9s7 4 7 9c0 4-2.6 7-7 7Z"/><path d="M12 20v-7"/></symbol>
+    <symbol id="i-flower" viewBox="0 0 24 24"><circle cx="12" cy="8" r="2.2"/><path d="M12 5.8c0-2 1-3.3 2.4-3.3 1.4 0 2 1.6 1.2 3.1M14.2 8c2 0 3.3 1 3.3 2.4 0 1.4-1.6 2-3.1 1.2M12 10.2c0 2-1 3.3-2.4 3.3-1.4 0-2-1.6-1.2-3.1M9.8 8c-2 0-3.3-1-3.3-2.4 0-1.4 1.6-2 3.1-1.2"/><path d="M12 10.5V21"/><path d="M12 17c-2.5 0-4-1.4-4-3.5 2.4 0 4 1.3 4 3.5Z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 21v-6"/><path d="M12 15c-4.5 0-7-2.4-7-5.6 0-2.6 1.8-4.4 4-4.8C9.6 3.1 10.7 2.5 12 2.5s2.4.6 3 2.1c2.2.4 4 2.2 4 4.8 0 3.2-2.5 5.6-7 5.6Z"/><path d="M12 15l-3-3M12 13l3-3"/><path d="M8.5 21h7"/></symbol>
+    <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
   </defs>
 </svg>
 
@@ -1030,6 +1120,7 @@ input, textarea, select { scroll-margin-top: 96px; scroll-margin-bottom: 120px; 
         <div class="brand-name">Ecclesiastes 3:1</div>
         <div class="brand-sub">For everything there is a season, and a time for every purpose under heaven</div>
       </div>
+      <a class="tree-chip hidden" id="tree-chip" href="#" target="_blank" rel="noopener" title="My tree"><svg class="ic"><use href="#i-tree"/></svg><span>My tree</span></a>
     </div>
     <nav class="tabs" aria-label="Spirit, Heart and Body">
       <button data-realm="spirit"><svg class="ic sm"><use href="#i-flame"/></svg>Spirit<span class="badge badge-log hidden"></span></button>
@@ -1047,6 +1138,13 @@ input, textarea, select { scroll-margin-top: 96px; scroll-margin-bottom: 120px; 
   </div>
 </header>
 
+<div class="timer-bar hidden" id="timer-bar" role="status">
+  <span class="t-dot" aria-hidden="true"></span>
+  <span class="t-what" id="timer-what">Now logging</span>
+  <span class="t-time" id="timer-time">0:00:00</span>
+  <button class="btn btn-sm" id="timer-stop"><svg class="ic sm"><use href="#i-stop"/></svg>Stop and log</button>
+  <button class="btn btn-sm btn-ghost" id="timer-cancel" aria-label="Discard timer">Discard</button>
+</div>
 <div class="sample-bar hidden" id="sample-bar" role="status">
   <span id="sample-text">Showing sample data. Nothing is saved, synced or added to your calendar.</span>
   <button class="btn btn-sm hidden" id="tour-replay">Replay the tour</button>
@@ -1154,6 +1252,8 @@ input, textarea, select { scroll-margin-top: 96px; scroll-margin-bottom: 120px; 
         </div>
       </div>
     </div>
+    <div class="card" id="wk-pvl-card"><h3 class="card-title">Planned vs logged</h3><p class="pvl-sum" id="wk-pvl-sum"></p><div id="wk-pvl"></div>
+      <div class="pvl-key"><span><i class="light"></i>Planned</span><span><i></i>Logged</span></div></div>
     <button type="button" class="btn btn-sm wk-to-plan" data-view="plan"><svg class="ic sm"><use href="#i-calendar"/></svg>Open the planner</button>
   </section>
 
@@ -1376,12 +1476,22 @@ input, textarea, select { scroll-margin-top: 96px; scroll-margin-bottom: 120px; 
         <button class="btn-icon bordered" data-lwnav="1" aria-label="Next week"><svg class="ic"><use href="#i-right"/></svg></button>
       </div>
     </div>
+    <div class="card review-card" id="lw-review"></div>
     <div class="stats" id="lw-stats"></div>
     <div class="card"><h3 class="card-title">What to pursue more next week</h3><div id="lw-rec"></div></div>
     <div class="grid-2">
       <div class="card"><h3 class="card-title">Day by day</h3><div class="chart"><canvas id="lw-chart"></canvas></div></div>
       <div class="card"><h3 class="card-title">What He was calling out</h3><div id="lw-calls"></div></div>
     </div>
+  </section>
+
+  <!-- ============ LIVING · PROJECTS ============ -->
+  <section class="view hidden" id="view-projects">
+    <div class="page-head">
+      <div><p class="eyebrow">Living</p><h1 class="page-title">Projects</h1><p class="page-sub">Plant an idea, help it grow, and see it bloom</p></div>
+      <button class="btn btn-sm btn-primary" id="proj-new"><svg class="ic sm"><use href="#i-plus"/></svg>New project</button>
+    </div>
+    <div class="proj-lanes" id="proj-lanes"></div>
   </section>
 </main>
 
@@ -1391,6 +1501,7 @@ input, textarea, select { scroll-margin-top: 96px; scroll-margin-bottom: 120px; 
   <button data-realm="body"><svg class="ic"><use href="#i-activity"/></svg>Body</button>
   <button data-realm="living"><svg class="ic"><use href="#i-sun"/></svg>Living</button>
 </nav>
+<button class="fab-timer" id="fab-timer" aria-label="Start a timer" title="Start a timer"><svg class="ic"><use href="#i-play"/></svg>Start</button>
 <button class="fab" id="fab-log" aria-label="Log activity" title="Log activity"><svg class="ic"><use href="#i-plus"/></svg>Log</button>
 
 <!-- ============ SETTINGS & DATA ============ -->
@@ -1451,6 +1562,17 @@ input, textarea, select { scroll-margin-top: 96px; scroll-margin-bottom: 120px; 
         <p class="hint" style="margin-top:8px"><b>Deleting works both ways for plans:</b> delete a plan in the app or in Timesheet Plans and it disappears from the other. Deleting one week of a repeating plan in the calendar counts as “Didn’t happen” for that week. To change the time of a repeating plan, edit it in the app. Logged entries are deleted in the app only, so a stray tap in your calendar can never erase your hours.</p>
         <p class="hint" style="margin-top:8px">With <b>Auto-log</b> on you can work from your calendar alone: add an event to Timesheet Plans (put the tag code in the title, like “CM with Isaac”), delete or drag it if plans change, and once it ends it’s logged automatically and moves to Timesheet Log with a ✓.</p>
       </details>
+    </section>
+
+    <section class="set-sec" id="sec-sections">
+      <h3>Sections &amp; private link</h3>
+      <p class="hint">Choose which parts of the app you see. Hidden sections keep all their data.</p>
+      <div class="switch-row"><div class="sw-text"><b>Spirit</b><span>Planner, Daily log, Weekly, Monthly, Annual</span></div><label class="switch"><input type="checkbox" data-realmsw="spirit" aria-label="Show Spirit"><i></i></label></div>
+      <div class="switch-row"><div class="sw-text"><b>Heart</b><span>Journal and conscience</span></div><label class="switch"><input type="checkbox" data-realmsw="heart" aria-label="Show Heart"><i></i></label></div>
+      <div class="switch-row"><div class="sw-text"><b>Body</b><span>Food, training and Apple Health</span></div><label class="switch"><input type="checkbox" data-realmsw="body" aria-label="Show Body"><i></i></label></div>
+      <div class="switch-row"><div class="sw-text"><b>Living</b><span>Today, This week and Projects</span></div><label class="switch"><input type="checkbox" data-realmsw="living" aria-label="Show Living"><i></i></label></div>
+      <label class="field" style="margin-top:14px"><span>My tree link <em>· optional</em></span><input type="url" id="set-tree" placeholder="https://claude.ai/artifact/…" autocomplete="off" spellcheck="false"></label>
+      <p class="hint">Adds a “My tree” button at the top. It's saved in your own Google Sheet, so it only appears when the app is connected to your sheet. Nobody else's copy shows it.</p>
     </section>
 
     <section class="set-sec">
@@ -1537,6 +1659,46 @@ input, textarea, select { scroll-margin-top: 96px; scroll-margin-bottom: 120px; 
     <section class="set-sec">
       <button class="btn btn-danger-ghost" id="clear-all"><svg class="ic sm"><use href="#i-trash"/></svg>Clear all entries</button>
     </section>
+  </div>
+</dialog>
+
+
+<dialog id="proj-dlg" class="sheet" aria-labelledby="proj-dlg-title">
+  <div class="sheet-inner">
+    <div class="sheet-head"><h2 class="sheet-title" id="proj-dlg-title">New project</h2><button class="btn-icon" data-pclose aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <form class="set-sec" id="proj-form" novalidate>
+      <label class="field"><span>Next step</span><input type="text" id="pj-title" placeholder="e.g., Read Romans 8 with notes" autocomplete="off" required></label>
+      <label class="field"><span>Tag</span><select id="pj-tag"></select></label>
+      <label class="field"><span>Stage</span><select id="pj-stage"><option value="seed">Seed: an idea, not started</option><option value="sprout">Sprout: growing now</option><option value="bloom">Bloom: done</option></select></label>
+      <label class="field"><span>Notes <em>· optional</em></span><textarea id="pj-notes" rows="3" placeholder="Anything to remember"></textarea></label>
+      <div class="btn-row" style="justify-content:space-between">
+        <button type="button" class="btn btn-danger hidden" id="pj-del"><svg class="ic sm"><use href="#i-trash"/></svg>Delete</button>
+        <div class="btn-row" style="margin:0;margin-left:auto">
+          <button type="button" class="btn hidden" id="pj-sched"><svg class="ic sm"><use href="#i-calendar"/></svg>Schedule</button>
+          <button type="submit" class="btn btn-primary"><svg class="ic sm"><use href="#i-check"/></svg>Save</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="timer-dlg" class="ask" aria-labelledby="timer-dlg-title">
+  <div class="ask-inner">
+    <h3 id="timer-dlg-title">Start a timer</h3>
+    <p style="margin:0 0 12px">When you stop it, the time goes into a new log entry for you to check and save.</p>
+    <label class="field"><span>Tag</span><select id="tm-tag"></select></label>
+    <label class="field"><span>Subject <em>· optional</em></span><input type="text" id="tm-subj" placeholder="Fills in from the tag" autocomplete="off"></label>
+    <div class="btn-row end">
+      <button class="btn" id="tm-cancel">Cancel</button>
+      <button class="btn btn-primary" id="tm-go"><svg class="ic sm"><use href="#i-play"/></svg>Start</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="review-dlg" class="sheet" aria-labelledby="review-dlg-title">
+  <div class="sheet-inner">
+    <div class="sheet-head"><h2 class="sheet-title" id="review-dlg-title">Sunday review</h2><button class="btn-icon" data-rclose aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="set-sec" id="review-body"></div>
   </div>
 </dialog>
 
@@ -6066,7 +6228,7 @@ function plannerNav(dir) {
 /* ------------------------------ Settings tabs ------------------------------ */
 function setupSettingsTabs() {
   const head = $('#settings .sheet-head');
-  const groupOf = h => /tour|google sheet|plans/i.test(h) ? 'setup' : /preferences|tags/i.test(h) ? 'spirit' : /^body/i.test(h) ? 'body' : 'data';
+  const groupOf = h => /tour|google sheet|plans|sections/i.test(h) ? 'setup' : /preferences|tags/i.test(h) ? 'spirit' : /^body/i.test(h) ? 'body' : 'data';
   $$('#settings .set-sec').forEach(sec => { sec.dataset.sgroup = groupOf((sec.querySelector('h3') || {}).textContent || ''); });
   const bar = document.createElement('div');
   bar.className = 'set-tabs';
@@ -6529,6 +6691,320 @@ function bindPlanView() {
   });
 }
 
+
+/* =====================================================================
+   v4: Projects board, start/stop timer, planned vs logged, Sunday review,
+   choose sections, and a private link to your tree.
+   Projects, the timer, sections and the link are saved as records/settings,
+   so they sync through the Records sheet with no backend change.
+   ===================================================================== */
+REALMS.living.views.push(['projects', 'Projects', 'sprout']);
+ALL_VIEWS.push('projects');
+
+/* ------------------------------ Projects ------------------------------ */
+const PROJ_STAGES = [
+  ['seed', 'Seed', 'seed', 'Ideas, not started'],
+  ['sprout', 'Sprout', 'sprout', 'Growing now'],
+  ['bloom', 'Bloom', 'flower', 'Done in the last 30 days']
+];
+const projList = () => recList('project');
+function sampleProjects() {
+  const t = c => findTag(c) || categories[0] || '';
+  const ago = n => new Date(Date.now() - n * 864e5).toISOString();
+  return [
+    { id: 'sample_proj_1', kind: 'project', date: '', title: 'Start a prayer list for the week', tag: t('PR'), stage: 'seed', notes: '', createdAt: ago(3) },
+    { id: 'sample_proj_2', kind: 'project', date: '', title: 'Memorize Romans 8:6', tag: t('BR'), stage: 'seed', notes: '', createdAt: ago(1) },
+    { id: 'sample_proj_3', kind: 'project', date: '', title: 'Read Romans 8 with the footnotes', tag: t('BR'), stage: 'sprout', notes: 'Two chapters a day', createdAt: ago(6) },
+    { id: 'sample_proj_4', kind: 'project', date: '', title: 'Write this week’s statement', tag: t('TP'), stage: 'sprout', notes: '', createdAt: ago(4) },
+    { id: 'sample_proj_5', kind: 'project', date: '', title: 'Finish lesson 6 quiz', tag: t('TP'), stage: 'bloom', notes: '', createdAt: ago(9), bloomedAt: ago(2) }
+  ];
+}
+const __buildSampleRecs = buildSampleRecs;
+buildSampleRecs = function () { return __buildSampleRecs().concat(sampleProjects()); };
+
+function projCard(p) {
+  const hex = p.tag ? tagHex(p.tag) : 'var(--border-strong)';
+  const i = PROJ_STAGES.findIndex(s => s[0] === p.stage);
+  const back = i > 0 ? `<button class="btn-icon" data-pjmove="${esc(p.id)}:-1" aria-label="Move back to ${PROJ_STAGES[i - 1][1]}" title="Move to ${PROJ_STAGES[i - 1][1]}">${icon('arrow-l', 'sm')}</button>` : '';
+  const fwd = i < 2 ? `<button class="btn-icon" data-pjmove="${esc(p.id)}:1" aria-label="Move to ${PROJ_STAGES[i + 1][1]}" title="Move to ${PROJ_STAGES[i + 1][1]}">${icon('arrow-r', 'sm')}</button>` : '';
+  const sched = p.stage !== 'bloom' ? `<button class="btn-icon" data-pjsched="${esc(p.id)}" aria-label="Schedule in the Planner" title="Schedule in the Planner">${icon('calendar', 'sm')}</button>` : '';
+  const when = p.stage === 'bloom' && p.bloomedAt ? `<span class="proj-when">Bloomed ${fmtStamp(p.bloomedAt)}</span>` : '';
+  return `<div class="proj-card${p.stage === 'bloom' ? ' bloomed' : ''}" style="--c:${hex}" data-pjopen="${esc(p.id)}">
+    <h4>${esc(p.title)}</h4>${p.notes ? `<p>${esc(p.notes)}</p>` : ''}
+    <div class="proj-foot">${p.tag ? `<span class="chip" style="--c:${hex};background:${rgba(hex, .12)}"><i></i><span>${esc(shortTag(p.tag))}</span></span>` : '<span style="margin-right:auto"></span>'}${when}${back}${sched}${fwd}</div></div>`;
+}
+function renderProjects() {
+  const cutoff = Date.now() - 30 * 864e5;
+  const all = projList();
+  $('#proj-lanes').innerHTML = PROJ_STAGES.map(([k, label, ic, sub]) => {
+    let list = all.filter(p => (p.stage || 'seed') === k);
+    if (k === 'bloom') list = list.filter(p => !p.bloomedAt || Date.parse(p.bloomedAt) >= cutoff).sort((a, b) => String(b.bloomedAt).localeCompare(String(a.bloomedAt)));
+    else list.sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+    const empty = k === 'seed' ? 'Plant an idea with “New project”' : k === 'sprout' ? 'Move a seed here when you start it' : 'Finished projects bloom here';
+    return `<div class="proj-lane"><div class="proj-lane-head">${icon(ic)}${label}<span class="count">${list.length}</span></div><p class="proj-lane-sub">${sub}</p>
+      ${list.length ? list.map(projCard).join('') : `<div class="proj-empty">${empty}</div>`}</div>`;
+  }).join('');
+}
+function openProject(id, stage = 'seed') {
+  const p = id ? projList().find(x => x.id === id) : null;
+  if (p && isSample(p.id)) return toast('Sample projects can’t be changed. Turn off tour mode to add your own.', true);
+  ui.editingProj = p ? p.id : null;
+  $('#proj-dlg-title').textContent = p ? 'Edit project' : 'New project';
+  $('#pj-title').value = p ? p.title : '';
+  const opts = categories.slice(); if (p && p.tag && !opts.includes(p.tag)) opts.push(p.tag);
+  $('#pj-tag').innerHTML = '<option value="">No tag</option>' + orderedTags(opts).map(t => tagOpt(t, opts)).join('');
+  $('#pj-tag').value = p ? (p.tag || '') : '';
+  $('#pj-stage').value = p ? (p.stage || 'seed') : stage;
+  $('#pj-notes').value = p ? (p.notes || '') : '';
+  $('#pj-del').classList.toggle('hidden', !p);
+  $('#pj-sched').classList.toggle('hidden', !p || p.stage === 'bloom');
+  $('#proj-dlg').showModal();
+  setTimeout(() => $('#pj-title').focus({ preventScroll: true }), 60);
+}
+function saveProject(e) {
+  e.preventDefault();
+  const title = $('#pj-title').value.trim();
+  if (!title) { toast('Give the project a next step first.', true); return $('#pj-title').focus(); }
+  const old = ui.editingProj ? projList().find(x => x.id === ui.editingProj) : null;
+  const stage = $('#pj-stage').value;
+  const rec = { ...(old || { id: newId('proj'), kind: 'project', date: '', createdAt: new Date().toISOString() }),
+    title, tag: $('#pj-tag').value, stage, notes: $('#pj-notes').value.trim() };
+  if (stage === 'bloom' && (!old || old.stage !== 'bloom')) rec.bloomedAt = new Date().toISOString();
+  if (stage !== 'bloom') delete rec.bloomedAt;
+  if (!recPut(rec)) return;
+  $('#proj-dlg').close(); renderProjects(); syncSoon();
+  toast(old ? 'Project saved.' : 'Project planted.');
+}
+function moveProject(id, dir) {
+  const p = projList().find(x => x.id === id); if (!p) return;
+  if (isSample(p.id)) return toast('Sample projects can’t be changed. Turn off tour mode to add your own.', true);
+  const i = Math.max(0, Math.min(2, PROJ_STAGES.findIndex(s => s[0] === (p.stage || 'seed')) + dir));
+  const stage = PROJ_STAGES[i][0];
+  const rec = { ...p, stage };
+  if (stage === 'bloom') rec.bloomedAt = new Date().toISOString(); else delete rec.bloomedAt;
+  if (!recPut(rec)) return;
+  renderProjects(); if ($('#review-dlg').open) renderReview(); syncSoon();
+  toast(stage === 'bloom' ? 'It bloomed.' : stage === 'sprout' ? 'Growing now.' : 'Back to seed.');
+}
+function scheduleProject(id, date) {
+  const p = projList().find(x => x.id === id); if (!p) return;
+  $$('dialog[open]').forEach(d => d.close());
+  openPlanForm(null, { title: p.title, date: date || todayISO() });
+  if (p.tag && categories.includes(p.tag)) $('#p-tag').value = p.tag;
+  if (p.notes) $('#p-notes').value = p.notes;
+}
+function deleteProject() {
+  const id = ui.editingProj; if (!id) return;
+  ask({ title: 'Delete this project?', message: 'Plans you already scheduled from it stay in the Planner.', confirmText: 'Delete', danger: true }).then(ok => {
+    if (!ok) return;
+    recDel(id); $('#proj-dlg').close(); renderProjects(); syncSoon(); toast('Project deleted.');
+  });
+}
+
+/* ------------------------------ Timer ------------------------------ */
+const timerState = () => { const t = cfg().timer; return t && t.start && !isNaN(Date.parse(t.start)) ? t : null; };
+let timerTick = null;
+function fmtClock(sec) { sec = Math.max(0, Math.floor(sec)); return `${Math.floor(sec / 3600)}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}`; }
+function renderTimer() {
+  const t = timerState();
+  document.documentElement.classList.toggle('timer-on', !!t);
+  $('#timer-bar').classList.toggle('hidden', !t);
+  clearInterval(timerTick); timerTick = null;
+  if (!t) return;
+  $('#timer-what').textContent = `Now logging · ${t.subject || (t.tag ? shortTag(t.tag) : 'Untagged')}`;
+  const tick = () => { $('#timer-time').textContent = fmtClock((Date.now() - Date.parse(t.start)) / 1000); };
+  tick(); timerTick = setInterval(tick, 1000);
+}
+function openTimer() {
+  if (timerState()) return toast('A timer is already running.', true);
+  const opts = categories.slice();
+  $('#tm-tag').innerHTML = orderedTags(opts).map(t => tagOpt(t, opts)).join('');
+  const last = lsRaw(LAST_TAG_KEY); if (categories.includes(last)) $('#tm-tag').value = last;
+  $('#tm-subj').value = '';
+  $('#timer-dlg').showModal();
+}
+function startTimer() {
+  const tag = $('#tm-tag').value, subject = $('#tm-subj').value.trim();
+  saveCfg({ timer: { start: new Date().toISOString(), tag, subject } });
+  $('#timer-dlg').close(); renderTimer(); toast('Timer started.');
+}
+const hhmm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function stopTimer() {
+  const t = timerState(); if (!t) return;
+  const s = new Date(t.start), e = new Date();
+  if (e - s < 60000) { saveCfg({ timer: null }); renderTimer(); return toast('Under a minute, so nothing was logged.'); }
+  saveCfg({ timer: null }); renderTimer();
+  openNewEntry();
+  const tb = $('[data-mode="times"]'); if (tb && !tb.classList.contains('on')) tb.click();
+  $('#f-date').value = isoDate(s);
+  if (t.tag && categories.includes(t.tag)) { $('#f-tag').value = t.tag; $('#f-tag').dispatchEvent(new Event('change', { bubbles: true })); }
+  if (t.subject) $('#f-subject').value = t.subject;
+  $('#f-start').value = hhmm(s); $('#f-end').value = hhmm(e);
+  ['#f-start', '#f-end'].forEach(x => $(x).dispatchEvent(new Event('input', { bubbles: true })));
+  toast(`Timer stopped at ${fmtDur(Math.round((e - s) / 60000))}. Check it and save.`);
+}
+async function discardTimer() {
+  const ok = await ask({ title: 'Discard this timer?', message: 'Nothing will be logged.', confirmText: 'Discard', danger: true });
+  if (!ok) return; saveCfg({ timer: null }); renderTimer();
+}
+
+/* ------------------------------ Planned vs logged ------------------------------ */
+function renderPvl() {
+  const days = weekDays(ui.sumWeek), first = isoDate(days[0]), last = isoDate(days[6]);
+  const planned = {}, logged = {};
+  const key = t => t ? topTag(t) : '';
+  occurrencesBetween(first, last).filter(o => o.status !== 'skipped').forEach(o => { const k = key(o.plan.tag); planned[k] = (planned[k] || 0) + o.mins; });
+  entries.filter(e => e.date >= first && e.date <= last).forEach(e => { const k = key(e.tag); logged[k] = (logged[k] || 0) + (e.totalMinutes || 0); });
+  if (sampleOn && !planList().length) Object.keys(logged).forEach((k, i) => { planned[k] = Math.max(30, Math.round(logged[k] * [1.25, 0.9, 1.4, 1, 1.15][i % 5] / 30) * 30); });   // tour mode: sample plans
+  const tops = orderedTags(categories).filter(t => !tagParent(t));
+  const keys = [...tops, ...Object.keys({ ...planned, ...logged }).filter(k => !tops.includes(k))].filter(k => planned[k] || logged[k]);
+  const max = Math.max(1, ...keys.map(k => Math.max(planned[k] || 0, logged[k] || 0)));
+  const pTot = sum(keys, k => planned[k] || 0);
+  const lTot = sum(keys.filter(k => planned[k]), k => Math.min(logged[k] || 0, planned[k] || 0));
+  $('#wk-pvl-sum').textContent = pTot ? `${Math.round(lTot / pTot * 100)}% of planned time was logged (${hrs(lTot)} of ${hrs(pTot)} hrs)` : 'No plans this week yet. Plans from the Planner show up here.';
+  $('#wk-pvl').innerHTML = keys.length ? keys.map(k => {
+    const hex = k ? tagHex(k) : '#9b968a', p = planned[k] || 0, l = logged[k] || 0;
+    return `<div class="pvl-row"><span class="pvl-name">${esc(k ? shortTag(k) : 'Untagged')}</span>
+      <div class="pvl-bars"><div class="track planned"><div style="width:${Math.round(p / max * 100)}%;background:${hex}"></div></div>
+      <div class="track"><div style="width:${Math.round(l / max * 100)}%;background:${hex}"></div></div></div>
+      <span class="pvl-val"><b>${hrs(l)}</b> / ${hrs(p)}h</span></div>`;
+  }).join('') : '<p class="hint">Nothing planned or logged this week.</p>';
+}
+const __renderWeekly = renderWeekly;
+renderWeekly = function () { __renderWeekly(); renderPvl(); };
+
+/* ------------------------------ Sunday review ------------------------------ */
+const reviewWeekStart = () => isoDate(weekDays(0)[0]);
+const reviewDone = () => (cfg().lastReview || '') >= reviewWeekStart();
+const isReviewDay = () => new Date().getDay() === 0;
+function renderReviewCard() {
+  const el = $('#lw-review'); if (!el) return;
+  const due = isReviewDay() && !reviewDone();
+  el.classList.toggle('due', due);
+  el.innerHTML = `<div><h3 class="card-title" style="margin:0">Sunday review</h3><p>${reviewDone() ? 'Done for this week. You can go through it again any time.' : due ? 'It’s Sunday: five minutes to look back and plant next week.' : 'Look back on the past week and plant the next one.'}</p></div>
+    <button class="btn ${due ? 'btn-primary' : ''}" data-review>${icon('sprout', 'sm')}Start review</button>`;
+}
+function reviewData() {
+  const to = todayISO(), from = addDaysIso(to, -6);
+  const list = entries.filter(e => e.date >= from && e.date <= to);
+  const byTop = {}; list.forEach(e => { const k = e.tag ? topTag(e.tag) : ''; byTop[k] = (byTop[k] || 0) + e.totalMinutes; });
+  const top = Object.entries(byTop).sort((a, b) => b[1] - a[1])[0];
+  const occ = occurrencesBetween(from, to).filter(o => o.status !== 'skipped');
+  const done = occ.filter(o => o.status === 'done').length;
+  const bloomed = projList().filter(p => p.stage === 'bloom' && p.bloomedAt && p.bloomedAt.slice(0, 10) >= from);
+  return { total: sum(list, e => e.totalMinutes), walk: walkMins(list), top, occ: occ.length, done, bloomed };
+}
+function renderReview() {
+  const step = ui.rvStep || 1, b = $('#review-body');
+  const steps = `<div class="rv-steps">${[1, 2, 3].map(i => `<span class="${i <= step ? 'on' : ''}"></span>`).join('')}</div>`;
+  const nav = (back, next) => `<div class="rv-nav">${back ? `<button class="btn" data-rvstep="${step - 1}">${icon('arrow-l', 'sm')}Back</button>` : '<span></span>'}${next}</div>`;
+  const item = (p, btns) => `<div class="rv-item" style="--c:${p.tag ? tagHex(p.tag) : 'var(--border-strong)'}"><div class="grow">${esc(p.title)}<small>${esc(p.tag ? shortTag(p.tag) : 'No tag')}</small></div>${btns}</div>`;
+  if (step === 1) {
+    const d = reviewData();
+    b.innerHTML = steps + `<p class="rv-eyebrow">Step 1 of 3 · the past 7 days</p><h3 class="rv-title">What grew</h3>
+      <div class="rv-stats">
+        <div class="rv-stat"><b>${hrs(d.total)}</b><span>hours logged</span></div>
+        <div class="rv-stat"><b>${hrs(d.walk)}</b><span>hours walking with the Lord</span></div>
+        <div class="rv-stat"><b>${d.occ ? d.done + ' / ' + d.occ : '0'}</b><span>plans kept</span></div>
+        <div class="rv-stat"><b>${d.bloomed.length}</b><span>${d.bloomed.length === 1 ? 'project bloomed' : 'projects bloomed'}</span></div>
+      </div>
+      <p class="rv-note">${d.top ? `Most of your time went to <b>${esc(d.top[0] ? shortTag(d.top[0]) : 'untagged entries')}</b> (${hrs(d.top[1])} hrs).` : 'Nothing logged in the past 7 days.'}</p>
+      ${d.bloomed.length ? `<div class="rv-list">${d.bloomed.map(p => item(p, `<span class="proj-when">${icon('flower', 'sm')}</span>`)).join('')}</div>` : ''}` +
+      nav(false, `<button class="btn btn-primary" data-rvstep="2">Next: what’s waiting${icon('arrow-r', 'sm')}</button>`);
+  } else if (step === 2) {
+    const growing = projList().filter(p => p.stage === 'sprout');
+    const due = dueOccurrences().length;
+    b.innerHTML = steps + `<p class="rv-eyebrow">Step 2 of 3</p><h3 class="rv-title">What’s waiting</h3>
+      ${due ? `<p class="rv-note">${plural(due, 'plan is', 'plans are')} still waiting to be confirmed in your log. <button class="btn btn-sm" data-view="log" data-rclose-go>Open the Daily log</button></p>` : ''}
+      <p class="rv-note">${growing.length ? 'These are growing. Did any of them bloom?' : 'Nothing is growing right now.'}</p>
+      <div class="rv-list">${growing.map(p => item(p, `<button class="btn btn-sm" data-pjmove="${esc(p.id)}:1">${icon('flower', 'sm')}Bloomed</button>`)).join('')}</div>` +
+      nav(true, `<button class="btn btn-primary" data-rvstep="3">Next: plant next week${icon('arrow-r', 'sm')}</button>`);
+  } else {
+    const ready = projList().filter(p => p.stage === 'seed' || p.stage === 'sprout');
+    const nextStart = isoDate(weekDays(isReviewDay() && weekStartDay() === 0 ? 0 : 1)[0]);
+    const nextMon = addDaysIso(nextStart, weekStartDay() === 0 ? 1 : 0);
+    ui.rvSchedDate = nextMon;
+    b.innerHTML = steps + `<p class="rv-eyebrow">Step 3 of 3</p><h3 class="rv-title">Plant next week</h3>
+      <p class="rv-note">Pick what you’ll give time to. “Schedule” opens a new plan in the Planner, starting ${esc(fmtShortDate(nextMon))}.</p>
+      <div class="rv-list">${ready.length ? ready.map(p => item(p, `<button class="btn btn-sm" data-pjsched="${esc(p.id)}" data-rvsched>${icon('calendar', 'sm')}Schedule</button>`)).join('') : '<p class="hint">No seeds or sprouts yet. Add some in Living › Projects.</p>'}</div>` +
+      nav(true, `<button class="btn btn-primary" data-rvfinish>${icon('check', 'sm')}Finish review</button>`);
+  }
+}
+function fmtShortDate(iso) { const d = parseDate(iso); return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+function openReview() { ui.rvStep = 1; renderReview(); $('#review-dlg').showModal(); }
+function finishReview() {
+  saveCfg({ lastReview: todayISO() });
+  $('#review-dlg').close(); renderReviewCard(); toast('Review done. Have a good week.');
+}
+const __renderLivingWeek = renderLivingWeek;
+renderLivingWeek = function () { __renderLivingWeek(); renderReviewCard(); };
+
+/* ------------------------------ Sections & private link ------------------------------ */
+const REALM_ORDER = ['spirit', 'heart', 'body', 'living'];
+const hiddenRealms = () => { const h = cfg().hiddenRealms; return Array.isArray(h) ? h.filter(r => REALM_ORDER.includes(r)) : []; };
+const visibleRealms = () => { const v = REALM_ORDER.filter(r => !hiddenRealms().includes(r)); return v.length ? v : ['spirit']; };
+function applySections() {
+  const vis = visibleRealms();
+  $$('button[data-realm]').forEach(b => b.classList.toggle('hidden', !vis.includes(b.dataset.realm)));
+  const bb = $('.bottombar'); if (bb) bb.style.setProperty('grid-template-columns', `repeat(${vis.length}, 1fr)`, 'important');
+  $$('[data-realmsw]').forEach(i => { i.checked = vis.includes(i.dataset.realmsw); });
+  const url = String(cfg().treeUrl || '');
+  const chipEl = $('#tree-chip');
+  if (chipEl) { chipEl.classList.toggle('hidden', !/^https:\/\//.test(url)); chipEl.href = /^https:\/\//.test(url) ? url : '#'; }
+  if ($('#set-tree') && document.activeElement !== $('#set-tree')) $('#set-tree').value = url;
+}
+const __renderRealmNav = renderRealmNav;
+renderRealmNav = function () {
+  const r = realmOf(ui.view);
+  if (!visibleRealms().includes(r)) { const first = visibleRealms()[0]; setTimeout(() => goRealm(first), 0); }
+  __renderRealmNav(); applySections();
+};
+function toggleRealm(r, on) {
+  let h = hiddenRealms().filter(x => x !== r);
+  if (!on) h.push(r);
+  if (REALM_ORDER.every(x => h.includes(x))) { toast('Keep at least one section on.', true); applySections(); return; }
+  saveCfg({ hiddenRealms: h }); renderRealmNav();
+}
+function saveTreeUrl() {
+  const v = $('#set-tree').value.trim();
+  if (v && !/^https:\/\/\S+$/.test(v)) return toast('Paste a full link starting with https://', true);
+  saveCfg({ treeUrl: v }); applySections(); toast(v ? 'Tree link saved to your sheet.' : 'Tree link removed.');
+}
+
+/* ------------------------------ Wiring ------------------------------ */
+const __renderView = renderView;
+renderView = function () {
+  if (ui.view === 'projects') { applyGoal(); renderLensBars(); renderRecNotice(); renderProjects(); }
+  else __renderView();
+  renderTimer();
+};
+function bindV4() {
+  document.addEventListener('click', e => {
+    const mv = e.target.closest('[data-pjmove]'); if (mv) { e.stopPropagation(); const [id, d] = mv.dataset.pjmove.split(':'); return moveProject(id, +d); }
+    const sc = e.target.closest('[data-pjsched]'); if (sc) { e.stopPropagation(); return scheduleProject(sc.dataset.pjsched, sc.hasAttribute('data-rvsched') ? ui.rvSchedDate : null); }
+    const op = e.target.closest('[data-pjopen]'); if (op) return openProject(op.dataset.pjopen);
+    if (e.target.closest('[data-pclose]')) return $('#proj-dlg').close();
+    if (e.target.closest('[data-review]')) return openReview();
+    if (e.target.closest('[data-rclose]') || e.target.closest('[data-rclose-go]')) $('#review-dlg').close();
+    const st = e.target.closest('[data-rvstep]'); if (st) { ui.rvStep = +st.dataset.rvstep; renderReview(); $('#review-dlg .sheet-inner').scrollTop = 0; return; }
+    if (e.target.closest('[data-rvfinish]')) return finishReview();
+  });
+  $('#proj-new').addEventListener('click', () => openProject(null));
+  $('#proj-form').addEventListener('submit', saveProject);
+  $('#pj-del').addEventListener('click', deleteProject);
+  $('#pj-sched').addEventListener('click', () => scheduleProject(ui.editingProj));
+  ['#proj-dlg', '#review-dlg'].forEach(s => $(s).addEventListener('click', e => { if (e.target === $(s)) $(s).close(); }));
+  $('#fab-timer').addEventListener('click', openTimer);
+  $('#tm-go').addEventListener('click', startTimer);
+  $('#tm-cancel').addEventListener('click', () => $('#timer-dlg').close());
+  $('#timer-stop').addEventListener('click', stopTimer);
+  $('#timer-cancel').addEventListener('click', discardTimer);
+  $$('[data-realmsw]').forEach(i => i.addEventListener('change', () => toggleRealm(i.dataset.realmsw, i.checked)));
+  $('#set-tree').addEventListener('change', saveTreeUrl);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) renderTimer(); });
+  applySections();
+}
+
 /* ============================ Start ============================ */
 function init() {
   loadLocalState();
@@ -6542,6 +7018,7 @@ function init() {
   bindEntryPopup();
   bindTour();
   bindLiving();
+  bindV4();
   bindDatePicker();
   bindPlanView();
   bindBodyConfirm();
