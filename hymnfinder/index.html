@@ -329,7 +329,7 @@ function renderZh(code) {
 function updateShare() {
   keepNumber();
   // Just the hymn numbers, for easy sharing. With no number typed, share the page link.
-  let msg = "https://biblewfriends.org/hymnalfinder/#" + lang;
+  let msg = "https://biblewfriends.org/hymnfinder/#" + lang;
   const pn = parseNum(num.value, lang), v = parseInt(pn.digits, 10);
   const n = pn.from === "es" ? FROM_ES[v] : pn.from === "zh" ? FROM_ZH[pn.digits] : v;
   if (n >= 1 && n <= 1348) {
