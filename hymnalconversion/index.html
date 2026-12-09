@@ -77,6 +77,9 @@ details[open] summary::after{content:"–"}
 .grid div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:.92rem}
 .grid div b{color:var(--navy-deep)}
 .grid div.hit{background:var(--gold);border-color:var(--gold)}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 0;min-height:52px;border-radius:14px;background:#25D366;color:#073b1f;font-weight:600;text-decoration:none;padding:0 16px}
+.wa:hover{background:#1fbe5b}
+.wa:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 .note{font-size:.85rem;color:var(--slate);margin:22px 0 0}
 .note a{color:var(--navy)}
 </style>
@@ -127,6 +130,11 @@ details[open] summary::after{content:"–"}
     <div class="grid" id="grid"></div>
   </details>
 
+  <a class="wa" id="wa" href="https://wa.me/?text=" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.1-1.3A10 10 0 1 0 12 2Zm0 18.1a8.1 8.1 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.1 8.1 0 1 1 12 20.1Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c-.1-.1-.2-.2-.5-.3Z"/></svg>
+    <span data-i="wa"></span>
+  </a>
+
   <p class="note"><span data-i="note"></span><br><span data-i="source"></span> <a href="https://www.lsm.org/es/himnos/Hymn-correspondence-chart.pdf" target="_blank" rel="noopener">Hymnal Correspondence Chart (LSM)</a>.</p>
 </main>
 
@@ -141,7 +149,7 @@ const read = k => { try { return localStorage.getItem(k); } catch (e) { return n
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 const T = {
-  en: {doc:"Hymn number conversion", sizeLbl:"Text", size:"Text size", smaller:"Smaller text", bigger:"Larger text",
+  en: {wa:"Share on WhatsApp", waMsg:"Hymn number conversion: English → Spanish, Chinese, Korean", doc:"Hymn number conversion", sizeLbl:"Text", size:"Text size", smaller:"Smaller text", bigger:"Larger text",
     title:"Hymn number conversion", sub:"Type an English hymn number to see the Spanish (2nd edition), Chinese and Korean numbers.",
     label:"English hymn number", labelSub:"Hymns, #1–1348", clear:"Clear", empty:"The numbers will show here",
     range:"Enter a number from 1 to 1348.", es:"Spanish", ed2:"2nd edition", zh:"Chinese", ko:"Korean", eng:"English",
@@ -150,7 +158,7 @@ const T = {
     tune:"different tune", supp:"supplement", app:"appendix", sameNum:"same number as English",
     full:"Full chart", colEn:"English", colEs:"Spanish", colZh:"Chinese", colKo:"Korean",
     note:"— = not in that hymnal. * = different tune. Chinese “s” = supplement. Korean uses the English numbers.", source:"Source:"},
-  zs: {doc:"诗歌编号对照", sizeLbl:"字体", size:"字体大小", smaller:"缩小字体", bigger:"放大字体",
+  zs: {wa:"分享到 WhatsApp", waMsg:"诗歌编号对照：英文 → 西班牙文、中文、韩文", doc:"诗歌编号对照", sizeLbl:"字体", size:"字体大小", smaller:"缩小字体", bigger:"放大字体",
     title:"诗歌编号对照", sub:"输入英文诗歌编号，即可查看西班牙文（第二版）、中文和韩文的编号。",
     label:"英文诗歌编号", labelSub:"Hymns，第1–1348首", clear:"清除", empty:"编号会显示在这里",
     range:"请输入 1 到 1348 之间的数字。", es:"西班牙文", ed2:"第二版", zh:"中文", ko:"韩文", eng:"英文",
@@ -159,7 +167,7 @@ const T = {
     tune:"曲调不同", supp:"补充本", app:"附录", sameNum:"与英文编号相同",
     full:"查看完整对照表", colEn:"英文", colEs:"西班牙文", colZh:"中文", colKo:"韩文",
     note:"— = 该诗歌本中没有。* = 曲调不同。中文 “s” = 补充本。韩文与英文编号相同。", source:"来源："},
-  zh: {doc:"詩歌編號對照", sizeLbl:"字體", size:"字體大小", smaller:"縮小字體", bigger:"放大字體",
+  zh: {wa:"分享到 WhatsApp", waMsg:"詩歌編號對照：英文 → 西班牙文、中文、韓文", doc:"詩歌編號對照", sizeLbl:"字體", size:"字體大小", smaller:"縮小字體", bigger:"放大字體",
     title:"詩歌編號對照", sub:"輸入英文詩歌編號，即可查看西班牙文（第二版）、中文和韓文的編號。",
     label:"英文詩歌編號", labelSub:"Hymns，第1–1348首", clear:"清除", empty:"編號會顯示在這裡",
     range:"請輸入 1 到 1348 之間的數字。", es:"西班牙文", ed2:"第二版", zh:"中文", ko:"韓文", eng:"英文",
@@ -168,7 +176,7 @@ const T = {
     tune:"曲調不同", supp:"補充本", app:"附錄", sameNum:"與英文編號相同",
     full:"查看完整對照表", colEn:"英文", colEs:"西班牙文", colZh:"中文", colKo:"韓文",
     note:"— = 該詩歌本中沒有。* = 曲調不同。中文「s」= 補充本。韓文與英文編號相同。", source:"來源："},
-  es: {doc:"Himnos · conversión de números", sizeLbl:"Letra", size:"Tamaño de letra", smaller:"Letra más pequeña", bigger:"Letra más grande",
+  es: {wa:"Compartir por WhatsApp", waMsg:"Conversión de números de himnos: inglés → español, chino, coreano", doc:"Himnos · conversión de números", sizeLbl:"Letra", size:"Tamaño de letra", smaller:"Letra más pequeña", bigger:"Letra más grande",
     title:"Himnos: conversión de números", sub:"Escriba el número del himno en inglés y vea el número en español (2.ª edición), chino y coreano.",
     label:"Número en inglés", labelSub:"Hymns, #1–1348", clear:"Borrar", empty:"Los números aparecerán aquí",
     range:"Escriba un número del 1 al 1348.", es:"", ed2:"2.ª edición", zh:"Chino", ko:"Coreano", eng:"Inglés",
@@ -205,7 +213,7 @@ function render() {
   err.textContent = "";
   mark(null);
   const empty = `<div class="empty">${L.empty}</div>`;
-  if (!raw) { res.innerHTML = empty; return; }
+  if (!raw) { res.innerHTML = empty; updateShare(); return; }
   const n = parseInt(raw, 10);
   if (n < 1 || n > 1348) { err.textContent = L.range; res.innerHTML = empty; return; }
   const [c, s] = DATA[n] || ["—", "—"];
@@ -216,6 +224,17 @@ function render() {
     col("한국어", String(n), "") +
     (DATA[n] ? "" : `<p class="res-note">${esc(L.notChartT(n))}</p>`);
   mark(n);
+  updateShare();
+}
+function updateShare() {
+  const url = "https://biblewfriends.org/hymnalconversion/#" + lang;
+  let msg = L.waMsg;
+  const n = parseInt(num.value, 10);
+  if (n >= 1 && n <= 1348) {
+    const [c, s] = DATA[n] || ["—", "—"];
+    msg += `\n${L.eng} ${n} → Español ${clean(s)} · 中文 ${clean(c)} · 한국어 ${n}`;
+  }
+  $("#wa").href = "https://wa.me/?text=" + encodeURIComponent(msg + "\n" + url);
 }
 function setLang(l) {
   lang = T[l] ? l : "es"; L = T[lang];
