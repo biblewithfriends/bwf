@@ -7,7 +7,12 @@
 <meta name="description" content="Type an English hymn number and see the Spanish (2nd edition), Chinese and Korean numbers. Escriba el número en inglés y vea el número en español (2.ª ed.), chino y coreano.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Himnos">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -260,7 +265,10 @@ function mark(n) {
 let start = read("bwf-lang");
 if (!T[start]) { const nl = navigator.language || ""; start = /^zh-(TW|HK|MO|Hant)/i.test(nl) ? "zh" : /^zh/i.test(nl) ? "zs" : /^en/i.test(nl) ? "en" : "es"; }
 if (/^#(en|es|zh|zs)$/.test(location.hash)) start = location.hash.slice(1);
+const fromLink = (new URLSearchParams(location.search).get("n") || (location.hash.match(/^#(\d{1,4})$/) || [])[1] || "").replace(/\D/g, "");
+if (fromLink) num.value = fromLink.slice(0, 4);
 setLang(start);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 </script>
 </body>
