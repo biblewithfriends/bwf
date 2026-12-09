@@ -1,6 +1,6 @@
 {
-  "name": "Hymnal Table",
-  "short_name": "Hymnal Table",
+  "name": "Hymn Finder",
+  "short_name": "Hymn Finder",
   "description": "English hymn number to Spanish (2nd ed.), Chinese and Korean numbers. Bible with Friends.",
   "start_url": "./",
   "scope": "./",

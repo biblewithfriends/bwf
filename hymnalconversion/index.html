@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hymnal Table · Hymn number conversion</title>
+<title>Hymn Finder · Hymn number conversion</title>
 <meta name="description" content="Type an English hymn number and see the Spanish (2nd edition), Chinese and Korean numbers. Escriba el número en inglés y vea el número en español (2.ª ed.), chino y coreano.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Hymnal Table">
+<meta name="apple-mobile-web-app-title" content="Hymn Finder">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -163,8 +163,8 @@ const DATA = {"1":["1","1"],"56":["55","45"],"120":["100","92"],"182":["149","14
 const ED1 = [1,2,4,5,6,7,8,9,11,12,13,14,16,17,18,19,20,22,24,25,26,27,29,30,31,32,33,35,38,39,41,44,45,46,48,49,51,52,53,55,58,59,60,61,62,65,66,67,68,69,77,81,82,84,86,89,90,94,95,96,98,99,100,101,104,106,107,109,110,112,114,117,119,121,123,124,126,129,130,133,134,135,136,140,141,147,148,149,154,156,161,162,163,165,167,172,173,174,175,176,177,178,180,181,182,183,185,186,188,189,190,191,192,193,195,197,198,199,200,206,207,209,211,212,213,214,215,216,217,219,220,221,224,225,226,228,230,232,233,234,236,237,238,239,240,242,243,244,245,247,252,253,254,257,263,265,266,267,269,270,273,274,275,276,280,891,282,296,299,302,305,306,309,310,312,313,314,315,318,324,325,327,331,333,336,337,338,339,340,343,344,345,347,352,358,359,361,362,365,366,367,371,372,374,375,376,378,379,381,382,383,384,385,386,387,388,389,390,391,392,393,496,497,394,395,397,398,399,400,401,402,403,404,405,408,409,413,421,422,423,424,425,426,488,471,474,475,477,484,485,486,487,427,428,430,432,433,434,437,438,441,443,444,445,446,447,448,453,456,458,459,460,461,861,462,463,464,469,478,479,480,481,493,495,498,499,501,502,503,504,505,508,513,516,517,519,520,524,525,442,535,537,536,552,562,563,564,565,567,568,569,570,571,572,573,574,584,575,576,577,578,579,580,583,585,588,592,593,594,597,601,602,603,604,605,606,608,617,618,620,621,623,626,627,628,629,630,636,637,638,641,676,644,645,646,649,651,652,653,657,658,659,660,662,663,664,665,666,677,678,679,680,682,684,686,687,689,690,692,697,698,699,700,701,702,673,674,704,705,708,709,711,712,719,725,726,728,729,730,733,734,738,739,743,745,747,748,749,750,751,752,753,754,757,759,760,761,763,765,767,769,770,771,772,773,774,775,777,778,779,781,784,786,787,789,790,791,793,795,796,798,799,800,801,802,805,812,814,816,818,820,821,823,824,825,826,828,829,819,834,837,839,842,843,844,845,846,847,848,849,850,851,852,856,857,860,866,867,869,870,872,873,874,875,879,880,884,885,886,887,894,895,899,901,902,904,906,908,910,832];   // Himnos 1st ed. #1–500 → 2nd ed.
 const TO1 = {}; ED1.forEach((v, i) => { TO1[v] = i + 1; });
 // Spanish (2nd ed.) number → English number, for "e" lookups
-const FROM_ES = {}; let MAXES = 0;
-Object.keys(DATA).forEach(k => { const e = String(DATA[k][1]).replace("*", ""); if (/^\d+$/.test(e)) { FROM_ES[e] = +k; MAXES = Math.max(MAXES, +e); } });
+const FROM_ES = {}, FROM_ZH = {}; let MAXES = 0;
+Object.keys(DATA).forEach(k => { const e = String(DATA[k][1]).replace("*", ""); if (/^\d+$/.test(e)) { FROM_ES[e] = +k; MAXES = Math.max(MAXES, +e); } const z = String(DATA[k][0]).replace("*", ""); if (z && z !== "—") FROM_ZH[z] = +k; });
 const $ = s => document.querySelector(s);
 const num = $("#num"), err = $("#err"), res = $("#res");
 const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
@@ -172,16 +172,16 @@ const read = k => { try { return localStorage.getItem(k); } catch (e) { return n
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 const T = {
-  en: {wa:"Share on WhatsApp", waMsg:"Hymn number conversion: English → Spanish, Chinese, Korean", doc:"Hymn number conversion", sizeLbl:"Text", size:"Text size", smaller:"Smaller text", bigger:"Larger text",
-    title:"Hymn number conversion", sub:"Type an English hymn number to see the Spanish (2nd edition), Chinese and Korean numbers.",
+  en: {wa:"Share on WhatsApp", waMsg:"Hymn number conversion: English → Spanish, Chinese, Korean", doc:"Hymn Finder", sizeLbl:"Text", size:"Text size", smaller:"Smaller text", bigger:"Larger text",
+    title:"Hymn Finder", sub:"Type an English hymn number to see the Spanish (2nd edition), Chinese and Korean numbers.",
     label:"English hymn number", labelSub:"Hymns, #1–1348", clear:"Clear", empty:"The numbers will show here",
     range:"Enter a number from 1 to 1348.", es:"Spanish", ed2:"2nd edition", zh:"Chinese", ko:"Korean", eng:"English",
     notIn:"Not in it", notEs:"Not in Spanish", notEsT:n=>`English ${n} is not in Himnos, 2nd ed.`,
     notChart:"Not in the chart", notChartT:n=>`English ${n} has no Spanish or Chinese hymn in this chart.`,
     tune:"different tune", supp:"supplement", app:"appendix", sameNum:"same number as English",
     full:"Full chart", colEn:"English", colEs:"Spanish", colZh:"Chinese", colKo:"Korean",
-    note:"— = not in that hymnal. * = different tune. Chinese “s” = supplement. Korean uses the English numbers.", source:"Source:", labelEs:"Spanish hymn number (2nd ed.)", eHint:"Spanish hymn number? Type e first, like e12.", eKey:"Spanish number (e)", esNum:"Spanish", notEnT:n=>`Spanish ${n} has no English hymn in this chart.`, rangeEs:"Enter a Spanish number from 1 to MAXES.", backTip:"Tap Back (or Done) on hymnal.net or Songbase to come back here."},
-  zs: {wa:"分享到 WhatsApp", waMsg:"诗歌编号对照：英文 → 西班牙文、中文、韩文", doc:"诗歌编号对照", sizeLbl:"字体", size:"字体大小", smaller:"缩小字体", bigger:"放大字体",
+    note:"— = not in that hymnal. * = different tune. Chinese “s” = supplement. Korean uses the English numbers.", source:"Source:", labelEs:"Spanish hymn number (2nd ed.)", labelZh:"Chinese hymn number", zhNum:"Chinese", notEnZhT:n=>`Chinese ${n} has no English hymn in this chart.`, badZh:"Enter a Chinese number, like c9 or cs12 (supplement).", eHint:"Spanish number? Type e first (e12). Chinese number? Type c first (c9).", eKey:"Spanish number (e)", esNum:"Spanish", notEnT:n=>`Spanish ${n} has no English hymn in this chart.`, rangeEs:"Enter a Spanish number from 1 to MAXES.", backTip:"Tap Back (or Done) on hymnal.net or Songbase to come back here."},
+  zs: {wa:"分享到 WhatsApp", waMsg:"诗歌编号对照：英文 → 西班牙文、中文、韩文", doc:"Hymn Finder · 诗歌编号对照", sizeLbl:"字体", size:"字体大小", smaller:"缩小字体", bigger:"放大字体",
     title:"诗歌编号对照", sub:"输入英文诗歌编号，即可查看西班牙文（第二版）、中文和韩文的编号。",
     label:"英文诗歌编号", labelSub:"Hymns，第1–1348首", clear:"清除", empty:"编号会显示在这里",
     range:"请输入 1 到 1348 之间的数字。", es:"西班牙文", ed2:"第二版", zh:"中文", ko:"韩文", eng:"英文",
@@ -189,8 +189,8 @@ const T = {
     notChart:"对照表中没有", notChartT:n=>`英文第 ${n} 首在此对照表中没有西班牙文或中文诗歌。`,
     tune:"曲调不同", supp:"补充本", app:"附录", sameNum:"与英文编号相同",
     full:"查看完整对照表", colEn:"英文", colEs:"西班牙文", colZh:"中文", colKo:"韩文",
-    note:"— = 该诗歌本中没有。* = 曲调不同。中文 “s” = 补充本。韩文与英文编号相同。", source:"来源：", labelEs:"西班牙文诗歌编号（第二版）", eHint:"西班牙文诗歌编号？先输入 e，例如 e12。", eKey:"西班牙文编号（e）", esNum:"西班牙文", notEnT:n=>`西班牙文第 ${n} 首在此对照表中没有英文诗歌。`, rangeEs:"请输入 1 到 MAXES 之间的西班牙文编号。", backTip:"在 hymnal.net 或 Songbase 上点“返回”（或“完成”）即可回到这里。"},
-  zh: {wa:"分享到 WhatsApp", waMsg:"詩歌編號對照：英文 → 西班牙文、中文、韓文", doc:"詩歌編號對照", sizeLbl:"字體", size:"字體大小", smaller:"縮小字體", bigger:"放大字體",
+    note:"— = 该诗歌本中没有。* = 曲调不同。中文 “s” = 补充本。韩文与英文编号相同。", source:"来源：", labelEs:"西班牙文诗歌编号（第二版）", labelZh:"中文诗歌编号", zhNum:"中文", notEnZhT:n=>`中文第 ${n} 首在此对照表中没有英文诗歌。`, badZh:"请输入中文编号，例如 c9 或 cs12（补充本）。", eHint:"西班牙文编号？先输入 e（例如 e12）。中文编号？先输入 c（例如 c9、cs12）。", eKey:"西班牙文编号（e）", esNum:"西班牙文", notEnT:n=>`西班牙文第 ${n} 首在此对照表中没有英文诗歌。`, rangeEs:"请输入 1 到 MAXES 之间的西班牙文编号。", backTip:"在 hymnal.net 或 Songbase 上点“返回”（或“完成”）即可回到这里。"},
+  zh: {wa:"分享到 WhatsApp", waMsg:"詩歌編號對照：英文 → 西班牙文、中文、韓文", doc:"Hymn Finder · 詩歌編號對照", sizeLbl:"字體", size:"字體大小", smaller:"縮小字體", bigger:"放大字體",
     title:"詩歌編號對照", sub:"輸入英文詩歌編號，即可查看西班牙文（第二版）、中文和韓文的編號。",
     label:"英文詩歌編號", labelSub:"Hymns，第1–1348首", clear:"清除", empty:"編號會顯示在這裡",
     range:"請輸入 1 到 1348 之間的數字。", es:"西班牙文", ed2:"第二版", zh:"中文", ko:"韓文", eng:"英文",
@@ -198,8 +198,8 @@ const T = {
     notChart:"對照表中沒有", notChartT:n=>`英文第 ${n} 首在此對照表中沒有西班牙文或中文詩歌。`,
     tune:"曲調不同", supp:"補充本", app:"附錄", sameNum:"與英文編號相同",
     full:"查看完整對照表", colEn:"英文", colEs:"西班牙文", colZh:"中文", colKo:"韓文",
-    note:"— = 該詩歌本中沒有。* = 曲調不同。中文「s」= 補充本。韓文與英文編號相同。", source:"來源：", labelEs:"西班牙文詩歌編號（第二版）", eHint:"西班牙文詩歌編號？先輸入 e，例如 e12。", eKey:"西班牙文編號（e）", esNum:"西班牙文", notEnT:n=>`西班牙文第 ${n} 首在此對照表中沒有英文詩歌。`, rangeEs:"請輸入 1 到 MAXES 之間的西班牙文編號。", backTip:"在 hymnal.net 或 Songbase 上點「返回」（或「完成」）即可回到這裡。"},
-  es: {wa:"Compartir por WhatsApp", waMsg:"Conversión de números de himnos: inglés → español, chino, coreano", doc:"Himnos · conversión de números", sizeLbl:"Letra", size:"Tamaño de letra", smaller:"Letra más pequeña", bigger:"Letra más grande",
+    note:"— = 該詩歌本中沒有。* = 曲調不同。中文「s」= 補充本。韓文與英文編號相同。", source:"來源：", labelEs:"西班牙文詩歌編號（第二版）", labelZh:"中文詩歌編號", zhNum:"中文", notEnZhT:n=>`中文第 ${n} 首在此對照表中沒有英文詩歌。`, badZh:"請輸入中文編號，例如 c9 或 cs12（補充本）。", eHint:"西班牙文編號？先輸入 e（例如 e12）。中文編號？先輸入 c（例如 c9、cs12）。", eKey:"西班牙文編號（e）", esNum:"西班牙文", notEnT:n=>`西班牙文第 ${n} 首在此對照表中沒有英文詩歌。`, rangeEs:"請輸入 1 到 MAXES 之間的西班牙文編號。", backTip:"在 hymnal.net 或 Songbase 上點「返回」（或「完成」）即可回到這裡。"},
+  es: {wa:"Compartir por WhatsApp", waMsg:"Conversión de números de himnos: inglés → español, chino, coreano", doc:"Hymn Finder · himnos", sizeLbl:"Letra", size:"Tamaño de letra", smaller:"Letra más pequeña", bigger:"Letra más grande",
     title:"Himnos: conversión de números", sub:"Escriba el número del himno en inglés y vea el número en español (2.ª edición), chino y coreano.",
     label:"Número en inglés", labelSub:"Hymns, #1–1348", clear:"Borrar", empty:"Los números aparecerán aquí",
     range:"Escriba un número del 1 al 1348.", es:"", ed2:"2.ª edición", zh:"Chino", ko:"Coreano", eng:"Inglés",
@@ -207,7 +207,7 @@ const T = {
     notChart:"No está en la tabla", notChartT:n=>`El himno ${n} en inglés no tiene himno en español ni en chino en esta tabla.`,
     tune:"otra melodía", supp:"suplemento", app:"apéndice", sameNum:"mismo número que en inglés",
     full:"Ver la tabla completa", colEn:"Inglés", colEs:"Español", colZh:"Chino", colKo:"Coreano",
-    note:"— = no está en ese himnario. * = otra melodía. Chino “s” = suplemento. El coreano usa los números del inglés.", source:"Fuente:", labelEs:"Número en español (2.ª ed.)", eHint:"¿Número en inglés? Escriba en antes, por ejemplo en12.", eKey:"Número en español (e)", esNum:"Español", notEnT:n=>`El himno ${n} en español no tiene himno en inglés en esta tabla.`, rangeEs:"Escriba un número en español del 1 al MAXES.", backTip:"En hymnal.net o Songbase, toque Atrás (o Listo) para volver aquí."}
+    note:"— = no está en ese himnario. * = otra melodía. Chino “s” = suplemento. El coreano usa los números del inglés.", source:"Fuente:", labelEs:"Número en español (2.ª ed.)", labelZh:"Número en chino", zhNum:"Chino", notEnZhT:n=>`El himno ${n} en chino no tiene himno en inglés en esta tabla.`, badZh:"Escriba un número en chino, como c9 o cs12 (suplemento).", eHint:"¿Número en inglés? Escriba en antes (en12). ¿En chino? Escriba c antes (c9).", eKey:"Número en español (e)", esNum:"Español", notEnT:n=>`El himno ${n} en español no tiene himno en inglés en esta tabla.`, rangeEs:"Escriba un número en español del 1 al MAXES.", backTip:"En hymnal.net o Songbase, toque Atrás (o Listo) para volver aquí."}
 };
 let L = T.es, lang = "es";
 const NAV = {
@@ -242,16 +242,20 @@ function zhLink(c) {
 // What a typed value means. Plain numbers are Spanish when the page is in Español, English otherwise.
 // "en" in front = English, "e" in front = Spanish.
 function parseNum(v, l) {
-  const m = String(v).trim().toLowerCase().match(/^(en|e|)\s*(.*)$/);
-  const pre = m[1], digits = m[2].replace(/\D/g, "").slice(0, 4);
-  const from = pre === "en" ? "en" : pre === "e" ? "es" : (l === "es" ? "es" : "en");
+  const m = String(v).trim().toLowerCase().match(/^(en|e|c|)\s*(.*)$/);
+  const pre = m[1];
+  let digits;
+  if (pre === "c") { const z = m[2].replace(/[^0-9sa]/g, "").match(/^([sa]?)(\d*)/); digits = z[1] + z[2].slice(0, 4); }
+  else digits = m[2].replace(/\D/g, "").slice(0, 4);
+  const from = pre === "en" ? "en" : pre === "e" ? "es" : pre === "c" ? "zh" : (l === "es" ? "es" : "en");
   return { pre, from, digits };
 }
 // one way of writing a hymn that doesn't depend on the page language: "12" = English 12, "e8" = Spanish 8
-const canonOf = (v, l) => { const p = parseNum(v, l); return p.digits ? (p.from === "es" ? "e" : "") + p.digits : ""; };
-const fromCanon = (c, l) => { if (!c) return ""; const es = /^e/.test(c), d = c.replace(/\D/g, ""); return l === "es" ? (es ? d : "en" + d) : (es ? "e" + d : d); };
+const canonOf = (v, l) => { const p = parseNum(v, l); return /\d/.test(p.digits) || p.from === "zh" && p.digits ? ({ es: "e", zh: "c", en: "" }[p.from]) + p.digits : ""; };
+const fromCanon = (c, l) => { if (!c) return ""; if (/^c/.test(c)) return c; const es = /^e/.test(c), d = c.replace(/\D/g, ""); return l === "es" ? (es ? d : "en" + d) : (es ? "e" + d : d); };
 function render() {
   const p = parseNum(num.value, lang), isEs = p.from === "es", raw = p.digits;
+  if (p.from === "zh") { const sh = "c" + raw; if (sh !== num.value) num.value = sh; document.querySelector('label[for="num"] [data-i]').textContent = L.labelZh; return renderZh(raw); }
   const shown = p.pre + raw;
   if (shown !== num.value) num.value = shown;
   document.querySelector('label[for="num"] [data-i]').textContent = isEs ? L.labelEs : L.label;
@@ -304,12 +308,29 @@ function renderEs(raw) {
   mark(n);
   updateShare();
 }
+// Chinese number typed with "c" in front (c9, cs12 = supplement 12): show English, Spanish and Korean
+function renderZh(code) {
+  err.textContent = ""; mark(null); $("#enLinks").hidden = true;
+  if (!/\d/.test(code)) { res.innerHTML = ""; updateShare(); return; }
+  const n = FROM_ZH[code];
+  const el = $("#enLinks"); el.hidden = false;
+  const zl = zhLink(code);
+  el.innerHTML = `${esc(L.zhNum)} ${esc(code)}:${zl ? ` <a href="${zl}" rel="noopener">hymnal.net ↗</a>` : ""}<span class="backtip">${esc(L.backTip)}</span>`;
+  if (!n) { res.innerHTML = `<p class="res-note">${esc(L.notEnZhT(code))}</p>`; updateShare(); return; }
+  const [c, s] = DATA[n];
+  res.innerHTML =
+    col("English", String(n), "", "https://www.hymnal.net/en/hymn/h/" + n, "hymnal.net") +
+    col("Español", s, L.ed2, TO1[clean(s)] ? "https://songbase.life/spanish_hymnal/" + TO1[clean(s)] : "", "Songbase") +
+    col("한국어", String(n), "");
+  mark(n);
+  updateShare();
+}
 function updateShare() {
   keepNumber();
   // Just the hymn numbers, for easy sharing. With no number typed, share the page link.
   let msg = "https://biblewfriends.org/hymnalconversion/#" + lang;
   const pn = parseNum(num.value, lang), v = parseInt(pn.digits, 10);
-  const n = pn.from === "es" ? FROM_ES[v] : v;
+  const n = pn.from === "es" ? FROM_ES[v] : pn.from === "zh" ? FROM_ZH[pn.digits] : v;
   if (n >= 1 && n <= 1348) {
     const [c, s] = DATA[n] || ["—", "—"];
     msg = `${L.eng} ${n}\nEspañol ${clean(s)}\n中文 ${clean(c)}\n한국어 ${n}`;
@@ -343,7 +364,7 @@ function mark(n) {
 let start = read("bwf-lang");
 if (!T[start]) { const nl = navigator.language || ""; start = /^zh-(TW|HK|MO|Hant)/i.test(nl) ? "zh" : /^zh/i.test(nl) ? "zs" : /^en/i.test(nl) ? "en" : "es"; }
 if (/^#(en|es|zh|zs)$/.test(location.hash)) start = location.hash.slice(1);
-const fromLink = (new URLSearchParams(location.search).get("n") || (location.hash.match(/^#(e?\d{1,4})$/i) || [])[1] || "").replace(/[^\deE]/g, "").replace(/^([eE]?)\D*/, "$1").toLowerCase();
+const fromLink = (new URLSearchParams(location.search).get("n") || (location.hash.match(/^#((?:e|c[sa]?)?\d{1,4})$/i) || [])[1] || "").toLowerCase().replace(/[^0-9ecsa]/g, "").replace(/^(e|c[sa]?|)\D*/, "$1");
 if (/\d/.test(fromLink)) initCanon = fromLink.slice(0, 5);
 else { const last = (read("himnos-last") || "").split("|"); if (last[0] && Date.now() - (+last[1] || 0) < 3600e3) initCanon = last[0]; }
 // back from hymnal.net / Songbase: make sure the page shows the hymn again
