@@ -18,7 +18,7 @@ body{margin:0;overflow-x:clip;background:var(--parchment);color:var(--body);font
 .top{background:#fff;border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
 .top a{display:flex}
 .logo{height:40px;width:auto;max-width:44vw}
-.lang{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 16px}
+.lang{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 16px}
 .lang button{border:0;padding:0 4px;overflow-wrap:anywhere;background:transparent;border-radius:11px;min-height:46px;font:600 .95rem Poppins,"PingFang SC","Noto Sans SC",sans-serif;color:var(--slate);cursor:pointer}
 .lang button[aria-pressed="true"]{background:var(--navy);color:#fff}
 .lang button:focus-visible,.size button:focus-visible,.clear:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
@@ -71,10 +71,11 @@ details[open] summary::after{content:"–"}
 </header>
 
 <main>
-  <div class="lang" role="group" aria-label="Language · Idioma · 语言">
+  <div class="lang" role="group" aria-label="Language / Idioma / 語言">
     <button type="button" data-lang="en" lang="en">English</button>
-    <button type="button" data-lang="zh" lang="zh">中文</button>
     <button type="button" data-lang="es" lang="es">Español</button>
+    <button type="button" data-lang="zh" lang="zh-Hant">繁體</button>
+    <button type="button" data-lang="zs" lang="zh-Hans">简体</button>
   </div>
   <h1 data-i="title"></h1>
   <p class="sub" data-i="sub"></p>
@@ -118,7 +119,7 @@ const T = {
     tune:"different tune", supp:"supplement", app:"appendix", sameNum:"same number as English",
     full:"Full chart", colEn:"English", colEs:"Spanish", colZh:"Chinese", colKo:"Korean",
     note:"— = not in that hymnal. * = different tune. Chinese “s” = supplement. Korean uses the English numbers.", source:"Source:"},
-  zh: {doc:"诗歌编号对照", sizeLbl:"字体", size:"字体大小", smaller:"缩小字体", bigger:"放大字体",
+  zs: {doc:"诗歌编号对照", sizeLbl:"字体", size:"字体大小", smaller:"缩小字体", bigger:"放大字体",
     title:"诗歌编号对照", sub:"输入英文诗歌编号，即可查看西班牙文（第二版）、中文和韩文的编号。",
     label:"英文诗歌编号", labelSub:"Hymns，第1–1348首", clear:"清除", empty:"编号会显示在这里",
     range:"请输入 1 到 1348 之间的数字。", es:"西班牙文", ed2:"第二版", zh:"中文", ko:"韩文", eng:"英文",
@@ -127,6 +128,15 @@ const T = {
     tune:"曲调不同", supp:"补充本", app:"附录", sameNum:"与英文编号相同",
     full:"查看完整对照表", colEn:"英文", colEs:"西班牙文", colZh:"中文", colKo:"韩文",
     note:"— = 该诗歌本中没有。* = 曲调不同。中文 “s” = 补充本。韩文与英文编号相同。", source:"来源："},
+  zh: {doc:"詩歌編號對照", sizeLbl:"字體", size:"字體大小", smaller:"縮小字體", bigger:"放大字體",
+    title:"詩歌編號對照", sub:"輸入英文詩歌編號，即可查看西班牙文（第二版）、中文和韓文的編號。",
+    label:"英文詩歌編號", labelSub:"Hymns，第1–1348首", clear:"清除", empty:"編號會顯示在這裡",
+    range:"請輸入 1 到 1348 之間的數字。", es:"西班牙文", ed2:"第二版", zh:"中文", ko:"韓文", eng:"英文",
+    notIn:"沒有這首", notEs:"西班牙文沒有這首", notEsT:n=>`英文第 ${n} 首不在西班牙文詩歌第二版中。`,
+    notChart:"對照表中沒有", notChartT:n=>`英文第 ${n} 首在此對照表中沒有西班牙文或中文詩歌。`,
+    tune:"曲調不同", supp:"補充本", app:"附錄", sameNum:"與英文編號相同",
+    full:"查看完整對照表", colEn:"英文", colEs:"西班牙文", colZh:"中文", colKo:"韓文",
+    note:"— = 該詩歌本中沒有。* = 曲調不同。中文「s」= 補充本。韓文與英文編號相同。", source:"來源："},
   es: {doc:"Himnos · conversión de números", sizeLbl:"Letra", size:"Tamaño de letra", smaller:"Letra más pequeña", bigger:"Letra más grande",
     title:"Himnos: conversión de números", sub:"Escriba el número del himno en inglés y vea el número en español (2.ª edición), chino y coreano.",
     label:"Número en inglés", labelSub:"Hymns, #1–1348", clear:"Borrar", empty:"Los números aparecerán aquí",
@@ -166,19 +176,19 @@ function render() {
   const cn = /^s/.test(c) ? L.supp : /^a/.test(c) ? L.app : "";
   res.innerHTML =
     card(L.es ? `Español · ${L.es}` : "Español", s, s === "—" ? `${L.ed2} · ${L.notIn}` : (tune(s) ? `${L.ed2} · ${L.tune}` : L.ed2), true) +
-    card(lang === "zh" ? "中文" : `中文 · ${L.zh}`, c, cn) +
+    card(/^z/.test(lang) ? "中文" : `中文 · ${L.zh}`, c, cn) +
     card(`한국어 · ${L.ko}`, String(n), L.sameNum) +
     (DATA[n] ? "" : `<p class="err" style="color:var(--slate)">${esc(L.notChartT(n))}</p>`);
   mark(n);
 }
 function setLang(l) {
   lang = T[l] ? l : "es"; L = T[lang];
-  document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
+  document.documentElement.lang = {zh:"zh-Hant", zs:"zh-Hans"}[lang] || lang;
   document.title = L.doc;
   document.querySelectorAll("[data-i]").forEach(e => { e.textContent = L[e.dataset.i]; });
   document.querySelectorAll("[data-i-aria]").forEach(e => e.setAttribute("aria-label", L[e.dataset.iAria]));
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
-  store("himnos-lang", lang);
+  store("bwf-lang", lang);
   render();
 }
 document.querySelector(".lang").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) setLang(b.dataset.lang); });
@@ -191,9 +201,9 @@ function mark(n) {
   document.querySelectorAll("#grid .hit").forEach(e => e.classList.remove("hit"));
   if (n) { const e = document.querySelector(`#grid [data-n="${n}"]`); if (e) e.classList.add("hit"); }
 }
-let start = read("himnos-lang");
-if (!start) { const nl = (navigator.language || "").toLowerCase(); start = nl.startsWith("zh") ? "zh" : nl.startsWith("en") ? "en" : "es"; }
-if (location.hash === "#en" || location.hash === "#zh" || location.hash === "#es") start = location.hash.slice(1);
+let start = read("bwf-lang");
+if (!T[start]) { const nl = navigator.language || ""; start = /^zh-(TW|HK|MO|Hant)/i.test(nl) ? "zh" : /^zh/i.test(nl) ? "zs" : /^en/i.test(nl) ? "en" : "es"; }
+if (/^#(en|es|zh|zs)$/.test(location.hash)) start = location.hash.slice(1);
 setLang(start);
 }
 </script>
