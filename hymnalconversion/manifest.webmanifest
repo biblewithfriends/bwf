@@ -1,6 +1,6 @@
 {
-  "name": "Hymn numbers · Himnos · 詩歌",
-  "short_name": "Himnos",
+  "name": "Hymnal Table",
+  "short_name": "Hymnal Table",
   "description": "English hymn number to Spanish (2nd ed.), Chinese and Korean numbers. Bible with Friends.",
   "start_url": "./",
   "scope": "./",
