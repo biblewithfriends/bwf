@@ -1,7 +1,7 @@
 {
   "name": "Hymn Finder",
   "short_name": "Hymn Finder",
-  "description": "English hymn number to Spanish (2nd ed.), Chinese and Korean numbers. Bible with Friends.",
+  "description": "English hymn number to Spanish (2nd ed.) and Chinese numbers. Bible with Friends.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
