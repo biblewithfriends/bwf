@@ -1860,7 +1860,8 @@ html.timer-on .fab-timer { display: none !important; }
 
 <!-- Backend (Google Apps Script) template copied by "Copy backend script". -->
 <script type="text/plain" id="backendScript">
-// Timesheet sync backend v3 (container-bound to your Google Sheet): Spirit, Heart & Body.
+// Ecclesiastes 3:1 Google script v2 (container-bound to your Google Sheet): Spirit, Heart & Body.
+// v2, Dec 2026: no sync token (the private Web app URL is the key) and an optional monthly backup.
 //
 // Updating or installing:
 // 1) Paste this over everything in Extensions > Apps Script. Save.
@@ -1874,7 +1875,7 @@ html.timer-on .fab-timer { display: none !important; }
 //    The Web app URL stays the same.
 
 var SECRET = '';
-var VERSION = 9;
+var VERSION = 9;   // compatibility number the app checks for features; leave it at 9 (this is script v2)
 var HEADERS = ['ID', 'Date', 'Subject', 'TotalMinutes', 'Tag', 'Description', 'CreatedAt', 'UpdatedAt', 'Deleted', 'StartTime', 'EndTime', 'Location', 'Agenda', 'Attendees'];
 var PLAN_HEADERS = ['ID', 'Title', 'Tag', 'Notes', 'Date', 'StartTime', 'EndTime', 'Days', 'Until', 'Skips',
                     'CreatedAt', 'UpdatedAt', 'Deleted', 'Source', 'CalEventId', 'CalSig', 'Location', 'Agenda', 'Attendees'];
