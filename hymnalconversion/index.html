@@ -52,13 +52,20 @@ input:focus{outline:none;border-color:var(--navy);background:#fff}
 .clear{flex:none;width:auto;min-width:76px;padding:0 10px;border:2px solid var(--line);border-radius:16px;background:#fff;color:var(--slate);font:600 .85rem Poppins,sans-serif;cursor:pointer;line-height:1.2}
 .err{color:var(--err);font-size:.9rem;min-height:1.4em;margin:8px 0 0}
 .res{display:grid;gap:10px;margin:8px 0 0}
-.r{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:18px;background:var(--navy);color:#fff;padding:14px 18px;min-height:96px}
-.r .lab{min-width:0}
-.r .k{font-size:1.05rem;font-weight:600;margin:0;color:#fff}
-.r .t{font-size:.82rem;color:var(--gold);margin:2px 0 0}
-.r .n{font-size:min(3rem,15vw);font-weight:700;line-height:1;margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
-.r.none{background:#fff;color:var(--slate);border:2px dashed var(--line)}
-.r.none .k{color:var(--navy-deep)}.r.none .t{color:var(--slate)}.r.none .n{font-size:2rem;color:var(--slate)}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 0;border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
+.res:has(.empty){display:block;border:0;background:transparent}
+.col{text-align:center;padding:14px 6px 16px;border-left:1px solid var(--line)}
+.col:first-child{border-left:0}
+.col .k{font-size:min(.85rem,4.2vw);white-space:nowrap;font-weight:600;color:var(--slate);margin:0;line-height:1.3}
+.col .n{font-size:min(2.6rem,9.5vw);white-space:nowrap;font-weight:700;color:var(--navy-deep);line-height:1.1;margin:6px 0 2px;font-variant-numeric:tabular-nums;}
+.col .t{font-size:min(.72rem,3.4vw);color:var(--gold-text);margin:0;line-height:1.3;min-height:1.3em}
+.col.none .n{color:#b9c0cc}
+.res-note{grid-column:1/-1;margin:0;padding:10px 12px;border-top:1px solid var(--line);font-size:.82rem;color:var(--slate);text-align:center}
+html.big .res{grid-template-columns:1fr}
+html.big .col{display:grid;column-gap:14px;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"k n" "t n";align-items:center;text-align:left;padding:10px 16px;border-left:0;border-top:1px solid var(--line)}
+html.big .col:first-child{border-top:0}
+html.big .col .k{grid-area:k;font-size:1rem}html.big .col .n{grid-area:n;font-size:min(2.6rem,14vw);margin:0}html.big .col .t{grid-area:t;font-size:.8rem}
+@media (max-width:360px){ .res{grid-template-columns:1fr} .col{border-left:0;border-top:1px solid var(--line)} .col:first-child{border-top:0} }
 .empty{border:2px dashed var(--line);border-radius:18px;padding:22px 14px;text-align:center;color:var(--slate)}
 details{margin:22px 0 0}
 summary{cursor:pointer;font-weight:600;color:var(--navy);list-style:none;display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-height:52px}
@@ -180,7 +187,7 @@ const NAV = {
 };
 
 let fs = parseFloat(read("himnos-fs")) || 1;
-const setFs = v => { fs = Math.min(2, Math.max(.85, Math.round(v * 100) / 100)); document.documentElement.style.setProperty("--fs", fs); store("himnos-fs", fs); };
+const setFs = v => { fs = Math.min(2, Math.max(.85, Math.round(v * 100) / 100)); document.documentElement.style.setProperty("--fs", fs); document.documentElement.classList.toggle("big", fs >= 1.4); store("himnos-fs", fs); };
 $("#bigger").onclick = () => setFs(fs + .15);
 $("#smaller").onclick = () => setFs(fs - .15);
 setFs(fs);
@@ -188,9 +195,9 @@ setFs(fs);
 const tune = v => v.endsWith("*");
 const clean = v => v.replace("*", "");
 
-function card(label, v, note, fixedNote) {
-  if (!v || v === "—") return `<div class="r none"><div class="lab"><p class="k">${label}</p><p class="t">${note || L.notIn}</p></div><p class="n">—</p></div>`;
-  return `<div class="r"><div class="lab"><p class="k">${label}</p><p class="t">${!fixedNote && tune(v) ? L.tune : (note || "&nbsp;")}</p></div><p class="n">${esc(clean(v))}</p></div>`;
+function col(label, v, note) {
+  const none = !v || v === "—";
+  return `<div class="col${none ? " none" : ""}"><p class="k">${label}</p><p class="n">${none ? "—" : esc(clean(v))}</p><p class="t">${none ? L.notIn : (tune(v) ? L.tune : (note || ""))}</p></div>`;
 }
 function render() {
   const raw = num.value.replace(/\D/g, "");
@@ -201,14 +208,13 @@ function render() {
   if (!raw) { res.innerHTML = empty; return; }
   const n = parseInt(raw, 10);
   if (n < 1 || n > 1348) { err.textContent = L.range; res.innerHTML = empty; return; }
-  const row = DATA[n] || ["—", "—"];
-  const [c, s] = row;
+  const [c, s] = DATA[n] || ["—", "—"];
   const cn = /^s/.test(c) ? L.supp : /^a/.test(c) ? L.app : "";
   res.innerHTML =
-    card(L.es ? `Español · ${L.es}` : "Español", s, s === "—" ? `${L.ed2} · ${L.notIn}` : (tune(s) ? `${L.ed2} · ${L.tune}` : L.ed2), true) +
-    card(/^z/.test(lang) ? "中文" : `中文 · ${L.zh}`, c, cn) +
-    card(`한국어 · ${L.ko}`, String(n), L.sameNum) +
-    (DATA[n] ? "" : `<p class="err" style="color:var(--slate)">${esc(L.notChartT(n))}</p>`);
+    col("Español", s, L.ed2) +
+    col("中文", c, cn) +
+    col("한국어", String(n), "") +
+    (DATA[n] ? "" : `<p class="res-note">${esc(L.notChartT(n))}</p>`);
   mark(n);
 }
 function setLang(l) {
