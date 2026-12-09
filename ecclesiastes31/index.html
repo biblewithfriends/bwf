@@ -1866,6 +1866,8 @@ html.timer-on .fab-timer { display: none !important; }
 // 1) Paste this over everything in Extensions > Apps Script. Save.
 //    No token is needed: the private Web app URL is the key. (To require one again,
 //    put it in SECRET and send it as "token".)
+//    Optional: choose "startMonthlyBackup" in the toolbar and click Run once for a monthly
+//    backup of this sheet to Google Drive.
 // 2) In the toolbar, choose the function "setup" and click Run. Approve the permissions
 //    (Sheets, Calendar, triggers). This creates the "Timesheet Plans" and "Timesheet Log" calendars.
 // 3) Deploy > Manage deployments > pencil icon > Version: "New version" > Deploy.
@@ -2549,6 +2551,45 @@ function syncLogCalendar_(ss, rows, budget, plans) {
   if (changed) writeLogMap_(sheet, map);
   res.pending = Math.max(0, work.length - done);
   return res;
+}
+
+/* ------------------------------ Monthly backup ------------------------------ */
+// On the 1st of every month, a dated copy of your data goes into a Google Drive folder called
+// "Ecclesiastes 3:1 backups". The 12 newest copies are kept; older ones go to the Drive trash.
+// Turn it on by running "startMonthlyBackup" once (it also makes a first backup right away).
+// "backupNow" makes another any time. "stopMonthlyBackup" turns the monthly copy off.
+var BACKUP_FOLDER = 'Ecclesiastes 3:1 backups';
+var BACKUPS_KEPT = 12;
+
+function startMonthlyBackup() {
+  stopMonthlyBackup();
+  ScriptApp.newTrigger('monthlyBackup').timeBased().onMonthDay(1).atHour(3).create();
+  Logger.log('Monthly backup is on: the 1st of every month, into the Drive folder "' + BACKUP_FOLDER + '".');
+  backupNow();
+}
+function stopMonthlyBackup() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'monthlyBackup') ScriptApp.deleteTrigger(t); });
+}
+function backupNow() { var f = monthlyBackup(); Logger.log('Backed up: ' + f.getName() + ' ' + f.getUrl()); }
+
+function monthlyBackup() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var name = ss.getName() + ' backup ' + Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd');
+  var copy = SpreadsheetApp.create(name);
+  ss.getSheets().forEach(function (sh) {             // your tabs only; the script and calendar bookkeeping stay out
+    if (sh.getName() === '_LogCalendar') return;
+    sh.copyTo(copy).setName(sh.getName());
+  });
+  copy.deleteSheet(copy.getSheets()[0]);              // the blank first tab of a new spreadsheet
+  var file = DriveApp.getFileById(copy.getId());
+  var it = DriveApp.getFoldersByName(BACKUP_FOLDER);
+  var folder = it.hasNext() ? it.next() : DriveApp.createFolder(BACKUP_FOLDER);
+  file.moveTo(folder);
+  var prefix = ss.getName() + ' backup ', old = [], fi = folder.getFiles();
+  while (fi.hasNext()) { var f = fi.next(); if (f.getName().indexOf(prefix) === 0) old.push(f); }
+  old.sort(function (a, b) { return b.getDateCreated().getTime() - a.getDateCreated().getTime(); });
+  old.slice(BACKUPS_KEPT).forEach(function (f) { f.setTrashed(true); });
+  return file;
 }
 
 /* ------------------------------ Sheets ------------------------------ */
