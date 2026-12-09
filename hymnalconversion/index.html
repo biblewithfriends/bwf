@@ -233,14 +233,14 @@ function render() {
   updateShare();
 }
 function updateShare() {
-  const url = "https://biblewfriends.org/hymnalconversion/#" + lang;
-  let msg = L.waMsg;
+  // Just the hymn numbers, for easy sharing. With no number typed, share the page link.
+  let msg = "https://biblewfriends.org/hymnalconversion/#" + lang;
   const n = parseInt(num.value, 10);
   if (n >= 1 && n <= 1348) {
     const [c, s] = DATA[n] || ["—", "—"];
-    msg += `\n${L.eng} ${n} → Español ${clean(s)} · 中文 ${clean(c)} · 한국어 ${n}`;
+    msg = `${L.eng} ${n}\nEspañol ${clean(s)}\n中文 ${clean(c)}\n한국어 ${n}`;
   }
-  $("#wa").href = "https://wa.me/?text=" + encodeURIComponent(msg + "\n" + url);
+  $("#wa").href = "https://wa.me/?text=" + encodeURIComponent(msg);
 }
 function setLang(l) {
   lang = T[l] ? l : "es"; L = T[lang];
