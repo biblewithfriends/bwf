@@ -59,6 +59,7 @@ input:focus{outline:none;border-color:var(--navy);background:#fff}
 .res{display:grid;gap:10px;margin:8px 0 0}
 .res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 0;border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
 .res:empty{display:none}
+.backtip{display:block;margin-top:6px;font-size:.8rem;color:var(--slate)}
 .col{text-align:center;padding:14px 6px 16px;border-left:1px solid var(--line)}
 .col:first-child{border-left:0}
 .col .k{font-size:min(.85rem,4.2vw);white-space:nowrap;font-weight:600;color:var(--slate);margin:0;line-height:1.3}
@@ -174,7 +175,7 @@ const T = {
     notChart:"Not in the chart", notChartT:n=>`English ${n} has no Spanish or Chinese hymn in this chart.`,
     tune:"different tune", supp:"supplement", app:"appendix", sameNum:"same number as English",
     full:"Full chart", colEn:"English", colEs:"Spanish", colZh:"Chinese", colKo:"Korean",
-    note:"— = not in that hymnal. * = different tune. Chinese “s” = supplement. Korean uses the English numbers.", source:"Source:"},
+    note:"— = not in that hymnal. * = different tune. Chinese “s” = supplement. Korean uses the English numbers.", source:"Source:", backTip:"Tap Back (or Done) on hymnal.net or Songbase to come back here."},
   zs: {wa:"分享到 WhatsApp", waMsg:"诗歌编号对照：英文 → 西班牙文、中文、韩文", doc:"诗歌编号对照", sizeLbl:"字体", size:"字体大小", smaller:"缩小字体", bigger:"放大字体",
     title:"诗歌编号对照", sub:"输入英文诗歌编号，即可查看西班牙文（第二版）、中文和韩文的编号。",
     label:"英文诗歌编号", labelSub:"Hymns，第1–1348首", clear:"清除", empty:"编号会显示在这里",
@@ -183,7 +184,7 @@ const T = {
     notChart:"对照表中没有", notChartT:n=>`英文第 ${n} 首在此对照表中没有西班牙文或中文诗歌。`,
     tune:"曲调不同", supp:"补充本", app:"附录", sameNum:"与英文编号相同",
     full:"查看完整对照表", colEn:"英文", colEs:"西班牙文", colZh:"中文", colKo:"韩文",
-    note:"— = 该诗歌本中没有。* = 曲调不同。中文 “s” = 补充本。韩文与英文编号相同。", source:"来源："},
+    note:"— = 该诗歌本中没有。* = 曲调不同。中文 “s” = 补充本。韩文与英文编号相同。", source:"来源：", backTip:"在 hymnal.net 或 Songbase 上点“返回”（或“完成”）即可回到这里。"},
   zh: {wa:"分享到 WhatsApp", waMsg:"詩歌編號對照：英文 → 西班牙文、中文、韓文", doc:"詩歌編號對照", sizeLbl:"字體", size:"字體大小", smaller:"縮小字體", bigger:"放大字體",
     title:"詩歌編號對照", sub:"輸入英文詩歌編號，即可查看西班牙文（第二版）、中文和韓文的編號。",
     label:"英文詩歌編號", labelSub:"Hymns，第1–1348首", clear:"清除", empty:"編號會顯示在這裡",
@@ -192,7 +193,7 @@ const T = {
     notChart:"對照表中沒有", notChartT:n=>`英文第 ${n} 首在此對照表中沒有西班牙文或中文詩歌。`,
     tune:"曲調不同", supp:"補充本", app:"附錄", sameNum:"與英文編號相同",
     full:"查看完整對照表", colEn:"英文", colEs:"西班牙文", colZh:"中文", colKo:"韓文",
-    note:"— = 該詩歌本中沒有。* = 曲調不同。中文「s」= 補充本。韓文與英文編號相同。", source:"來源："},
+    note:"— = 該詩歌本中沒有。* = 曲調不同。中文「s」= 補充本。韓文與英文編號相同。", source:"來源：", backTip:"在 hymnal.net 或 Songbase 上點「返回」（或「完成」）即可回到這裡。"},
   es: {wa:"Compartir por WhatsApp", waMsg:"Conversión de números de himnos: inglés → español, chino, coreano", doc:"Himnos · conversión de números", sizeLbl:"Letra", size:"Tamaño de letra", smaller:"Letra más pequeña", bigger:"Letra más grande",
     title:"Himnos: conversión de números", sub:"Escriba el número del himno en inglés y vea el número en español (2.ª edición), chino y coreano.",
     label:"Número en inglés", labelSub:"Hymns, #1–1348", clear:"Borrar", empty:"Los números aparecerán aquí",
@@ -201,7 +202,7 @@ const T = {
     notChart:"No está en la tabla", notChartT:n=>`El himno ${n} en inglés no tiene himno en español ni en chino en esta tabla.`,
     tune:"otra melodía", supp:"suplemento", app:"apéndice", sameNum:"mismo número que en inglés",
     full:"Ver la tabla completa", colEn:"Inglés", colEs:"Español", colZh:"Chino", colKo:"Coreano",
-    note:"— = no está en ese himnario. * = otra melodía. Chino “s” = suplemento. El coreano usa los números del inglés.", source:"Fuente:"}
+    note:"— = no está en ese himnario. * = otra melodía. Chino “s” = suplemento. El coreano usa los números del inglés.", source:"Fuente:", backTip:"En hymnal.net o Songbase, toque Atrás (o Listo) para volver aquí."}
 };
 let L = T.es, lang = "es";
 const NAV = {
@@ -223,8 +224,8 @@ const clean = v => v.replace("*", "");
 function col(label, v, note, href, site) {
   const none = !v || v === "—";
   const num = none ? "—" : esc(clean(v));
-  const n = href && !none ? `<a class="n" href="${href}" target="_blank" rel="noopener">${num}</a>` : `<p class="n">${num}</p>`;
-  const src = href && !none ? `<a class="src" href="${href}" target="_blank" rel="noopener">${site} ↗</a>` : "";
+  const n = href && !none ? `<a class="n" href="${href}" rel="noopener">${num}</a>` : `<p class="n">${num}</p>`;
+  const src = href && !none ? `<a class="src" href="${href}" rel="noopener">${site} ↗</a>` : "";
   return `<div class="col${none ? " none" : ""}"><p class="k">${label}</p>${n}<p class="t">${none ? L.notIn : (tune(v) ? L.tune : (note || ""))}</p>${src}</div>`;
 }
 function zhLink(c) {
@@ -252,10 +253,19 @@ function render() {
     (DATA[n] ? "" : `<p class="res-note">${esc(L.notChartT(n))}</p>`);
   mark(n);
   const el = $("#enLinks"); el.hidden = false;
-  el.innerHTML = `${L.eng} ${n}: <a href="https://www.hymnal.net/en/hymn/h/${n}" target="_blank" rel="noopener">hymnal.net ↗</a> · <a href="https://songbase.life/english_hymnal/${n}" target="_blank" rel="noopener">Songbase ↗</a>`;
+  el.innerHTML = `${L.eng} ${n}: <a href="https://www.hymnal.net/en/hymn/h/${n}" rel="noopener">hymnal.net ↗</a> · <a href="https://songbase.life/english_hymnal/${n}" rel="noopener">Songbase ↗</a><span class="backtip">${esc(L.backTip)}</span>`;
   updateShare();
 }
+function keepNumber() {
+  try {
+    const n = num.value.replace(/\D/g, "");
+    const u = location.pathname + (n ? "?n=" + n : "") + location.hash;
+    if (u !== location.pathname + location.search + location.hash) history.replaceState(null, "", u);
+    store("himnos-last", n ? n + "|" + Date.now() : "");
+  } catch (e) {}
+}
 function updateShare() {
+  keepNumber();
   // Just the hymn numbers, for easy sharing. With no number typed, share the page link.
   let msg = "https://biblewfriends.org/hymnalconversion/#" + lang;
   const n = parseInt(num.value, 10);
@@ -291,6 +301,9 @@ if (!T[start]) { const nl = navigator.language || ""; start = /^zh-(TW|HK|MO|Han
 if (/^#(en|es|zh|zs)$/.test(location.hash)) start = location.hash.slice(1);
 const fromLink = (new URLSearchParams(location.search).get("n") || (location.hash.match(/^#(\d{1,4})$/) || [])[1] || "").replace(/\D/g, "");
 if (fromLink) num.value = fromLink.slice(0, 4);
+else { const last = (read("himnos-last") || "").split("|"); if (last[0] && Date.now() - (+last[1] || 0) < 3600e3) num.value = last[0]; }
+// back from hymnal.net / Songbase: make sure the page shows the hymn again
+window.addEventListener("pageshow", e => { if (e.persisted) render(); });
 setLang(start);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
