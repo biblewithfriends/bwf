@@ -1521,18 +1521,20 @@ html.timer-on .fab-timer { display: none !important; }
     </section>
 
     <section class="set-sec" id="sec-sync">
-      <h3>Google Sheet sync</h3>
+      <h3>Google Sheet</h3>
       <div class="sync-box" id="set-sync-box" data-state="ok">
         <div class="sync-line"><span class="dot"></span><span id="set-status">Not synced yet</span></div>
         <button class="btn btn-sm" id="set-sync-now"><svg class="ic sm"><use href="#i-refresh"/></svg>Sync now</button>
       </div>
-      <label class="field"><span>Web app URL</span><input type="url" id="set-url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></label>
-      <div class="btn-row">
-        <button class="btn btn-primary" id="set-save-conn">Save connection</button>
-        <button class="btn" id="set-copy-script"><svg class="ic sm"><use href="#i-copy"/></svg>Copy backend script</button>
-      </div>
-      <details class="setup">
-        <summary>First-time setup with your own Google Sheet</summary>
+      <p class="hint" style="margin:-2px 0 10px">Syncs when you open the app, a few seconds after each change, and every 15 minutes while it stays open.</p>
+      <details class="setup" id="sync-conn">
+        <summary>Connection</summary>
+        <label class="field" style="margin-top:10px"><span>Web app URL</span><input type="url" id="set-url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></label>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="set-save-conn">Save connection</button>
+          <button class="btn" id="set-copy-script"><svg class="ic sm"><use href="#i-copy"/></svg>Copy backend script</button>
+        </div>
+        <p class="hint" style="margin:12px 0 4px"><b>First-time setup with your own Google Sheet</b></p>
         <ol>
           <li>Create a Google Sheet, then open <b>Extensions › Apps Script</b>.</li>
           <li>Tap <b>Copy backend script</b> above. Paste it over everything in the editor and save.</li>
@@ -2713,7 +2715,8 @@ const LAST_TAG_KEY = 'ts_last_tag_v2';
 let WEEKLY_GOAL_HOURS = 40;              // set in Settings › Preferences (see applyGoal)
 let ANNUAL_GOAL_HOURS = 2080;            // weekly goal × 52 weeks
 const PLAN_START = 6 * 60, PLAN_END = 24 * 60, PLAN_HOUR_PX = 40;
-const SYNC_INTERVAL_MS = 60000;   // plus right after every change and whenever the app comes back into view
+const SYNC_INTERVAL_MS = 15 * 60000;   // a quiet refresh while the app stays open; changes sync a few seconds after you make them
+const SYNC_RETURN_MS = 2 * 60000;      // coming back to the app syncs only if the last sync is older than this
 const SINCE_KEY = 'ts_since_v1';
 
 const DEFAULT_CATEGORIES = [
@@ -3056,7 +3059,11 @@ function startAutoSync() {
   if (!isConfigured()) openSettings(true);
   syncNow();
   setInterval(() => { if (!document.hidden) syncNow(); }, SYNC_INTERVAL_MS);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    const age = lastSyncAt ? Date.now() - Date.parse(lastSyncAt) : Infinity;
+    if (age > SYNC_RETURN_MS || sendableOps().length || syncError) syncNow();
+  });
   window.addEventListener('online', () => syncNow());
 }
 
@@ -3917,6 +3924,7 @@ function openSettings(highlightSync = false) {
   $('#set-showgoals').checked = showGoals(); $('#set-showcons').checked = showConscience();
   showSettingsTab('setup');
   $('#set-url').value = getScriptUrl();
+  $('#sync-conn').open = !isConfigured() || !!syncError;
   $('#sec-sync').classList.toggle('highlight', !!highlightSync);
   $('#sec-tour').classList.toggle('highlight', !isConfigured() && lsRaw(TOUR_KEY) !== '1');
   renderTagManager();
@@ -7035,6 +7043,14 @@ function init() {
   restoreTourMode();
 }
 init();
+// biblewfriends.org/ecclesiastes31/#review (the Sunday email's button) opens the Sunday review
+function openReviewFromLink() {
+  if (location.hash !== '#review') return;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  setTimeout(() => { if ($('#settings').open) $('#settings').close(); if (typeof goRealm === 'function') goRealm('living'); openReview(); }, 600);
+}
+openReviewFromLink();
+window.addEventListener('hashchange', openReviewFromLink);
 </script>
 </body>
 </html>
