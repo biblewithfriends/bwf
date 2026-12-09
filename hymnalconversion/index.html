@@ -13,17 +13,17 @@
 <style>
 :root{--navy:#004990;--navy-deep:#00376D;--gold:#E8C796;--gold-text:#7D5A2C;--parchment:#FAF7F0;--line:#EEE8DA;--body:#3E4F6E;--slate:#5B6B85;--white:#fff;--err:#b3261e;--fs:1}
 *{box-sizing:border-box;min-width:0}
-html{font-size:calc(17px * var(--fs))}
-body{margin:0;background:var(--parchment);color:var(--body);font-family:Poppins,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;line-height:1.5;padding:0 0 calc(32px + env(safe-area-inset-bottom))}
-.top{background:#fff;border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:12px}
+html{font-size:calc(17px * var(--fs));overflow-x:clip}
+body{margin:0;overflow-x:clip;background:var(--parchment);color:var(--body);font-family:Poppins,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;line-height:1.5;padding:0 0 calc(32px + env(safe-area-inset-bottom))}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
 .top a{display:flex}
-.logo{height:40px;width:auto}
+.logo{height:40px;width:auto;max-width:44vw}
 .lang{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 16px}
-.lang button{border:0;background:transparent;border-radius:11px;min-height:46px;font:600 .95rem Poppins,"PingFang SC","Noto Sans SC",sans-serif;color:var(--slate);cursor:pointer}
+.lang button{border:0;padding:0 4px;overflow-wrap:anywhere;background:transparent;border-radius:11px;min-height:46px;font:600 .95rem Poppins,"PingFang SC","Noto Sans SC",sans-serif;color:var(--slate);cursor:pointer}
 .lang button[aria-pressed="true"]{background:var(--navy);color:#fff}
 .lang button:focus-visible,.size button:focus-visible,.clear:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 .size{display:flex;gap:6px;align-items:center}
-.size span{color:var(--slate);font-size:.8rem;margin-right:2px}
+.size span{color:var(--slate);font-size:13px;margin-right:2px}
 .size button{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font:600 1rem Poppins,sans-serif;cursor:pointer}
 .size button:active{background:var(--navy);color:#fff}
 main{max-width:640px;margin:0 auto;padding:24px 18px 0}
@@ -33,22 +33,18 @@ h1{color:var(--navy-deep);font-size:1.55rem;line-height:1.15;margin:0 0 6px;font
 label{display:block;font-weight:600;color:var(--navy-deep);margin:0 0 8px}
 label small{display:block;font-weight:500;color:var(--slate);font-size:.82rem}
 .in{display:flex;gap:10px}
-input{flex:1;font:600 2.2rem Poppins,sans-serif;color:var(--navy-deep);text-align:center;border:2px solid var(--line);border-radius:16px;height:76px;padding:0 10px;background:var(--parchment);width:100%}
+input{flex:1;font:600 min(2.2rem,11vw) Poppins,sans-serif;color:var(--navy-deep);text-align:center;border:2px solid var(--line);border-radius:16px;height:76px;padding:0 10px;background:var(--parchment);width:100%}
 input:focus{outline:none;border-color:var(--navy);background:#fff}
-.clear{flex:none;width:84px;border:2px solid var(--line);border-radius:16px;background:#fff;color:var(--slate);font:600 .85rem Poppins,sans-serif;cursor:pointer;line-height:1.2}
+.clear{flex:none;width:auto;min-width:76px;padding:0 10px;border:2px solid var(--line);border-radius:16px;background:#fff;color:var(--slate);font:600 .85rem Poppins,sans-serif;cursor:pointer;line-height:1.2}
 .err{color:var(--err);font-size:.9rem;min-height:1.4em;margin:8px 0 0}
 .res{display:grid;gap:10px;margin:8px 0 0}
-.main-r{border-radius:18px;background:var(--navy);color:#fff;text-align:center;padding:18px 14px 20px}
-.main-r .k{font-size:.95rem;color:var(--gold);margin:0}
-.main-r .n{font-size:4.2rem;font-weight:700;line-height:1.05;margin:4px 0 0}
-.main-r .t{font-size:.85rem;color:#DCE4EE;margin:4px 0 0}
-.main-r.none .n{font-size:1.25rem;font-weight:600;margin:10px 0 4px}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mini{background:var(--parchment);border:1px solid var(--line);border-radius:16px;padding:12px 10px;text-align:center}
-.mini .k{font-size:.85rem;color:var(--slate);margin:0}
-.mini .n{font-size:2.1rem;font-weight:700;color:var(--navy-deep);line-height:1.1;margin:4px 0 0}
-.mini .t{font-size:.78rem;color:var(--gold-text);margin:2px 0 0}
-.mini.none .n{font-size:1.1rem;color:var(--slate);font-weight:600;margin:10px 0 4px}
+.r{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:18px;background:var(--navy);color:#fff;padding:14px 18px;min-height:96px}
+.r .lab{min-width:0}
+.r .k{font-size:1.05rem;font-weight:600;margin:0;color:#fff}
+.r .t{font-size:.82rem;color:var(--gold);margin:2px 0 0}
+.r .n{font-size:min(3rem,15vw);font-weight:700;line-height:1;margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.r.none{background:#fff;color:var(--slate);border:2px dashed var(--line)}
+.r.none .k{color:var(--navy-deep)}.r.none .t{color:var(--slate)}.r.none .n{font-size:2rem;color:var(--slate)}
 .empty{border:2px dashed var(--line);border-radius:18px;padding:22px 14px;text-align:center;color:var(--slate)}
 details{margin:22px 0 0}
 summary{cursor:pointer;font-weight:600;color:var(--navy);list-style:none;display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-height:52px}
@@ -116,7 +112,7 @@ const T = {
   en: {doc:"Hymn number conversion", sizeLbl:"Text", size:"Text size", smaller:"Smaller text", bigger:"Larger text",
     title:"Hymn number conversion", sub:"Type an English hymn number to see the Spanish (2nd edition), Chinese and Korean numbers.",
     label:"English hymn number", labelSub:"Hymns, #1–1348", clear:"Clear", empty:"The numbers will show here",
-    range:"Enter a number from 1 to 1348.", es:"Spanish · 2nd edition", zh:"Chinese", ko:"Korean", eng:"English",
+    range:"Enter a number from 1 to 1348.", es:"Spanish", ed2:"2nd edition", zh:"Chinese", ko:"Korean", eng:"English",
     notIn:"Not in it", notEs:"Not in Spanish", notEsT:n=>`English ${n} is not in Himnos, 2nd ed.`,
     notChart:"Not in the chart", notChartT:n=>`English ${n} has no Spanish or Chinese hymn in this chart.`,
     tune:"different tune", supp:"supplement", app:"appendix", sameNum:"same number as English",
@@ -125,7 +121,7 @@ const T = {
   zh: {doc:"诗歌编号对照", sizeLbl:"字体", size:"字体大小", smaller:"缩小字体", bigger:"放大字体",
     title:"诗歌编号对照", sub:"输入英文诗歌编号，即可查看西班牙文（第二版）、中文和韩文的编号。",
     label:"英文诗歌编号", labelSub:"Hymns，第1–1348首", clear:"清除", empty:"编号会显示在这里",
-    range:"请输入 1 到 1348 之间的数字。", es:"西班牙文 · 第二版", zh:"中文", ko:"韩文", eng:"英文",
+    range:"请输入 1 到 1348 之间的数字。", es:"西班牙文", ed2:"第二版", zh:"中文", ko:"韩文", eng:"英文",
     notIn:"没有这首", notEs:"西班牙文没有这首", notEsT:n=>`英文第 ${n} 首不在西班牙文诗歌第二版中。`,
     notChart:"对照表中没有", notChartT:n=>`英文第 ${n} 首在此对照表中没有西班牙文或中文诗歌。`,
     tune:"曲调不同", supp:"补充本", app:"附录", sameNum:"与英文编号相同",
@@ -134,7 +130,7 @@ const T = {
   es: {doc:"Himnos · conversión de números", sizeLbl:"Letra", size:"Tamaño de letra", smaller:"Letra más pequeña", bigger:"Letra más grande",
     title:"Himnos: conversión de números", sub:"Escriba el número del himno en inglés y vea el número en español (2.ª edición), chino y coreano.",
     label:"Número en inglés", labelSub:"Hymns, #1–1348", clear:"Borrar", empty:"Los números aparecerán aquí",
-    range:"Escriba un número del 1 al 1348.", es:"Español · 2.ª edición", zh:"Chino", ko:"Coreano", eng:"Inglés",
+    range:"Escriba un número del 1 al 1348.", es:"", ed2:"2.ª edición", zh:"Chino", ko:"Coreano", eng:"Inglés",
     notIn:"No está", notEs:"No está en español", notEsT:n=>`El himno ${n} en inglés no está en Himnos, 2.ª ed.`,
     notChart:"No está en la tabla", notChartT:n=>`El himno ${n} en inglés no tiene himno en español ni en chino en esta tabla.`,
     tune:"otra melodía", supp:"suplemento", app:"apéndice", sameNum:"mismo número que en inglés",
@@ -152,9 +148,9 @@ setFs(fs);
 const tune = v => v.endsWith("*");
 const clean = v => v.replace("*", "");
 
-function mini(label, v, note) {
-  if (!v || v === "—") return `<div class="mini none"><p class="k">${label}</p><p class="n">—</p><p class="t">${L.notIn}</p></div>`;
-  return `<div class="mini"><p class="k">${label}</p><p class="n">${esc(clean(v))}</p><p class="t">${tune(v) ? L.tune : (note || "&nbsp;")}</p></div>`;
+function card(label, v, note, fixedNote) {
+  if (!v || v === "—") return `<div class="r none"><div class="lab"><p class="k">${label}</p><p class="t">${note || L.notIn}</p></div><p class="n">—</p></div>`;
+  return `<div class="r"><div class="lab"><p class="k">${label}</p><p class="t">${!fixedNote && tune(v) ? L.tune : (note || "&nbsp;")}</p></div><p class="n">${esc(clean(v))}</p></div>`;
 }
 function render() {
   const raw = num.value.replace(/\D/g, "");
@@ -165,18 +161,14 @@ function render() {
   if (!raw) { res.innerHTML = empty; return; }
   const n = parseInt(raw, 10);
   if (n < 1 || n > 1348) { err.textContent = L.range; res.innerHTML = empty; return; }
-  const row = DATA[n];
-  const korean = mini(`한국어 · ${L.ko}`, String(n), L.sameNum);
-  if (!row) {
-    res.innerHTML = `<div class="main-r none"><p class="k">${L.es}</p><p class="n">${L.notChart}</p><p class="t">${esc(L.notChartT(n))}</p></div><div class="pair">${mini(lang === "zh" ? "中文" : `中文 · ${L.zh}`, "—")}${korean}</div>`;
-    return;
-  }
+  const row = DATA[n] || ["—", "—"];
   const [c, s] = row;
-  const sp = s === "—"
-    ? `<div class="main-r none"><p class="k">${L.es}</p><p class="n">${L.notEs}</p><p class="t">${esc(L.notEsT(n))}</p></div>`
-    : `<div class="main-r"><p class="k">${L.es}</p><p class="n">${esc(clean(s))}</p><p class="t">${L.eng} ${n}${tune(s) ? " · " + L.tune : ""}</p></div>`;
   const cn = /^s/.test(c) ? L.supp : /^a/.test(c) ? L.app : "";
-  res.innerHTML = sp + `<div class="pair">${mini(lang === "zh" ? "中文" : `中文 · ${L.zh}`, c, cn)}${korean}</div>`;
+  res.innerHTML =
+    card(L.es ? `Español · ${L.es}` : "Español", s, s === "—" ? `${L.ed2} · ${L.notIn}` : (tune(s) ? `${L.ed2} · ${L.tune}` : L.ed2), true) +
+    card(lang === "zh" ? "中文" : `中文 · ${L.zh}`, c, cn) +
+    card(`한국어 · ${L.ko}`, String(n), L.sameNum) +
+    (DATA[n] ? "" : `<p class="err" style="color:var(--slate)">${esc(L.notChartT(n))}</p>`);
   mark(n);
 }
 function setLang(l) {
