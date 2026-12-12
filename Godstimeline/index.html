@@ -10,16 +10,19 @@
 <meta name="robots" content="noindex">
 <style>
   :root{--ink:#1e2433;--soft:#5b6476;--line:#d9d2c3;--paper:#f6f2e9;--card:#fff;--navy:#004990;--gold:#b0864f;
-        --black:#1b1b1b;--orange:#f39a1d;--green:#8fd61f;--brown:#9a6638;--red:#d0312d;--sheep:#efeae0;--chartbg:#fff;
+        --black:#1b1b1b;--orange:#f39a1d;--green:#8fd61f;--brown:#9a6638;--red:#d0312d;--sheep:#efeae0;--chartbg:#f6f2e9;
         --s1:#2f6fb5;--s2:#4f9a1e;--s3:#b0864f;--s4:#8a6a2f}
-  body.dark{--ink:#e7eaf4;--soft:#a5adc6;--line:#2b3556;--paper:#0d1222;--card:#161d33;--navy:#4f8fe8;--black:#0b0b0b;--chartbg:#121a2e}
+  body.dark{--ink:#e7eaf4;--soft:#a5adc6;--line:#2b3556;--paper:#0d1222;--card:#161d33;--navy:#4f8fe8;--black:#0b0b0b;--chartbg:#0d1222}
   *{box-sizing:border-box}
   [hidden]{display:none!important}
   body{margin:0;overflow-x:hidden;color:var(--ink);background:var(--paper);font:16px/1.5 "Poppins",system-ui,-apple-system,"Segoe UI",sans-serif}
   .wrap{max-width:1240px;margin:0 auto;padding:0 14px 40px}
 
   /* first screen = the timeline */
-  .stage{position:relative;height:100vh;height:100svh;display:flex;flex-direction:column;padding:8px 10px 6px;width:100vw;margin-left:calc(50% - 50vw)}
+  .stage{position:relative;height:100vh;height:100svh;display:flex;flex-direction:column;padding:0;width:100vw;margin-left:calc(50% - 50vw)}
+  .below{display:grid;gap:10px;margin-top:6px}
+  .below .top{justify-content:center}
+  .below .scrub{margin:0}
   .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none}
   .top h1{margin:0 8px 0 4px;font-size:1.3rem;background:linear-gradient(90deg,#004990,#6b4fb5,#b0864f);-webkit-background-clip:text;background-clip:text;color:transparent}
   body.dark .top h1{background:linear-gradient(90deg,#7fb2ff,#b39dff,#e8c58a);-webkit-background-clip:text;background-clip:text}
@@ -43,9 +46,9 @@
   .steps button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
   .steps button b{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 
-  .chart{position:relative;flex:none;background:var(--chartbg);border:1px solid var(--line);border-radius:16px;overflow:hidden;
-         box-shadow:0 18px 40px -18px rgba(0,0,0,.35);touch-action:pan-y;cursor:grab}
-  body.dark .chart{box-shadow:0 18px 44px -16px rgba(0,0,0,.75)}
+  .chart{position:relative;flex:none;background:transparent;border:0;border-radius:0;overflow:hidden;
+         box-shadow:none;touch-action:pan-y;cursor:grab}
+  body.dark .chart{box-shadow:none}
   .chart.drag{cursor:grabbing}
   .panes{position:absolute;inset:0;transform-style:preserve-3d}
   .panes svg{position:absolute;top:0;left:50%;display:block;backface-visibility:hidden}
@@ -149,11 +152,6 @@
 <body>
 <div class="wrap">
 <div class="stage" id="stage">
-  <div class="top">
-    <h1>God's Timeline</h1>
-    <button type="button" class="sw" data-l="people" aria-pressed="true"><i></i>People <small>· your timeline</small></button>
-    <button type="button" class="sw" data-l="kingdoms" aria-pressed="false"><i></i>Kingdoms <small>· kingdom chart</small></button>
-  </div>
 
   <div class="chart" id="chart">
     <svg id="svg" viewBox="0 0 2000 720" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Timeline chart">
@@ -291,14 +289,20 @@
       <rect class="veilR" x="2040" y="-400" width="0" height="1600" style="fill:var(--chartbg);opacity:.86;pointer-events:none"/>
     </svg>
     <div class="chip" id="chip">Whole timeline</div>
-    <div class="hint">swipe ← for the next section · tap anything</div>
     <button type="button" class="side l" id="sideL" aria-label="Previous section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="side r" id="sideR" aria-label="Next section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
     <div class="zoomctl"><button type="button" id="zIn" aria-label="Zoom in">+</button><button type="button" id="zOut" aria-label="Zoom out">−</button><button type="button" id="zAll" aria-label="Whole timeline">⟲</button></div>
   </div>
-  <div class="scrub"><span class="pg" id="pager" aria-label="Sections"></span><button type="button" id="prevB" hidden></button><button type="button" id="nextB" hidden></button></div>
-  <div class="cap" id="cap"><b id="capT"></b><span id="capP"></span><em id="capR"></em></div>
 </div>
 
+<section class="below" id="below">
+  <div class="scrub"><span class="pg" id="pager" aria-label="Sections"></span><button type="button" id="prevB" hidden></button><button type="button" id="nextB" hidden></button></div>
+  <div class="cap" id="cap"><b id="capT"></b><span id="capP"></span><em id="capR"></em></div>
+  <div class="top">
+    <h1>God's Timeline</h1>
+    <button type="button" class="sw" data-l="people" aria-pressed="true"><i></i>People <small>· your timeline</small></button>
+    <button type="button" class="sw" data-l="kingdoms" aria-pressed="false"><i></i>Kingdoms <small>· kingdom chart</small></button>
+  </div>
+</section>
 <section class="facts15" id="facts15">
   <h2>The 15 facts of the New Testament <small>· Lesson 7 · tap one to see it on the timeline</small></h2>
   <ol id="f15"></ol>
@@ -330,7 +334,6 @@
   <div class="opts"><button type="button" class="ib" id="darkBtn">☾ Dark mode</button><button type="button" class="ib" id="playBtn">▶ Play tour</button><button type="button" class="ib" id="quizBtn">? Quiz: 15 facts</button><button type="button" class="ib" id="printBtn">⎙ Print</button></div>
   <p class="draft">Bible with Friends · facts from Word of God Lesson 7 · numbers 1–15 along the bottom are the memorization facts</p>
 </section>
-<button type="button" class="scrollbtn" id="scrollBtn">⌄ <b id="scrollT">Legend</b></button>
 </div>
 
 <script>
@@ -495,7 +498,7 @@
 
   // ---------- camera: fill the screen, slide smoothly ----------
   let cam = { x: W / 2, w: W, y: H / 2 }, vb = [0, 0, W, H], anim = null;
-  function fitH() { const sc = stage.querySelector(".scrub"); chart.style.height = Math.max(150, stage.clientHeight - stage.querySelector(".top").offsetHeight - sc.offsetHeight - cap.offsetHeight - 30) + "px"; }
+  function fitH() { chart.style.height = Math.max(240, stage.clientHeight) + "px"; }
   const fullW = () => Math.min(W, H * G.Weff / chart.clientHeight);
   function clamp() { cam.w = Math.min(W, Math.max(220, cam.w)); cam.x = Math.min(W - cam.w / 2, Math.max(cam.w / 2, cam.x)); }
   function apply() { const Hc = chart.clientHeight, h = cam.w * Hc / G.Weff; let y0;
@@ -592,11 +595,7 @@
   Object.keys(FSEC).forEach(k => { const n = +k, c = n <= 5 ? "#2f6fb5" : n <= 9 ? "#4f9a1e" : n <= 14 ? "#b0864f" : "#8a6a2f";
     const li = document.createElement("li"); li.innerHTML = `<b style="background:${c}">${k}</b><span>${INFO[k][0].replace(/^\d+ · /, "")}</span>`;
     li.onclick = () => { scrollTo({ top: 0, behavior: "smooth" }); go(FSEC[k]); setTimeout(() => show(k), 50); }; $("f15").appendChild(li); });
-  const sb = $("scrollBtn"), lgEl = $("facts15");
-  const atTop = () => scrollY < lgEl.offsetTop - innerHeight * .6;
-  const sbSync = () => { sb.firstChild.textContent = atTop() ? "⌄ " : "⌃ "; $("scrollT").textContent = atTop() ? "15 facts & legend" : "Back to timeline"; };
-  sb.onclick = () => atTop() ? lgEl.scrollIntoView({ behavior: "smooth" }) : scrollTo({ top: 0, behavior: "smooth" });
-  addEventListener("scroll", sbSync, { passive: true });
+  const sbSync = () => {};
 
   // ---------- remember choices ----------
   function save() { try { localStorage.setItem("godsTimeline7", JSON.stringify({ layers, dark: document.body.classList.contains("dark") })); } catch (e) {} }
