@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>God's Timeline · Bible with Friends</title>
+<meta name="description" content="God's timeline from eternity past to the New Jerusalem: the six dispensations, the 15 facts of the New Testament, and the seventy weeks.">
+<meta property="og:title" content="God's Timeline">
+<meta property="og:description" content="From eternity past to eternity future: the six dispensations and the 15 facts of the New Testament.">
+<meta name="robots" content="noindex">
+<style>
+  :root{--ink:#1e2433;--soft:#5b6476;--line:#d9d2c3;--paper:#f6f2e9;--card:#fff;--navy:#004990;--gold:#b0864f;
+        --black:#1b1b1b;--orange:#f39a1d;--green:#8fd61f;--brown:#9a6638;--red:#d0312d;--sheep:#efeae0;--chartbg:#fff;
+        --s1:#2f6fb5;--s2:#4f9a1e;--s3:#b0864f;--s4:#8a6a2f}
+  body.dark{--ink:#e7eaf4;--soft:#a5adc6;--line:#2b3556;--paper:#0d1222;--card:#161d33;--navy:#4f8fe8;--black:#0b0b0b;--chartbg:#121a2e}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;overflow-x:hidden;color:var(--ink);background:var(--paper);font:16px/1.5 "Poppins",system-ui,-apple-system,"Segoe UI",sans-serif}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 14px 40px}
+
+  /* first screen = the timeline */
+  .stage{position:relative;height:100vh;height:100svh;display:flex;flex-direction:column;padding:8px 10px 6px;width:100vw;margin-left:calc(50% - 50vw)}
+  .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none}
+  .top h1{margin:0 8px 0 4px;font-size:1.3rem;background:linear-gradient(90deg,#004990,#6b4fb5,#b0864f);-webkit-background-clip:text;background-clip:text;color:transparent}
+  body.dark .top h1{background:linear-gradient(90deg,#7fb2ff,#b39dff,#e8c58a);-webkit-background-clip:text;background-clip:text}
+  .sw{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px 5px 6px;font:600 .82rem inherit;font-family:inherit;color:var(--ink);cursor:pointer}
+  .sw i{width:30px;height:18px;border-radius:9px;background:var(--line);position:relative;flex:none;transition:background .2s}
+  .sw i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .2s}
+  .sw[aria-pressed="true"] i{background:var(--navy)} .sw[aria-pressed="true"] i::after{left:14px}
+  .sw small{color:var(--soft);font-weight:500}
+  .ib{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:600 .82rem inherit;font-family:inherit;cursor:pointer}
+  .ib.on{background:#d0312d;border-color:#d0312d;color:#fff}
+  .spacer{flex:1}
+  .menu{position:relative}
+  .menu .pop{display:none;position:absolute;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;z-index:20;min-width:170px;box-shadow:0 12px 28px rgba(0,0,0,.25)}
+  .menu.open .pop{display:grid;gap:4px}
+  .pop button{text-align:left;border:0;background:none;color:var(--ink);font:600 .86rem inherit;font-family:inherit;padding:8px 10px;border-radius:9px;cursor:pointer}
+  .pop button:hover{background:var(--paper)}
+  @media (max-width:640px){.top h1{width:100%;text-align:center;font-size:1.15rem}.sw small{display:none}}
+  .steps{display:flex;gap:6px;overflow-x:auto;padding:7px 2px;scrollbar-width:none;flex:none}
+  .steps::-webkit-scrollbar{display:none}
+  .steps button{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;font:600 .84rem inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+  .steps button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .steps button b{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+
+  .chart{position:relative;flex:none;background:var(--chartbg);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+         box-shadow:0 18px 40px -18px rgba(0,0,0,.35);touch-action:pan-y;cursor:grab}
+  body.dark .chart{box-shadow:0 18px 44px -16px rgba(0,0,0,.75)}
+  .chart.drag{cursor:grabbing}
+  .panes{position:absolute;inset:0;transform-style:preserve-3d}
+  .panes svg{position:absolute;top:0;left:50%;display:block;backface-visibility:hidden}
+  .chart svg.flat{display:none}
+  .ld{position:absolute;left:56px;transform:translateY(-50%);pointer-events:none;z-index:2;display:grid;gap:50px}
+  .ld span{font-size:.7rem;font-weight:700;letter-spacing:.5px;padding:2px 8px;border-radius:999px;background:rgba(22,29,51,.7);color:#cfe6ff;width:max-content}
+  body:not(.dark) .ld span{background:rgba(255,255,255,.9);color:#004990}
+  .ld .dn{color:#ffb4ab} body:not(.dark) .ld .dn{color:#a3241c}
+  .chip{display:none;position:absolute;left:12px;top:10px;background:var(--navy);color:#fff;font-size:.78rem;font-weight:600;padding:4px 11px;border-radius:999px;pointer-events:none}
+  .zoomctl{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
+  .zoomctl button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 1rem inherit;font-family:inherit;cursor:pointer}
+  .hint{position:absolute;right:12px;top:10px;font-size:.72rem;color:var(--soft);pointer-events:none}
+  @media (max-width:640px){.hint{display:none}}
+  .scrub{display:flex;align-items:center;gap:10px;margin:6px 4px 0;font-size:.8rem;color:var(--soft);flex:none}
+  .scrub{justify-content:center;gap:6px;flex-wrap:wrap}
+  .scrub button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 11px;font:600 .76rem inherit;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .scrub button b{width:8px;height:8px;border-radius:50%}
+  .scrub button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+  @media (max-width:640px){.scrub button span{display:none}.scrub button{padding:6px}}
+  .side{position:absolute;top:16%;z-index:3;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 1.7rem/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;padding-bottom:4px}
+  .side.l{left:10px}.side.r{right:10px}.side:disabled{opacity:.25;cursor:default}
+  @media (max-width:640px){.side{width:38px;height:38px;top:12%}}
+  .facts15{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+  .facts15 h2{margin:0 0 10px;font-size:.8rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--soft)}
+  .facts15 h2 small{letter-spacing:0;text-transform:none;font-weight:500}
+  .facts15 ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px 14px}
+  @media (max-width:760px){.facts15 ol{grid-template-columns:1fr}}
+  .facts15 li{display:flex;gap:9px;align-items:flex-start;font-size:.88rem;cursor:pointer;padding:4px 6px;border-radius:9px}
+  .facts15 li:hover{background:var(--paper)}
+  .facts15 li b{flex:none;width:22px;height:22px;border-radius:50%;color:#fff;font-size:.72rem;display:flex;align-items:center;justify-content:center}
+  .pg{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .scrub .navb{width:38px;height:30px;justify-content:center;padding:0;font-size:1.3rem;line-height:1;border-radius:10px;}
+  .navb{z-index:3;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 1.6rem/1 inherit;font-family:inherit;cursor:pointer;opacity:.9;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.navb:disabled{opacity:.25;cursor:default}
+  .cap{flex:none;margin-top:8px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--navy);border-radius:12px;
+       padding:7px 12px;font-size:.86rem;height:84px;overflow:auto}
+  @media (max-width:640px){.cap{height:104px;font-size:.82rem}}
+  .cap[hidden]{visibility:hidden}
+  .cap b{display:block}.cap span{color:var(--soft)}.cap em{display:block;font-style:normal;color:var(--navy);font-weight:600;font-size:.8rem;margin-top:2px}
+  .cap button{float:right;border:0;background:none;font-size:1rem;cursor:pointer;color:var(--soft)}
+
+  /* svg */
+  text{font-family:"Poppins",system-ui,sans-serif;fill:var(--ink)}
+  .lbl{font-size:13px;font-weight:600}
+  .ev{font-size:11px;font-weight:600}
+  .small{font-size:11px;fill:var(--soft)}
+  .tiny{font-size:9.5px;fill:var(--soft)}
+  .date{font-size:11.5px;font-weight:700;fill:var(--red)}
+  body.dark .date{fill:#ff7d70}
+  .era{font-size:14px;font-weight:700;fill:var(--navy)}
+  [data-i]{cursor:pointer}
+  text[data-i]:hover{fill:var(--navy)}
+  .fb text{fill:#fff;font-size:11px;font-weight:700;pointer-events:none}
+  .disp rect{transition:opacity .2s}
+  .disp.on rect{stroke:#fff;stroke-width:2.5}
+  body:not(.dark) .disp.on rect{stroke:var(--ink)}
+  .hide-people .L-people,.hide-kingdoms .L-kingdoms{display:none}
+  .quiz .fb circle{fill:#6b4fb5}.quiz .fb.asked circle{fill:#e8a400}.quiz .fb.got circle{fill:#2e9b4f}
+  /* dark versions of the bands */
+  body.dark [data-b="bl"]{fill:#29261f} body.dark [data-b="law"]{fill:#2f2a1f} body.dark [data-b="earthly"]{fill:#18253a}
+  body.dark [data-b="church"]{fill:#19291b} body.dark [data-b="week"]{fill:#2b241d} body.dark [data-b="gt"]{fill:#36201f}
+  body.dark [data-b="mill"]{fill:#2b281b} body.dark [data-b="after"]{fill:#221e36}
+  body.dark rect.pill{fill:#161d33}
+  body.dark [style*="#6b4fb5"]{fill:#b8a6ff!important} body.dark [style*="#8a6a2f"]{fill:#e3c48c!important} body.dark [style*="#2e6b0e"]{fill:#a5e46e!important}
+  body.dark .ldu{fill:#8fc0ff!important} body.dark .ldd{fill:#ff8f84!important}
+  body.dark circle[fill="var(--black)"]{stroke:#d5dbea;stroke-width:1.6}
+
+  /* below the fold */
+  .legend{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+  .legend h2{margin:0 0 10px;font-size:.8rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--soft)}
+  .lg{display:grid;grid-template-columns:auto auto 1fr;gap:8px 12px;align-items:center;font-size:.9rem}
+  .lg svg{width:22px;height:22px}
+  .lg .arr{color:var(--navy);font-weight:700}
+  .two{display:grid;grid-template-columns:1fr 1.25fr;gap:22px}@media (max-width:760px){.two{grid-template-columns:1fr}}
+  .lg1{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:.9rem}.lg1 svg{width:22px;height:22px}.lg1 small{color:var(--soft)}
+  .lnote{margin:12px 0 0;font-size:.86rem;color:var(--soft)}
+  .lg small{color:var(--soft)}
+  .layers{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .layers div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:.84rem;color:var(--soft)}
+  .layers b{display:block;color:var(--ink);font-size:.9rem}
+  @media (max-width:720px){.layers{grid-template-columns:1fr}}
+  .opts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+  .draft{margin:18px 0 0;text-align:center;font-size:.78rem;color:var(--soft)}
+  .scrollbtn{position:fixed;right:14px;bottom:112px;z-index:30;border:0;border-radius:999px;background:var(--navy);color:#fff;font:600 .86rem inherit;font-family:inherit;padding:10px 16px;box-shadow:0 10px 24px rgba(0,0,0,.3);cursor:pointer}
+  @media (max-width:640px){.scrollbtn b{display:none}.scrollbtn{padding:10px 13px;bottom:132px}}
+
+  @media print{
+    body,body.dark{background:#fff!important}
+    .top,.scrub,.scrollbtn,.chip,.hint,.cap,.zoomctl,.draft,.navb,.opts{display:none!important}
+    .stage{height:auto!important;padding:0!important;width:auto!important;margin:0!important}
+    .chart{box-shadow:none!important;height:auto!important}
+    .panes,.ld{display:none!important}
+    .chart svg.flat{display:block!important;width:100%;height:auto!important;aspect-ratio:2000/720}
+    .legend,.layers div{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="stage" id="stage">
+  <div class="top">
+    <h1>God's Timeline</h1>
+    <button type="button" class="sw" data-l="people" aria-pressed="true"><i></i>People <small>· your timeline</small></button>
+    <button type="button" class="sw" data-l="kingdoms" aria-pressed="false"><i></i>Kingdoms <small>· kingdom chart</small></button>
+  </div>
+
+  <div class="chart" id="chart">
+    <svg id="svg" viewBox="0 0 2000 720" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Timeline chart">
+      <defs>
+        <symbol id="star" viewBox="0 0 22 22"><path d="M11 2.2L19.4 16.6H2.6Z" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-linejoin="round"/><path d="M11 19.8L2.6 5.4H19.4Z" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+        <symbol id="goat" viewBox="0 0 22 22"><path d="M4.5 12.5a3.5 3 0 0 1 4-3.5h6l2-2.6 1.6.7-.6 2.6.9 2.5-1.4 1.3h-1.2v3.5h-1.3v-3h-6v3H7.2v-3.2a3 3 0 0 1-2.7-1.3z" fill="#3a3a3a" stroke="#111" stroke-width=".8"/><path d="M16.5 6.4c.3-2 1.6-3.2 3.2-3.3M17.4 6.8c.6-1.4 1.6-2.1 2.8-2" fill="none" stroke="#111" stroke-width="1.1" stroke-linecap="round"/><path d="M17.6 11.6l.4 2.3" stroke="#111" stroke-width="1"/></symbol>
+        <symbol id="sheep" viewBox="0 0 22 22"><path d="M5 12a3 3 0 0 1 1-5 3.5 3.5 0 0 1 6-1 3 3 0 0 1 5 2 2.6 2.6 0 0 1-1 5H6a2 2 0 0 1-1-1z" fill="var(--sheep)" stroke="#1e2433" stroke-width="1.3"/><circle cx="17.5" cy="9" r="2.2" fill="#1e2433"/><path d="M8 13v4M14 13v4" stroke="#1e2433" stroke-width="1.3"/></symbol>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>
+        <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker>
+        <marker id="ahs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--soft)"/></marker>
+        <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4f9a1e"/></marker>
+        <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="1.4" flood-color="#000" flood-opacity=".35"/></filter>
+        <linearGradient id="fire" x1="0" x2="1"><stop offset="0" stop-color="#ffb02e"/><stop offset=".5" stop-color="#e2412a"/><stop offset="1" stop-color="#ffb02e"/></linearGradient>
+        <radialGradient id="njg"><stop offset="0" stop-color="#fff3b8" stop-opacity=".8"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></radialGradient>
+        <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1f2a52"/><stop offset="1" stop-color="#3b3f78"/></linearGradient>
+      </defs>
+
+      <!-- ===== base: bands, line, dates ===== -->
+      <rect x="40" y="120" width="130" height="440" rx="8" fill="url(#sky)"/>
+      <rect data-b="bl" x="170" y="120" width="160" height="440" fill="#f4efe4"/>
+      <rect data-b="law" x="330" y="120" width="150" height="440" fill="#efe7d6"/>
+      <rect data-b="earthly" x="480" y="120" width="140" height="440" fill="#eaf2fb"/>
+      <rect data-b="church" x="620" y="120" width="240" height="440" fill="#eff7e6"/>
+      <rect data-b="week" x="860" y="120" width="140" height="440" fill="#f7efe6"/>
+      <rect data-b="gt" x="1000" y="120" width="180" height="440" fill="#f8e6e2"/>
+      <rect data-b="mill" x="1180" y="120" width="340" height="440" fill="#fbf6e2"/>
+      <rect data-b="after" x="1520" y="120" width="140" height="440" fill="#efedf8"/>
+      <rect x="1660" y="120" width="300" height="440" rx="8" fill="url(#sky)"/>
+      <g id="stars"></g>
+
+      <line x1="1960" y1="340" x2="34" y2="340" stroke="var(--ink)" stroke-width="3" marker-end="url(#ah)"/>
+      <text x="105" y="232" text-anchor="middle" class="lbl" style="fill:#fff">God</text>
+
+      <g stroke="var(--ink)" stroke-width="1.4"><line x1="170" y1="150" x2="170" y2="520"/><line x1="330" y1="150" x2="330" y2="520"/><line x1="480" y1="150" x2="480" y2="520"/><line x1="620" y1="150" x2="620" y2="520"/></g>
+      <g stroke="var(--ink)" stroke-width="2.5"><line x1="1180" y1="128" x2="1180" y2="620"/><line x1="1520" y1="128" x2="1520" y2="620"/></g>
+      <text x="176" y="142" class="date" data-i="adam">Creation of Adam</text>
+      <text x="336" y="142" class="date" data-i="moses">Law (Moses)</text>
+      <text x="484" y="142" class="date" data-i="1">0 A.D.</text>
+      <text x="616" y="142" text-anchor="end" class="date" data-i="3">33.5 A.D.</text>
+      <text x="550" y="505" text-anchor="middle" class="era" style="font-size:12.5px">Earthly ministry</text>
+      <text x="740" y="505" text-anchor="middle" class="era" style="font-size:12.5px">The Church</text>
+      <text x="930" y="496" text-anchor="middle" class="era" style="font-size:12px" data-i="week">Last week</text><text x="930" y="510" text-anchor="middle" class="tiny" data-i="week">first 3½ years</text>
+      <text x="1090" y="496" text-anchor="middle" class="era" style="font-size:12px" data-i="gt">Great Tribulation</text><text x="1090" y="510" text-anchor="middle" class="tiny" data-i="gt">last 3½ years</text>
+      <text x="1350" y="514" text-anchor="middle" class="era" data-i="12">Millennium</text>
+
+      <!-- where we are -->
+      <g data-i="today"><line x1="854" y1="310" x2="854" y2="336" stroke="#f2b705" stroke-width="2.2" stroke-dasharray="6 4"/><line x1="854" y1="344" x2="854" y2="370" stroke="#f2b705" stroke-width="2.2" stroke-dasharray="6 4"/>
+        <circle cx="854" cy="340" r="4.5" fill="#ffcf33"/>
+        <text x="854" y="386" text-anchor="middle" class="tiny" style="font-weight:800;fill:#e0a800">we are here</text></g>
+
+      <!-- events, in short words -->
+      <text x="1110" y="200" text-anchor="middle" class="ev" data-i="11">Judgment seat</text>
+      <text x="1110" y="213" text-anchor="middle" class="tiny" data-i="dinner">marriage dinner (in the air)</text>
+      <g class="ev"><text x="1186" y="140" data-i="earth">Christ to the earth</text><text x="1186" y="153" data-i="arm">Armageddon</text>
+        <text x="1186" y="166" data-i="12">Judging the nations</text><text x="1186" y="179" data-i="bound">Satan bound</text></g>
+      <g class="ev"><text x="1526" y="140" data-i="13">End of the millennium</text><text x="1526" y="153" data-i="13">Satan released</text>
+        <text x="1526" y="166" data-i="14">Great white throne</text></g>
+
+      <!-- lake of fire + New Jerusalem -->
+      <rect x="1180" y="606" width="776" height="26" rx="13" fill="url(#fire)" data-i="lake"/>
+      <text x="1765" y="625" text-anchor="middle" data-i="lake" style="font-size:16px;font-weight:800;letter-spacing:3px;fill:#fff">LAKE OF FIRE</text>
+      <circle cx="1810" cy="228" r="105" fill="url(#njg)"/>
+      <text x="1810" y="150" text-anchor="middle" class="lbl" data-i="15" style="fill:#ffe9a8">New Jerusalem</text>
+      <g data-i="15" filter="url(#soft)" id="njbox">
+        <rect x="1745" y="168" width="130" height="112" rx="5" fill="#fff6dc" stroke="var(--gold)" stroke-width="3"/>
+        <path d="M1777 168v-8M1810 168v-8M1843 168v-8M1777 280v8M1810 280v8M1843 280v8M1745 196h-8M1745 224h-8M1745 252h-8M1875 196h8M1875 224h8M1875 252h8" stroke="var(--gold)" stroke-width="3"/>
+      </g>
+
+      <!-- six dispensations: tap to go there -->
+      <g id="disps"></g>
+
+      <!-- ===== layer: kingdoms (kingdom chart) ===== -->
+      <g class="L-kingdoms">
+        <path d="M60 118 Q1000 -62 1940 118" fill="none" stroke="#6b4fb5" stroke-width="2" stroke-dasharray="10 8"/>
+        <rect class="pill" x="878" y="17" width="244" height="24" rx="12" fill="#fff"/>
+        <text x="1000" y="34" text-anchor="middle" class="lbl" data-i="kog" style="fill:#6b4fb5;letter-spacing:1.5px">THE KINGDOM OF GOD</text>
+        <path d="M620 118 Q1070 18 1520 118" fill="none" stroke="var(--gold)" stroke-width="2" stroke-dasharray="7 6"/>
+        <rect class="pill" x="930" y="56" width="280" height="22" rx="11" fill="#fff"/>
+        <text x="1070" y="72" text-anchor="middle" class="lbl" data-i="koh" style="fill:#8a6a2f;letter-spacing:1px">THE KINGDOM OF THE HEAVENS</text>
+        <text x="700" y="108" class="tiny" data-i="koh">its reality (church age)</text>
+        <text x="1440" y="108" text-anchor="end" class="tiny" data-i="koh">its manifestation (millennium)</text>
+        <g id="rings"></g>
+        <text x="1262" y="230" class="small" data-i="heavenly" style="font-weight:700">Heavenly part · kingdom of the Father</text>
+        <text x="1290" y="290" class="small" data-i="earthly" style="font-weight:700">Earthly part · kingdom of Messiah</text>
+      </g>
+
+      <!-- ===== layer: seventy weeks (tribulation chart) ===== -->
+      <g class="L-weeks">
+        <g stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="6 5"><line x1="860" y1="150" x2="860" y2="520"/><line x1="1000" y1="150" x2="1000" y2="520"/></g>
+        <text x="398" y="181" text-anchor="end" class="tiny" data-i="decree" style="font-weight:700;fill:#8a6a2f">Seventy weeks · Dan. 9 →</text>
+        <g id="track"></g>
+        <text x="1000" y="98" class="tiny" data-i="parousia" style="fill:var(--red);font-weight:700">Christ's coming begins</text>
+        <text x="1174" y="140" text-anchor="end" class="ev" data-i="babylon" style="font-size:10px">Babylon falls</text>
+        <g id="det"></g>
+      </g>
+
+      <!-- ===== layer: people (your timeline) ===== -->
+      <g class="L-people">
+        <path d="M1180 196 H1460 L1520 340" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+        <text x="1360" y="186" class="tiny" data-i="heavenly">reigning with Christ</text>
+        <path d="M1180 252 H1460 L1520 340" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="2 4"/>
+        <text x="1262" y="268" class="tiny" data-i="outer">outer darkness</text>
+        <path d="M1180 488 H1460 L1520 340" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+        <text x="1192" y="480" class="small" data-i="abyss" style="font-weight:700">Satan · abyss</text>
+        <!-- raptures -->
+        <text x="895" y="322" text-anchor="middle" class="tiny" data-i="martyrs" style="fill:#2e6b0e;font-weight:700">martyrs ↑</text>
+        <text x="955" y="306" text-anchor="middle" class="tiny" data-i="firstfruits" style="fill:#2e6b0e;font-weight:700">firstfruits ↑</text>
+        <g data-i="harvest" filter="url(#soft)"><path d="M1090 252a12 12 0 0 1 10-17 16 16 0 0 1 30-3 12 12 0 0 1 22 8 10 10 0 0 1-2 12z" fill="#fff" stroke="#9aa6c4" stroke-width="1.5"/></g>
+        <text x="1122" y="249" text-anchor="middle" class="tiny" style="pointer-events:none;font-weight:700;fill:#2e6b0e">harvest</text>
+        <!-- goats to the lake at L; satan to the lake at M; the dead to N -->
+        <path d="M1314 342 V600" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 4"/><text x="1320" y="470" class="tiny" data-i="12">goats → lake of fire</text>
+        <path d="M1534 352 V602" fill="none" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ahr)"/>
+        <path d="M1300 352 H1592 V602" fill="none" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="5 5" marker-end="url(#ahs)"/>
+        <text x="1318" y="372" class="tiny">the unbelieving dead wait for the great white throne</text>
+        <text x="1188" y="652" class="small">Anti-Christ · False Prophet · goats</text>
+        <text x="1544" y="652" class="small">Satan · the dead</text>
+        <g id="marks"></g>
+      </g>
+
+      <!-- the 15 facts (Lesson 7) -->
+      <g id="stagesG"></g>
+      <g id="facts"></g>
+      <g class="ldg" style="pointer-events:none"><text class="ldu" x="178" y="332" style="font-size:10.5px;font-weight:800;fill:#1d5fb8">▲ Living</text><text class="ldd" x="178" y="357" style="font-size:10.5px;font-weight:800;fill:#c0392b">▼ Death</text></g>
+      <rect class="veilL" x="-40" y="-400" width="0" height="1600" style="fill:var(--chartbg);opacity:.86;pointer-events:none"/>
+      <rect class="veilR" x="2040" y="-400" width="0" height="1600" style="fill:var(--chartbg);opacity:.86;pointer-events:none"/>
+    </svg>
+    <div class="chip" id="chip">Whole timeline</div>
+    <div class="hint">swipe ← for the next section · tap anything</div>
+    <button type="button" class="side l" id="sideL" aria-label="Previous section">‹</button><button type="button" class="side r" id="sideR" aria-label="Next section">›</button>
+    <div class="zoomctl"><button type="button" id="zIn" aria-label="Zoom in">+</button><button type="button" id="zOut" aria-label="Zoom out">−</button><button type="button" id="zAll" aria-label="Whole timeline">⟲</button></div>
+  </div>
+  <div class="scrub"><span class="pg" id="pager" aria-label="Sections"></span><button type="button" id="prevB" hidden></button><button type="button" id="nextB" hidden></button></div>
+  <div class="cap" id="cap"><b id="capT"></b><span id="capP"></span><em id="capR"></em></div>
+</div>
+
+<section class="facts15" id="facts15">
+  <h2>The 15 facts of the New Testament <small>· Lesson 7 · tap one to see it on the timeline</small></h2>
+  <ol id="f15"></ol>
+</section>
+<section class="legend" id="legend">
+  <div class="two">
+  <div><h2>Up to and through the age of grace</h2>
+  <div class="lg1">
+    <svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="var(--black)"/></svg><span><b>Unbelievers</b> <small>the world</small></span>
+    <svg viewBox="0 0 22 22"><path d="M3 9 A8 8 0 0 0 19 9 Z" fill="var(--orange)"/></svg><span><b>Lukewarm believers</b> <small>real Christians, not overcoming</small></span>
+    <svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="var(--green)"/></svg><span><b>Overcomers + man-children</b> <small>the reality of the kingdom of the heavens</small></span>
+    <svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="var(--brown)"/></svg><span><b>Old Testament Man-Children</b> <small>Old Testament overcomers</small></span>
+    <svg viewBox="0 0 22 22"><use href="#star"/></svg><span><b>Jews</b> <small>the children of Israel</small></span>
+  </div></div>
+  <div><h2>Eternity future</h2>
+  <p class="lnote" style="margin:0 0 8px">The millennium (kingdom age) transforms them into:</p>
+  <div class="lg1">
+    <svg viewBox="0 0 22 22" style="width:26px;height:26px"><rect x="1.5" y="1.5" width="19" height="19" rx="2" fill="#fff6dc" stroke="var(--gold)" stroke-width="1.5"/><g fill="var(--green)"><circle cx="4.00" cy="4.00" r=".5"/><circle cx="4.00" cy="5.27" r=".5"/><circle cx="4.00" cy="6.54" r=".5"/><circle cx="4.00" cy="7.81" r=".5"/><circle cx="4.00" cy="9.08" r=".5"/><circle cx="4.00" cy="10.35" r=".5"/><circle cx="4.00" cy="11.62" r=".5"/><circle cx="4.00" cy="12.89" r=".5"/><circle cx="4.00" cy="14.16" r=".5"/><circle cx="4.00" cy="15.43" r=".5"/><circle cx="4.00" cy="16.70" r=".5"/><circle cx="4.00" cy="17.97" r=".5"/><circle cx="5.27" cy="4.00" r=".5"/><circle cx="5.27" cy="5.27" r=".5"/><circle cx="5.27" cy="6.54" r=".5"/><circle cx="5.27" cy="7.81" r=".5"/><circle cx="5.27" cy="9.08" r=".5"/><circle cx="5.27" cy="10.35" r=".5"/><circle cx="5.27" cy="11.62" r=".5"/><circle cx="5.27" cy="12.89" r=".5"/><circle cx="5.27" cy="14.16" r=".5"/><circle cx="5.27" cy="15.43" r=".5"/><circle cx="5.27" cy="16.70" r=".5"/><circle cx="5.27" cy="17.97" r=".5"/><circle cx="6.54" cy="4.00" r=".5"/><circle cx="6.54" cy="5.27" r=".5"/><circle cx="6.54" cy="6.54" r=".5"/><circle cx="6.54" cy="7.81" r=".5"/><circle cx="6.54" cy="9.08" r=".5"/><circle cx="6.54" cy="10.35" r=".5"/><circle cx="6.54" cy="11.62" r=".5"/><circle cx="6.54" cy="12.89" r=".5"/><circle cx="6.54" cy="14.16" r=".5"/><circle cx="6.54" cy="15.43" r=".5"/><circle cx="6.54" cy="16.70" r=".5"/><circle cx="6.54" cy="17.97" r=".5"/><circle cx="7.81" cy="4.00" r=".5"/><circle cx="7.81" cy="5.27" r=".5"/><circle cx="7.81" cy="6.54" r=".5"/><circle cx="7.81" cy="7.81" r=".5"/><circle cx="7.81" cy="9.08" r=".5"/><circle cx="7.81" cy="10.35" r=".5"/><circle cx="7.81" cy="11.62" r=".5"/><circle cx="7.81" cy="12.89" r=".5"/><circle cx="7.81" cy="14.16" r=".5"/><circle cx="7.81" cy="15.43" r=".5"/><circle cx="7.81" cy="16.70" r=".5"/><circle cx="7.81" cy="17.97" r=".5"/><circle cx="9.08" cy="4.00" r=".5"/><circle cx="9.08" cy="5.27" r=".5"/><circle cx="9.08" cy="6.54" r=".5"/><circle cx="9.08" cy="7.81" r=".5"/><circle cx="9.08" cy="9.08" r=".5"/><circle cx="9.08" cy="10.35" r=".5"/><circle cx="9.08" cy="11.62" r=".5"/><circle cx="9.08" cy="12.89" r=".5"/><circle cx="9.08" cy="14.16" r=".5"/><circle cx="9.08" cy="15.43" r=".5"/><circle cx="9.08" cy="16.70" r=".5"/><circle cx="9.08" cy="17.97" r=".5"/><circle cx="10.35" cy="4.00" r=".5"/><circle cx="10.35" cy="5.27" r=".5"/><circle cx="10.35" cy="6.54" r=".5"/><circle cx="10.35" cy="7.81" r=".5"/><circle cx="10.35" cy="9.08" r=".5"/><circle cx="10.35" cy="10.35" r=".5"/><circle cx="10.35" cy="11.62" r=".5"/><circle cx="10.35" cy="12.89" r=".5"/><circle cx="10.35" cy="14.16" r=".5"/><circle cx="10.35" cy="15.43" r=".5"/><circle cx="10.35" cy="16.70" r=".5"/><circle cx="10.35" cy="17.97" r=".5"/><circle cx="11.62" cy="4.00" r=".5"/><circle cx="11.62" cy="5.27" r=".5"/><circle cx="11.62" cy="6.54" r=".5"/><circle cx="11.62" cy="7.81" r=".5"/><circle cx="11.62" cy="9.08" r=".5"/><circle cx="11.62" cy="10.35" r=".5"/><circle cx="11.62" cy="11.62" r=".5"/><circle cx="11.62" cy="12.89" r=".5"/><circle cx="11.62" cy="14.16" r=".5"/><circle cx="11.62" cy="15.43" r=".5"/><circle cx="11.62" cy="16.70" r=".5"/><circle cx="11.62" cy="17.97" r=".5"/><circle cx="12.89" cy="4.00" r=".5"/><circle cx="12.89" cy="5.27" r=".5"/><circle cx="12.89" cy="6.54" r=".5"/><circle cx="12.89" cy="7.81" r=".5"/><circle cx="12.89" cy="9.08" r=".5"/><circle cx="12.89" cy="10.35" r=".5"/><circle cx="12.89" cy="11.62" r=".5"/><circle cx="12.89" cy="12.89" r=".5"/><circle cx="12.89" cy="14.16" r=".5"/><circle cx="12.89" cy="15.43" r=".5"/><circle cx="12.89" cy="16.70" r=".5"/><circle cx="12.89" cy="17.97" r=".5"/><circle cx="14.16" cy="4.00" r=".5"/><circle cx="14.16" cy="5.27" r=".5"/><circle cx="14.16" cy="6.54" r=".5"/><circle cx="14.16" cy="7.81" r=".5"/><circle cx="14.16" cy="9.08" r=".5"/><circle cx="14.16" cy="10.35" r=".5"/><circle cx="14.16" cy="11.62" r=".5"/><circle cx="14.16" cy="12.89" r=".5"/><circle cx="14.16" cy="14.16" r=".5"/><circle cx="14.16" cy="15.43" r=".5"/><circle cx="14.16" cy="16.70" r=".5"/><circle cx="14.16" cy="17.97" r=".5"/><circle cx="15.43" cy="4.00" r=".5"/><circle cx="15.43" cy="5.27" r=".5"/><circle cx="15.43" cy="6.54" r=".5"/><circle cx="15.43" cy="7.81" r=".5"/><circle cx="15.43" cy="9.08" r=".5"/><circle cx="15.43" cy="10.35" r=".5"/><circle cx="15.43" cy="11.62" r=".5"/><circle cx="15.43" cy="12.89" r=".5"/><circle cx="15.43" cy="14.16" r=".5"/><circle cx="15.43" cy="15.43" r=".5"/><circle cx="15.43" cy="16.70" r=".5"/><circle cx="15.43" cy="17.97" r=".5"/><circle cx="16.70" cy="4.00" r=".5"/><circle cx="16.70" cy="5.27" r=".5"/><circle cx="16.70" cy="6.54" r=".5"/><circle cx="16.70" cy="7.81" r=".5"/><circle cx="16.70" cy="9.08" r=".5"/><circle cx="16.70" cy="10.35" r=".5"/><circle cx="16.70" cy="11.62" r=".5"/><circle cx="16.70" cy="12.89" r=".5"/><circle cx="16.70" cy="14.16" r=".5"/><circle cx="16.70" cy="15.43" r=".5"/><circle cx="16.70" cy="16.70" r=".5"/><circle cx="16.70" cy="17.97" r=".5"/><circle cx="17.97" cy="4.00" r=".5"/><circle cx="17.97" cy="5.27" r=".5"/><circle cx="17.97" cy="6.54" r=".5"/><circle cx="17.97" cy="7.81" r=".5"/><circle cx="17.97" cy="9.08" r=".5"/><circle cx="17.97" cy="10.35" r=".5"/><circle cx="17.97" cy="11.62" r=".5"/><circle cx="17.97" cy="12.89" r=".5"/><circle cx="17.97" cy="14.16" r=".5"/><circle cx="17.97" cy="15.43" r=".5"/><circle cx="17.97" cy="16.70" r=".5"/><circle cx="17.97" cy="17.97" r=".5"/></g></svg><span><b>New Jerusalem / co-kings</b> <small>all the redeemed: overcomers, Old Testament Man-Children, and the lukewarm after discipline</small></span>
+    <svg viewBox="0 0 22 22"><use href="#star"/></svg><span><b>Jews: the earthly priests</b> <small>saved at Christ's coming</small></span>
+    <svg viewBox="0 0 22 22"><use href="#sheep"/></svg><span><b>Nations: unregenerated sheep</b> <small>the people around the New Jerusalem</small></span>
+    <svg viewBox="0 0 22 22"><use href="#goat"/></svg><span><b>Unbelievers: goats</b> <small>thrown into the lake of fire (Matt. 25:41, 46)</small></span>
+  </div></div></div>
+  <p class="lnote">On the timeline: <b>above the line</b> is living on earth, <b>below the line</b> is death.</p>
+  <div class="layers">
+    <div><b>People</b>Your hand-drawn timeline: who is where in each age, the raptures, judgments, lake of fire and New Jerusalem.</div>
+    <div><b>Kingdoms</b>The kingdom chart: the kingdom of God and the kingdom of the heavens, the church's rings, and the millennium's two parts.</div>
+    <div><b>Seventy weeks</b>The tribulation chart, always shown: the 70 weeks, Christ's coming in stages, Babylon, the seals, trumpets, bowls and two witnesses.</div>
+  </div>
+  <div class="opts"><button type="button" class="ib" id="darkBtn">☾ Dark mode</button><button type="button" class="ib" id="playBtn">▶ Play tour</button><button type="button" class="ib" id="quizBtn">? Quiz: 15 facts</button><button type="button" class="ib" id="printBtn">⎙ Print</button></div>
+  <p class="draft">Bible with Friends · facts from Word of God Lesson 7 · numbers 1–15 along the bottom are the memorization facts</p>
+</section>
+<button type="button" class="scrollbtn" id="scrollBtn">⌄ <b id="scrollT">Legend</b></button>
+</div>
+
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg", $ = id => document.getElementById(id);
+  const svg = $("svg"), chart = $("chart");
+  const el = (tag, a, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+
+  // ---------- notes for everything you can tap ----------
+  const INFO = {
+    1: ["1 · Incarnation", "God became a man in the flesh.", "John 1:1, 14"],
+    2: ["2 · Human living", "The man Jesus lived on the earth for thirty-three and a half years.", ""],
+    3: ["3 · Crucifixion", "Jesus was crucified to accomplish God's redemption. Messiah is \"cut off\" at the end of the 69 weeks.", "Matt. 27:33-50; Eph. 1:7; Dan. 9:26"],
+    4: ["4 · Resurrection", "Christ rose from among the dead on the third day.", "Matt. 28:17; Acts 10:40; 1 Cor. 15:45b"],
+    5: ["5 · Breathing the Spirit into His believers", "On the evening of His resurrection He breathed the Spirit into His believers.", "John 20:19-22"],
+    6: ["6 · Ascension", "Christ ascended, was enthroned, and was made Lord and Christ.", "Luke 24:51; Acts 1:9; 2:33, 36"],
+    7: ["7 · Pouring out the Holy Spirit", "He poured out the Spirit on the believers at Pentecost. The church and the dispensation of grace begin.", "Acts 2:1-4"],
+    8: ["8 · Sending out the apostles and disciples", "He sent them out to preach the gospel and establish the churches.", ""],
+    9: ["9 · The gifted ones", "They build up the Body of Christ through the transforming Spirit.", "Eph. 4:11-12"],
+    10: ["10 · The coming back of Christ", "His coming begins from heaven, comes to the air, and then to the earth at the close of the Great Tribulation.", "Matt. 24:3, 27, 30; Rev. 11:15"],
+    11: ["11 · Judging the saints, marrying the overcomers, defeating Antichrist, binding Satan", "In the air, at His judgment seat, He judges all the saints: the overcomers are rewarded with the kingdom and called to the marriage dinner; the defeated suffer loss. Coming to the earth with His bride-army, He defeats Antichrist and binds Satan.", "2 Cor. 5:10; Rev. 19:7-21; 20:1-3"],
+    12: ["12 · Judging the nations", "At the beginning of the thousand years, on the throne of His glory, He judges the living nations left after Armageddon: the goats go to the lake of fire, and the sheep enter the millennium as the people.", "Matt. 25:31-46; Acts 10:42; 2 Tim. 4:1"],
+    13: ["13 · The end of the millennial kingdom", "Satan is released, deceives some of the nations again, they are devoured by fire from heaven, and Satan is cast into the lake of fire.", "Rev. 20:7-10"],
+    14: ["14 · Judging the dead", "After the millennium, at the great white throne, He judges all the dead and casts them into the lake of fire.", "Rev. 20:11-12, 15"],
+    15: ["15 · The New Jerusalem", "The new heaven and new earth come with the holy city. It is all the redeemed saints as kings; the saved Israelites are priests, and the nations are the people around it.", "Rev. 21:1-7, 24, 26; 22:5"],
+    adam: ["Creation of Adam", "The dispensation before law begins: the fathers, from Adam to Moses.", "Rom. 5:13-14"],
+    moses: ["The law is given", "The dispensation of law: the Israelites, from Moses to Christ.", "John 1:17"],
+    today: ["We are here: today", "We are in the church age, before the last week. Today is the time to be watchful and ready, to be an overcomer.", "Luke 21:36; Rev. 3:10-11"],
+    dinner: ["The marriage dinner", "The overcoming saints are called to the marriage dinner of the Lamb. Many are called, but few are chosen.", "Rev. 19:7-9; Matt. 22:2-14"],
+    earth: ["Christ comes to the earth", "At the close of the Great Tribulation He comes from the air to the earth. He saves and restores the children of Israel.", "Matt. 24:30; Zech. 12:10; Rom. 11:26"],
+    arm: ["Armageddon", "Christ and His bride-army defeat Antichrist and his army; Antichrist and the false prophet are cast into the lake of fire.", "Rev. 19:11-21; 16:16"],
+    bound: ["Satan bound", "Satan is bound in the abyss for a thousand years.", "Rev. 20:1-3"],
+    lake: ["The lake of fire", "At Christ's coming: Antichrist and the false prophet, then the goats. At the end of the millennium: Satan. After the great white throne: the dead who are judged.", "Rev. 19:20; 20:10, 15; Matt. 25:41"],
+    kog: ["The kingdom of God", "God's reign from eternity past to eternity future: it covers every age.", "John 3:3, 5"],
+    koh: ["The kingdom of the heavens", "Its reality is in the church age among the overcoming believers; its manifestation is the heavenly part of the millennium.", "Matt. 5–7; 13:43"],
+    heavenly: ["Heavenly part of the millennium", "\"The kingdom of the Father\": Christ and the overcoming saints reign as kings.", "Matt. 13:43; Rev. 2:26-27; 20:4, 6"],
+    earthly: ["Earthly part of the millennium", "The kingdom of Messiah, the restored kingdom of Israel: the saved Israelites as priests and the restored nations as the people.", "2 Sam. 7:13; Acts 1:6; Isa. 2:2-3"],
+    outer: ["Outer darkness", "The defeated believers are disciplined during the millennium; after it they too are in the New Jerusalem.", "Matt. 25:30"],
+    abyss: ["Satan in the abyss", "Bound for the thousand years, then released at the end.", "Rev. 20:1-3, 7"],
+    martyrs: ["Martyred overcomers", "Resurrected and raptured to the throne of God.", "Rev. 12:5, 11"],
+    firstfruits: ["Firstfruits", "The first-ripe, overcoming believers living are raptured to Mount Zion before the Great Tribulation.", "Rev. 14:1-5; 3:10"],
+    harvest: ["The harvest", "Near the end of the Great Tribulation the dead saints are raised and the majority of the living saints are raptured to the air.", "1 Thess. 4:15-17; Rev. 14:14-16"],
+    decree: ["The seventy weeks", "From the decree to rebuild Jerusalem: 69 weeks to Messiah cut off, the church age as a gap, then the last week.", "Dan. 9:24-27"],
+    sw69: ["69 weeks (7 + 62)", "From the decree to rebuild Jerusalem to Messiah being cut off: 49 + 434 years.", "Dan. 9:25-26"],
+    gap: ["The age of the mystery of the church", "Between the 69th and 70th week God temporarily sets Israel aside and gives His kingdom to the church.", "Eph. 3:9-11; Matt. 21:43"],
+    week: ["The 70th week", "Seven years, beginning with Antichrist's covenant with Israel; the first 3½ years.", "Dan. 9:27"],
+    gt: ["The Great Tribulation", "The last 3½ years, unequaled before or after.", "Matt. 24:21; Rev. 13:5"],
+    parousia: ["Christ's coming (parousia)", "His coming begins from heaven, comes to the air during the tribulation, and to the earth at its close.", "Matt. 24:3, 27, 30; Rev. 10:1"],
+    babylon: ["Babylon falls", "At the close of the Great Tribulation Christ destroys Babylon the Great.", "Rev. 18:1–19:3"],
+    s14: ["Seals 1–4", "The four horses: the gospel and calamities, from Christ's ascension.", "Rev. 6:1-8"], s5: ["Seal 5", "The martyrs' cry.", "Rev. 6:9-11"], s6: ["Seal 6", "Calamities begin.", "Rev. 6:12-17"], s7: ["Seal 7", "Its contents are the seven trumpets.", "Rev. 8:1-2"],
+    t14: ["Trumpets 1–4", "The calamities intensify.", "Rev. 8:7-12"], t5: ["Trumpet 5 (first woe)", "The Great Tribulation begins.", "Rev. 9:1-11"], t6: ["Trumpet 6 (second woe)", "", "Rev. 9:12-21"], t7: ["Trumpet 7 (third woe) · seven bowls", "The last plagues, and the kingdom of the world becomes Christ's.", "Rev. 11:15-19; 15–16"],
+    wit: ["The two witnesses", "They speak for God for 1,260 days, are killed, then raised and raptured.", "Rev. 11:3-12"],
+    r_world: ["The world: the nations", "Outside the church.", ""], r_appear: ["Christendom: the appearance", "Christianity in name.", "Matt. 13:24-42"], r_real: ["Real Christians", "All genuinely saved believers.", "1 Tim. 3:15"], r_reality: ["The reality", "The overcoming believers.", "Matt. 5–7"]
+  };
+  const KIND = { unb: ["Unbeliever", "the world"], luke: ["Lukewarm believer", "a real Christian, not overcoming"], over: ["Overcomer", "the reality of the kingdom of the heavens"],
+    otm: ["Old Testament Man-Children", "Old Testament overcomers"], jew: ["Jew", "the children of Israel"], sheep: ["Sheep: the nations", "the people"], goat: ["Goats: unbelievers", "thrown into the lake of fire"], king: ["New Jerusalem: co-kings", "144 here stand for all the redeemed saints as kings"] };
+
+  const cap = $("cap");
+  function say(t, p, r) { $("capT").textContent = t; $("capP").textContent = p || ""; $("capR").textContent = r || ""; cap.hidden = false; }
+  const show = k => { const f = INFO[k]; if (f) say(f[0], f[1], f[2]); };
+  let dragged = false, quizOn = false, asked = null; const got = new Set();
+  chart.addEventListener("click", e => { if (dragged) return; const t = e.target.closest("[data-i],[data-k],[data-m]"); if (!t) return;
+    if (t.dataset.m) { const [k, n] = t.dataset.m.split("|"); say(KIND[k][0], n || KIND[k][1]); return; }
+    if (t.dataset.k) { quizOn ? quizTap(t) : show(t.dataset.k); return; }
+    if (t.dataset.d) { go(+t.dataset.d); return; }
+    show(t.dataset.i); });
+
+  // ---------- stars in eternity (still) ----------
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  [[44, 166], [1664, 1956]].forEach(([a, b]) => { for (let i = 0; i < 22; i++) el("circle", { cx: a + rnd() * (b - a), cy: 126 + rnd() * 420, r: (.6 + rnd() * 1.3).toFixed(1), fill: "#fff", opacity: (.4 + rnd() * .6).toFixed(2) }, $("stars")); });
+
+  // ---------- six dispensations = the steps ----------
+  const DISP = [
+    { n: "Eternity past", a: 40, b: 170, c: "#3b3f78", p: "Before the foundation of the world, without beginning: God and His eternal purpose.", r: "Eph. 1:4; 1 Pet. 1:20" },
+    { n: "Before law", a: 170, b: 330, c: "#a08a5c", p: "From Adam to Moses: the fathers. Unbelievers, and the Old Testament man-children who followed God.", r: "Rom. 5:13-14" },
+    { n: "Law", a: 330, b: 620, c: "#8a6a2f", p: "From Moses to Christ: the Israelites. The seventy weeks begin with the decree to rebuild Jerusalem. Then the Lord's earthly ministry, facts 1–5: incarnation, human living, crucifixion, resurrection, breathing the Spirit.", r: "John 1:14, 17; Dan. 9:25-26" },
+    { n: "Grace", a: 620, b: 1180, c: "#4f9a1e", p: "The church, from the Spirit's descending (facts 6–9) to Christ's coming. We are here. Then the last week: martyrs and firstfruits are raptured, the Great Tribulation, the harvest to the air, and the judgment seat (fact 10–11).", r: "Acts 2:1-4; Rev. 14:1-5, 14-16; 2 Cor. 5:10" },
+    { n: "Kingdom", a: 1180, b: 1520, c: "#b0864f", p: "Christ comes to the earth, defeats Antichrist at Armageddon, judges the living nations (fact 12) and binds Satan. Overcomers reign with Christ, the defeated are in outer darkness, Israel are priests and the nations are the people.", r: "Rev. 19:11–20:6; Matt. 25:31-46" },
+    { n: "Eternity future", a: 1520, b: 1960, c: "#3b3f78", p: "At the end of the millennium Satan is released and cast into the lake of fire (13); the great white throne judges the dead (14). Then the New Jerusalem: all saints as kings, Israel as priests, the nations as the people (15).", r: "Rev. 20:7–22:5" }
+  ];
+  const dg = $("disps"), dEls = [];
+  DISP.forEach((d, i) => { const g = el("g", { class: "disp", "data-d": i + 1, "data-i": "x" }, dg);
+    el("rect", { x: d.a + 4, y: 524, width: d.b - d.a - 8, height: 28, rx: 14, fill: d.c }, g);
+    el("text", { x: (d.a + d.b) / 2, y: 543, "text-anchor": "middle", style: "fill:#fff;font-size:12px;font-weight:700;pointer-events:none" }, g, d.n); dEls.push(g); });
+
+  // ---------- kingdom layer: church rings ----------
+  [[114, 54, "r_world", "the world", "2 4", "#8a909e"], [90, 42, "r_appear", "Christendom", "2 4", "#8a909e"], [66, 30, "r_real", "real Christians", "", "#d98a12"], [40, 17, "r_reality", "reality", "6 4", "#4f9a1e"]]
+    .forEach(([rx, ry, k, l, d, c]) => { el("ellipse", { cx: 740, cy: 260, rx, ry, fill: "none", stroke: c, "stroke-width": 1.5, "stroke-dasharray": d || "none", "data-i": k }, $("rings"));
+      el("text", { x: 740, y: 260 - ry + 10, "text-anchor": "middle", class: "tiny", "data-i": k, style: `font-size:8.5px;font-weight:600;fill:${c}` }, $("rings"), l); });
+
+  // ---------- seventy weeks layer ----------
+  const tr = $("track");
+  const bar = (a, b, fill, k, l, dash) => { const g = el("g", { "data-i": k }, tr); el("rect", { x: a, y: 172, width: b - a, height: 11, rx: 5.5, fill, stroke: dash ? "#b0864f" : "none", "stroke-dasharray": dash ? "4 4" : "none" }, g);
+    el("text", { x: (a + b) / 2, y: 168, "text-anchor": "middle", class: "tiny", style: "pointer-events:none" }, g, l); };
+  bar(405, 620, "#e0c48e", "sw69", "69 weeks → Messiah cut off"); bar(620, 860, "none", "gap", "the age of the mystery of the church", true);
+  bar(860, 1000, "#e8b06a", "week", "70th week · 3½ yrs"); bar(1000, 1180, "#d9603f", "gt", "Great Tribulation · 3½ yrs");
+  const dt = $("det");
+  const db = (a, b, y, fill, k, l) => { const g = el("g", { "data-i": k }, dt); el("rect", { x: a + 1, y, width: b - a - 2, height: 18, rx: 4, fill }, g);
+    el("text", { x: (a + b) / 2, y: y + 13, "text-anchor": "middle", style: "font-size:9px;font-weight:600;fill:#fff;pointer-events:none" }, g, l); };
+  db(620, 946, 412, "#7d6fb8", "s14", "Seals 1–4"); db(946, 966, 412, "#6b5aa8", "s5", "5"); db(966, 986, 412, "#5a4a98", "s6", "6"); db(986, 1180, 412, "#4a3a88", "s7", "Seal 7");
+  db(986, 1014, 434, "#8e7bd0", "t14", "T1–4"); db(1014, 1070, 434, "#7a66c4", "t5", "Trumpet 5"); db(1070, 1126, 434, "#6a56b4", "t6", "Trumpet 6"); db(1126, 1180, 434, "#d0312d", "t7", "T7 · bowls");
+  db(1000, 1126, 456, "#2f6fb5", "wit", "two witnesses · 1,260 days");
+
+  // ---------- people: one of each, per age ----------
+  const M = [
+    // exactly as the hand-drawn note: Old Testament, just before 0 A.D.
+    ["otm", 455, 328, "Living: Old Testament Man-Children."],
+    ["unb", 395, 352, "Dead: unbelievers."], ["jew", 425, 352, "Dead: Jews."], ["otm", 455, 352, "Dead: Old Testament Man-Children."],
+    // heavenly ministry (the church)
+    ["unb", 700, 328, "Living: unbelievers."], ["luke", 738, 328, "Living: lukewarm believers."], ["over", 776, 328, "Living: overcomers + man-children."], ["jew", 812, 328, "Living: Jews."],
+    ["unb", 700, 352, "Dead: unbelievers."], ["luke", 738, 352, "Dead: lukewarm believers."], ["over", 776, 352, "Dead: overcomers + man-children."], ["jew", 812, 352, "Dead: Jews."],
+    // G.T.
+    ["unb", 1030, 328, "Living through the Great Tribulation: unbelievers."], ["luke", 1060, 328, "Living through the Great Tribulation: lukewarm believers."], ["jew", 1090, 328, "Living through the Great Tribulation: Jews."],
+    ["unb", 1030, 352, "Dead: unbelievers."], ["luke", 1060, 352, "Dead: lukewarm believers."], ["jew", 1090, 352, "Dead: Jews."],
+    // millennium
+    ["otm", 1310, 184, "In the heavenlies (wedding feast)."], ["over", 1336, 184, "In the heavenlies (wedding feast)."], ["luke", 1222, 240, "In outer darkness."],
+    ["unb", 1254, 328, "Living during the millennium: unbelievers."], ["jew", 1284, 328, "Living during the millennium: Jews."],
+    ["unb", 1254, 352, "Dead: unbelievers."], ["jew", 1284, 352, "Dead: Jews."],
+    ["goat", 1314, 619, "Goats: thrown into the lake of fire."],
+    // after the millennium
+    ["unb", 1590, 328, "After the millennium: unbelievers / goats."], ["jew", 1620, 328, "After the millennium: Jews / earthly priests."]
+  ];
+  // 144 co-kings in the New Jerusalem
+  const kg = el("g", { "data-m": "king|In the New Jerusalem: all the redeemed and perfected saints as co-kings." }, $("njbox").parentNode);
+  for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) el("circle", { cx: 1760 + i * 9.1, cy: 178 + j * 8.3, r: 3.2, fill: "var(--green)" }, kg);
+  const mg = $("marks");
+  M.forEach(([k, x, y, note]) => {
+    const g = el("g", { class: "mk", "data-m": k + "|" + (note || "") }, mg);
+    el("circle", { cx: x, cy: y, r: 15, fill: "transparent" }, g);
+    const use = id => el("use", { href: id, x: x - 12, y: y - 12, width: 24, height: 24, class: "shape", filter: "url(#soft)" }, g);
+    if (k === "luke") el("path", { d: `M${x - 10} ${y - 3} A10 10 0 0 0 ${x + 10} ${y - 3} Z`, fill: "var(--orange)", class: "shape", filter: "url(#soft)" }, g);
+    else if (k === "jew") use("#star"); else if (k === "sheep") use("#sheep"); else if (k === "goat") use("#goat");
+    else el("circle", { cx: x, cy: y, r: 10, class: "shape", filter: "url(#soft)", fill: { unb: "var(--black)", goat: "var(--black)", over: "var(--green)", otm: "var(--brown)" }[k] }, g);
+  });
+
+  // ---------- the 15 facts along the bottom ----------
+  [[480, 620, "Earthly ministry · 1–5", "var(--s1)"], [620, 1080, "Heavenly ministry · 6–9", "var(--s2)"], [1080, 1620, "Kingdom ministry · 10–14", "var(--s3)"], [1745, 1875, "Consummation · 15", "var(--s4)"]]
+    .forEach(([a, b, l, c]) => { el("path", { d: `M${a + 3} 664 v8 H${b - 3} v-8`, fill: "none", stroke: c, "stroke-width": 2.5 }, $("stagesG"));
+      el("text", { x: (a + b) / 2, y: 688, "text-anchor": "middle", style: `fill:${c};font-size:12px;font-weight:700` }, $("stagesG"), l); });
+  const FX = { 1: 492, 2: 516, 3: 540, 4: 564, 5: 590, 6: 640, 7: 668, 8: 720, 9: 790, 10: 1096, 11: 1124, 12: 1246, 13: 1528, 14: 1560, 15: 1810 };
+  const fg = $("facts");
+  Object.entries(FX).forEach(([k, x]) => { const n = +k, c = n <= 5 ? "var(--s1)" : n <= 9 ? "var(--s2)" : n <= 14 ? "var(--s3)" : "var(--s4)";
+    const g = el("g", { class: "fb", "data-k": k, tabindex: 0, role: "button", "aria-label": "Fact " + k }, fg);
+    el("circle", { cx: x, cy: 708, r: 11, fill: c }, g); el("text", { x, y: 712, "text-anchor": "middle" }, g, k); });
+
+  // ---------- concave screen: the timeline is shown on curved panels ----------
+  const W = 2000, H = 720, stage = $("stage");
+  const panesEl = document.createElement("div"); panesEl.className = "panes"; chart.insertBefore(panesEl, chart.firstChild);
+  svg.removeAttribute("id"); svg.classList.add("flat"); chart.appendChild(svg);   // the flat copy is kept for printing
+  let panes = [], G = { N: 0, wp: 1, Weff: 1 };
+  function layoutPanes() {
+    const Wc = chart.clientWidth, Hc = chart.clientHeight, N = Wc < 700 ? 5 : 9;
+    const span = (Wc < 700 ? 44 : 56) * Math.PI / 180, R = .56 * Wc / Math.sin(span / 2), d = span / N, wp = 2 * R * Math.sin(d / 2), Rm = R * Math.cos(d / 2);
+    if (N !== G.N) { panesEl.innerHTML = ""; panes = []; for (let i = 0; i < N; i++) { const c = svg.cloneNode(true); c.classList.remove("flat"); panesEl.appendChild(c); panes.push(c); } }
+    panesEl.style.perspective = Math.round(Wc * .9) + "px";
+    panes.forEach((c, i) => { const ph = (i - (N - 1) / 2) * d, x = Rm * Math.sin(ph), z = Rm * Math.cos(ph) - R;
+      c.setAttribute("preserveAspectRatio", "none"); c.style.width = (wp + 1.2) + "px"; c.style.height = Hc + "px"; c.style.marginLeft = -(wp + 1.2) / 2 + "px";
+      c.style.transform = `translateX(${x.toFixed(1)}px) translateZ(${z.toFixed(1)}px) rotateY(${(ph * 180 / Math.PI).toFixed(2)}deg)`; });
+    G = { N, wp, Weff: N * wp, Hc };
+  }
+  const all = sel => chart.querySelectorAll(".panes " + sel);
+
+  // ---------- camera: fill the screen, slide smoothly ----------
+  let cam = { x: W / 2, w: W, y: H / 2 }, vb = [0, 0, W, H], anim = null;
+  function fitH() { const sc = stage.querySelector(".scrub"); chart.style.height = Math.max(150, stage.clientHeight - stage.querySelector(".top").offsetHeight - sc.offsetHeight - cap.offsetHeight - 30) + "px"; }
+  const fullW = () => Math.min(W, H * G.Weff / chart.clientHeight);
+  function clamp() { cam.w = Math.min(W, Math.max(220, cam.w)); cam.x = Math.min(W - cam.w / 2, Math.max(cam.w / 2, cam.x)); }
+  function apply() { const Hc = chart.clientHeight, h = cam.w * Hc / G.Weff; let y0;
+    if (h >= H) { y0 = H / 2 - h / 2; cam.y = H / 2; } else { cam.y = Math.min(H - h / 2, Math.max(h / 2, cam.y)); y0 = cam.y - h / 2; }
+    vb = [cam.x - cam.w / 2, y0, cam.w, h]; const cw = cam.w / G.N;
+    panes.forEach((c, i) => c.setAttribute("viewBox", `${(vb[0] + i * cw).toFixed(2)} ${y0.toFixed(2)} ${(cw + cw * 1.2 / G.wp).toFixed(2)} ${h.toFixed(2)}`));
+    label(); }
+  function slide(x, w) { const f = { ...cam }, t = { x, w }; cancelAnimationFrame(anim); const t0 = performance.now();
+    t.w = Math.min(W, Math.max(220, t.w)); if (t.w >= W) t.x = W / 2;
+    const s = n => { const k = Math.min(1, (n - t0) / 550), e = 1 - Math.pow(1 - k, 3); cam.x = f.x + (t.x - f.x) * e; cam.w = f.w + (t.w - f.w) * e; cam.y = f.y + (H / 2 - f.y) * e; apply(); if (k < 1) anim = requestAnimationFrame(s); else syncScrub(); };
+    anim = requestAnimationFrame(s); }
+  function zoomAt(f, fx = .5, fy = .5) { cancelAnimationFrame(anim); stopPlay(); focusI = null;
+    const sx = vb[0] + fx * vb[2], sy = vb[1] + fy * vb[3], w2 = Math.min(W, Math.max(220, cam.w * f)), h2 = w2 * chart.clientHeight / G.Weff;
+    cam.w = w2; cam.x = sx - fx * w2 + w2 / 2; cam.y = sy - fy * h2 + h2 / 2; clamp(); apply(); syncScrub(); }
+  const AGE = [[170, 0], [330, 1], [620, 2], [1180, 3], [1520, 4], [9999, 5]];
+  let focusI = null;
+  function label() { const zoomed = cam.w < W - 2, i = focusI != null ? focusI : AGE.find(a => cam.x < a[0])[1];
+    $("chip").textContent = zoomed ? DISP[i].n : "Whole timeline";
+    all(".disp").forEach(g => g.classList.toggle("on", zoomed && +g.dataset.d === i + 1)); }
+
+  // ---------- steps ----------
+  const nav = $("pager");
+  const pgBtn = (txt, i, c) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = (c ? `<b style="background:${c}"></b>` : "") + `<span>${txt}</span>`; b.title = txt; b.onclick = () => { stopPlay(); go(i); }; nav.appendChild(b); };
+  DISP.forEach((d, i) => pgBtn(d.n, i + 1, d.c)); pgBtn("Whole", 0);
+  let stepIdx = 0;
+  // one section at a time: everything outside it is veiled
+  function veil(a, b) { all(".veilL").forEach(r => r.setAttribute("width", Math.max(0, a + 40))); all(".veilR").forEach(r => { r.setAttribute("x", b); r.setAttribute("width", Math.max(0, W - b + 40)); }); }
+  function go(i) { stepIdx = i; focusI = i ? i - 1 : null;
+    const lx = (i >= 2 ? DISP[i - 1].a : 170) + 8; all(".ldu, .ldd").forEach(t => t.setAttribute("x", lx));
+    [...nav.children].forEach(b => b.setAttribute("aria-pressed", "false")); nav.children[i ? i - 1 : DISP.length].setAttribute("aria-pressed", "true");
+    $("prevB").disabled = $("sideL").disabled = i <= 1; $("nextB").disabled = $("sideR").disabled = i >= DISP.length;
+    if (!i) { veil(0, W + 40); slide(W / 2, W); say("God's timeline", "From God in eternity past, through six dispensations, to the New Jerusalem. Swipe or use the arrows to go one section at a time.", ""); return; }
+    const d = DISP[i - 1]; veil(d.a, d.b); slide((d.a + d.b) / 2, Math.max(d.b - d.a + 80, fullW())); say(d.n, d.p, d.r); }
+  $("prevB").onclick = () => { stopPlay(); go(Math.max(1, stepIdx - 1)); };
+  $("nextB").onclick = () => { stopPlay(); go(Math.min(DISP.length, stepIdx + 1)); };
+  $("sideL").onclick = () => $("prevB").click(); $("sideR").onclick = () => $("nextB").click();
+  ["sideL", "sideR"].forEach(id => $(id).addEventListener("pointerdown", e => e.stopPropagation()));
+  addEventListener("keydown", e => { if (e.key === "ArrowRight") $("nextB").click(); if (e.key === "ArrowLeft") $("prevB").click(); });
+
+  // ---------- travel, drag, pinch, wheel ----------
+  function syncScrub() {}
+  const pts = new Map(); let pinch = null, down = null;
+  chart.addEventListener("pointerdown", e => { if (e.target.closest(".zoomctl")) return; pts.set(e.pointerId, e); stopPlay();
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); down = null; dragged = true; return; }
+    down = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y }; dragged = false; });
+  addEventListener("pointermove", e => {
+    if (pts.has(e.pointerId)) pts.set(e.pointerId, e);
+    if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), r = chart.getBoundingClientRect();
+      zoomAt(pinch / d, ((a.clientX + b.clientX) / 2 - r.left) / r.width, ((a.clientY + b.clientY) / 2 - r.top) / r.height); pinch = d; return; }
+    if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    if (Math.abs(dx) > 6 || (e.pointerType === "mouse" && Math.abs(dy) > 6)) { dragged = true; focusI = null; chart.classList.add("drag");
+      if (cam.w >= W - 2) { cam.w = fullW(); down.cx = cam.x; }
+      veil(0, W + 40);
+      const r = chart.getBoundingClientRect(); cam.x = down.cx - dx * cam.w / r.width; if (e.pointerType === "mouse") cam.y = down.cy - dy * cam.w / r.width; clamp(); apply(); syncScrub(); } });
+  const lift = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
+    if (down) { const dx = e.clientX - down.x, wasDrag = dragged; down = null; chart.classList.remove("drag"); setTimeout(() => dragged = false, wasDrag ? 400 : 0);
+      if (wasDrag && e.type === "pointerup") { const cur = stepIdx || (AGE.find(a => cam.x < a[0])[1] + 1);
+        if (dx < -50) go(Math.min(DISP.length, cur + (stepIdx ? 1 : 0))); else if (dx > 50) go(Math.max(1, cur - (stepIdx ? 1 : 0))); else go(cur); } } };
+  addEventListener("pointerup", lift); addEventListener("pointercancel", lift);
+  chart.addEventListener("wheel", e => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); const r = chart.getBoundingClientRect();
+    zoomAt(Math.exp(e.deltaY * .01), (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }, { passive: false });
+  $("zIn").onclick = () => zoomAt(.7); $("zOut").onclick = () => zoomAt(1 / .7); $("zAll").onclick = () => go(0);
+
+  // ---------- three layers ----------
+  const layers = { people: true, kingdoms: false };
+  function setLayer(k, on) { layers[k] = on; chart.classList.toggle("hide-" + k, !on); document.querySelector(`.sw[data-l="${k}"]`).setAttribute("aria-pressed", on); }
+  document.querySelectorAll(".sw").forEach(b => b.onclick = () => { const k = b.dataset.l; setLayer(k, !layers[k]); save();
+    if (layers[k]) say({ people: "People", kingdoms: "Kingdoms", weeks: "Seventy weeks" }[k] + " on", { people: "Who is where in each age, the raptures, judgments, the lake of fire and the New Jerusalem.", kingdoms: "The kingdom of God and of the heavens, the church's rings, and the millennium's two parts.", weeks: "The 70 weeks, Christ's coming in stages, Babylon, the seals, trumpets, bowls and two witnesses." }[k], ""); });
+
+  // ---------- dark / menu / tour / quiz / print ----------
+  function setDark(on) { document.body.classList.toggle("dark", on); $("darkBtn").textContent = on ? "☀ Light mode" : "☾ Dark mode"; }
+  $("darkBtn").onclick = () => { setDark(!document.body.classList.contains("dark")); save(); };
+  let playT = null;
+  function stopPlay() { if (playT) { clearTimeout(playT); playT = null; $("playBtn").textContent = "▶ Play tour"; } }
+  function playFrom(i) { if (i > DISP.length) { stopPlay(); go(0); return; } go(i); playT = setTimeout(() => playFrom(i + 1), 8000); }
+  $("playBtn").onclick = () => { if (playT) return stopPlay(); scrollTo({ top: 0, behavior: "smooth" }); playT = 1; $("playBtn").textContent = "❚❚ Stop tour"; playFrom(1); };
+  function quizTap(t) { const k = t.dataset.k, f = INFO[k];
+    if (got.has(k)) return show(k);
+    const mark = (c, on) => all(`.fb[data-k="${k}"]`).forEach(x => x.classList.toggle(c, on));
+    if (asked === k) { got.add(k); mark("asked", false); mark("got", true); asked = null; say("✓ " + f[0], f[1] + "  (" + got.size + " of 15)", f[2]); return; }
+    all(".asked").forEach(x => x.classList.remove("asked")); mark("asked", true); asked = k;
+    say("Fact " + k + ": what is it?", "Say it, then tap " + k + " again to check.  (" + got.size + " of 15)"); }
+  $("quizBtn").onclick = () => { quizOn = !quizOn; scrollTo({ top: 0, behavior: "smooth" }); chart.classList.toggle("quiz", quizOn); $("quizBtn").textContent = quizOn ? "✕ End quiz" : "? Quiz: 15 facts";
+    got.clear(); asked = null; all(".fb").forEach(x => x.classList.remove("got", "asked"));
+    if (quizOn) { go(0); say("Quiz: the 15 facts", "Tap a numbered circle along the bottom, say the fact, then tap it again to check.", "Lesson 7"); } };
+  let pre = null;
+  addEventListener("beforeprint", () => { pre = document.body.classList.contains("dark"); setDark(false); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); });
+  addEventListener("afterprint", () => { if (pre != null) setDark(pre); apply(); });
+  $("printBtn").onclick = () => print();
+
+  // ---------- scroll button ----------
+  // the 15 facts, listed below the timeline
+  const FSEC = { 1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 4, 7: 4, 8: 4, 9: 4, 10: 4, 11: 4, 12: 5, 13: 6, 14: 6, 15: 6 };
+  Object.keys(FSEC).forEach(k => { const n = +k, c = n <= 5 ? "#2f6fb5" : n <= 9 ? "#4f9a1e" : n <= 14 ? "#b0864f" : "#8a6a2f";
+    const li = document.createElement("li"); li.innerHTML = `<b style="background:${c}">${k}</b><span>${INFO[k][0].replace(/^\d+ · /, "")}</span>`;
+    li.onclick = () => { scrollTo({ top: 0, behavior: "smooth" }); go(FSEC[k]); setTimeout(() => show(k), 50); }; $("f15").appendChild(li); });
+  const sb = $("scrollBtn"), lgEl = $("facts15");
+  const atTop = () => scrollY < lgEl.offsetTop - innerHeight * .6;
+  const sbSync = () => { sb.firstChild.textContent = atTop() ? "⌄ " : "⌃ "; $("scrollT").textContent = atTop() ? "15 facts & legend" : "Back to timeline"; };
+  sb.onclick = () => atTop() ? lgEl.scrollIntoView({ behavior: "smooth" }) : scrollTo({ top: 0, behavior: "smooth" });
+  addEventListener("scroll", sbSync, { passive: true });
+
+  // ---------- remember choices ----------
+  function save() { try { localStorage.setItem("godsTimeline7", JSON.stringify({ layers, dark: document.body.classList.contains("dark") })); } catch (e) {} }
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem("godsTimeline7") || "{}") || {}; } catch (e) {}
+  const L = saved.layers || {}; setLayer("people", L.people !== false); setLayer("kingdoms", !!L.kingdoms);
+  setDark(saved.dark === true);
+
+  addEventListener("resize", () => { fitH(); layoutPanes(); clamp(); apply(); });
+  fitH(); layoutPanes(); go(1); sbSync();
+})();
+</script>
+</body>
+</html>
