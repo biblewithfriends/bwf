@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="God's Timeline">
+<meta name="theme-color" content="#f6f2e9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>God's Timeline · Bible with Friends</title>
 <meta name="description" content="God's timeline from eternity past to the New Jerusalem: the six dispensations, the 15 facts of the New Testament, and the seventy weeks.">
 <meta property="og:title" content="God's Timeline">
@@ -20,6 +27,7 @@
 
   /* first screen = the timeline */
   .stage{position:relative;height:100vh;height:100svh;display:flex;flex-direction:column;padding:0;width:100vw;margin-left:calc(50% - 50vw)}
+  .stage{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
   .below{display:grid;gap:10px;margin-top:6px}
   .below .top{justify-content:center}
   .below .scrub{margin:0}
@@ -73,7 +81,7 @@
   .side svg{width:30px;height:30px}
   .side:hover{transform:translateY(-50%) scale(1.06)} .side:active{transform:translateY(-50%) scale(.94)}
   .side.l{left:14px}.side.r{right:14px}.side:disabled{opacity:.2;cursor:default;transform:translateY(-50%)}
-  @media (max-width:640px){.side{width:52px;height:52px;top:auto;bottom:14px;transform:none}.side:hover,.side:active,.side:disabled{transform:none}.side svg{width:24px;height:24px}.side.l{left:calc(50% - 60px)}.side.r{right:auto;left:calc(50% + 8px)}}
+  @media (max-width:640px){.side{width:52px;height:52px;top:auto;bottom:14px;transform:none}.side:hover,.side:active,.side:disabled{transform:none}.side svg{width:24px;height:24px}.side{top:calc(10px + env(safe-area-inset-top));bottom:auto}.side.l{left:auto;right:72px}.side.r{right:12px;left:auto}.zoomctl{top:calc(14px + env(safe-area-inset-top));bottom:auto}}
   .facts15{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
   .facts15 h2{margin:0 0 10px;font-size:.8rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--soft)}
   .facts15 h2 small{letter-spacing:0;text-transform:none;font-weight:500}
@@ -486,7 +494,7 @@
   let panes = [], G = { N: 0, wp: 1, Weff: 1 };
   function layoutPanes() {
     const Wc = chart.clientWidth, Hc = chart.clientHeight, N = Wc < 700 ? 5 : 9;
-    const span = (Wc < 700 ? 44 : 56) * Math.PI / 180, R = .56 * Wc / Math.sin(span / 2), d = span / N, wp = 2 * R * Math.sin(d / 2), Rm = R * Math.cos(d / 2);
+    const span = (Wc < 700 ? 30 : 40) * Math.PI / 180, R = .54 * Wc / Math.sin(span / 2), d = span / N, wp = 2 * R * Math.sin(d / 2), Rm = R * Math.cos(d / 2);
     if (N !== G.N) { panesEl.innerHTML = ""; panes = []; for (let i = 0; i < N; i++) { const c = svg.cloneNode(true); c.classList.remove("flat"); panesEl.appendChild(c); panes.push(c); } }
     panesEl.style.perspective = Math.round(Wc * .9) + "px";
     panes.forEach((c, i) => { const ph = (i - (N - 1) / 2) * d, x = Rm * Math.sin(ph), z = Rm * Math.cos(ph) - R;
@@ -498,17 +506,25 @@
 
   // ---------- camera: fill the screen, slide smoothly ----------
   let cam = { x: W / 2, w: W, y: H / 2 }, vb = [0, 0, W, H], anim = null;
-  function fitH() { chart.style.height = Math.max(240, stage.clientHeight) + "px"; }
+  function fitH() { const cs = getComputedStyle(stage); chart.style.height = Math.max(240, stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) + "px"; }
   const fullW = () => Math.min(W, H * G.Weff / chart.clientHeight);
   function clamp() { cam.w = Math.min(W, Math.max(220, cam.w)); cam.x = Math.min(W - cam.w / 2, Math.max(cam.w / 2, cam.x)); }
   function apply() { const Hc = chart.clientHeight, h = cam.w * Hc / G.Weff; let y0;
     if (h >= H) { y0 = H / 2 - h / 2; cam.y = H / 2; } else { cam.y = Math.min(H - h / 2, Math.max(h / 2, cam.y)); y0 = cam.y - h / 2; }
     vb = [cam.x - cam.w / 2, y0, cam.w, h]; const cw = cam.w / G.N;
     panes.forEach((c, i) => c.setAttribute("viewBox", `${(vb[0] + i * cw).toFixed(2)} ${y0.toFixed(2)} ${(cw + cw * 1.2 / G.wp).toFixed(2)} ${h.toFixed(2)}`));
+    if (stepIdx) { const r = secRoom(); $("prevB").disabled = $("sideL").disabled = stepIdx <= 1 && !r.left; $("nextB").disabled = $("sideR").disabled = stepIdx >= DISP.length && !r.right; }
     label(); }
-  function slide(x, w) { const f = { ...cam }, t = { x, w }; cancelAnimationFrame(anim); const t0 = performance.now();
+  // a section fills the screen top to bottom (y 80–720 holds everything that matters)
+  const Y0 = 80, YH = 640;
+  const wFill = () => Math.min(W, YH * G.Weff / chart.clientHeight);
+  function secView(i, atEnd) { const d = DISP[i - 1], w = wFill(), a = d.a - 40, b = d.b + 40;
+    if (b - a <= w) return { x: (d.a + d.b) / 2, w, y: Y0 + YH / 2 };
+    return { x: atEnd ? b - w / 2 : a + w / 2, w, y: Y0 + YH / 2 }; }
+  const secRoom = () => { const d = DISP[stepIdx - 1]; return { left: cam.x - cam.w / 2 > d.a - 30, right: cam.x + cam.w / 2 < d.b + 30 }; };
+  function slide(x, w, ty = H / 2) { const f = { ...cam }, t = { x, w }; cancelAnimationFrame(anim); const t0 = performance.now();
     t.w = Math.min(W, Math.max(220, t.w)); if (t.w >= W) t.x = W / 2;
-    const s = n => { const k = Math.min(1, (n - t0) / 550), e = 1 - Math.pow(1 - k, 3); cam.x = f.x + (t.x - f.x) * e; cam.w = f.w + (t.w - f.w) * e; cam.y = f.y + (H / 2 - f.y) * e; apply(); if (k < 1) anim = requestAnimationFrame(s); else syncScrub(); };
+    const s = n => { const k = Math.min(1, (n - t0) / 550), e = 1 - Math.pow(1 - k, 3); cam.x = f.x + (t.x - f.x) * e; cam.w = f.w + (t.w - f.w) * e; cam.y = f.y + (ty - f.y) * e; apply(); if (k < 1) anim = requestAnimationFrame(s); else syncScrub(); };
     anim = requestAnimationFrame(s); }
   function zoomAt(f, fx = .5, fy = .5) { cancelAnimationFrame(anim); stopPlay(); focusI = null;
     const sx = vb[0] + fx * vb[2], sy = vb[1] + fy * vb[3], w2 = Math.min(W, Math.max(220, cam.w * f)), h2 = w2 * chart.clientHeight / G.Weff;
@@ -526,14 +542,19 @@
   let stepIdx = 0;
   // one section at a time: everything outside it is veiled
   function veil(a, b) { all(".veilL").forEach(r => r.setAttribute("width", Math.max(0, a + 40))); all(".veilR").forEach(r => { r.setAttribute("x", b); r.setAttribute("width", Math.max(0, W - b + 40)); }); }
-  function go(i) { stepIdx = i; focusI = i ? i - 1 : null;
+  function go(i, atEnd) { stepIdx = i; focusI = i ? i - 1 : null;
     const lx = (i >= 2 ? DISP[i - 1].a : 170) + 8; all(".ldu, .ldd").forEach(t => t.setAttribute("x", lx));
     [...nav.children].forEach(b => b.setAttribute("aria-pressed", "false")); nav.children[i ? i - 1 : DISP.length].setAttribute("aria-pressed", "true");
     $("prevB").disabled = $("sideL").disabled = i <= 1; $("nextB").disabled = $("sideR").disabled = i >= DISP.length;
     if (!i) { veil(0, W + 40); slide(W / 2, W); say("God's timeline", "From God in eternity past, through six dispensations, to the New Jerusalem. Swipe or use the arrows to go one section at a time.", ""); return; }
-    const d = DISP[i - 1]; veil(d.a, d.b); slide((d.a + d.b) / 2, Math.max(d.b - d.a + 80, fullW())); say(d.n, d.p, d.r); }
-  $("prevB").onclick = () => { stopPlay(); go(Math.max(1, stepIdx - 1)); };
-  $("nextB").onclick = () => { stopPlay(); go(Math.min(DISP.length, stepIdx + 1)); };
+    const d = DISP[i - 1], v = secView(i, atEnd); veil(d.a, d.b); slide(v.x, v.w, v.y); say(d.n, d.p, d.r); }
+  // within a wide section the arrows first slide across it, then move to the next section
+  function next() { if (stepIdx && secRoom().right) { const d = DISP[stepIdx - 1]; slide(Math.min(d.b + 40 - cam.w / 2, cam.x + cam.w * .75), cam.w, cam.y); return; }
+    go(Math.min(DISP.length, stepIdx + 1)); }
+  function prev() { if (stepIdx && secRoom().left) { const d = DISP[stepIdx - 1]; slide(Math.max(d.a - 40 + cam.w / 2, cam.x - cam.w * .75), cam.w, cam.y); return; }
+    if (stepIdx > 1) go(stepIdx - 1, true); }
+  $("prevB").onclick = () => { stopPlay(); prev(); };
+  $("nextB").onclick = () => { stopPlay(); next(); };
   $("sideL").onclick = () => $("prevB").click(); $("sideR").onclick = () => $("nextB").click();
   ["sideL", "sideR"].forEach(id => $(id).addEventListener("pointerdown", e => e.stopPropagation()));
   addEventListener("keydown", e => { if (e.key === "ArrowRight") $("nextB").click(); if (e.key === "ArrowLeft") $("prevB").click(); });
@@ -556,7 +577,10 @@
   const lift = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
     if (down) { const dx = e.clientX - down.x, wasDrag = dragged; down = null; chart.classList.remove("drag"); setTimeout(() => dragged = false, wasDrag ? 400 : 0);
       if (wasDrag && e.type === "pointerup") { const cur = stepIdx || (AGE.find(a => cam.x < a[0])[1] + 1);
-        if (dx < -50) go(Math.min(DISP.length, cur + (stepIdx ? 1 : 0))); else if (dx > 50) go(Math.max(1, cur - (stepIdx ? 1 : 0))); else go(cur); } } };
+        if (!stepIdx) { go(cur); return; }
+        const d = DISP[stepIdx - 1], lo = d.a - 40 + cam.w / 2, hi = d.b + 40 - cam.w / 2;
+        if (hi > lo && cam.x > lo - 30 && cam.x < hi + 30) { veil(d.a, d.b); slide(Math.min(hi, Math.max(lo, cam.x)), cam.w, cam.y); return; }   // dragged within a wide section
+        if (dx < -50) next(); else if (dx > 50) prev(); else go(stepIdx); } } };
   addEventListener("pointerup", lift); addEventListener("pointercancel", lift);
   chart.addEventListener("wheel", e => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); const r = chart.getBoundingClientRect();
     zoomAt(Math.exp(e.deltaY * .01), (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }, { passive: false });
@@ -606,7 +630,7 @@
   addEventListener("resize", () => { fitH(); layoutPanes(); clamp(); apply(); });
   fitH(); layoutPanes(); go(1); sbSync();
   // re-center once everything has its final size (fonts, phone toolbars)
-  const recenter = () => { fitH(); layoutPanes(); const i = stepIdx; if (i) { const d = DISP[i - 1]; cancelAnimationFrame(anim); cam.w = Math.max(d.b - d.a + 80, fullW()); cam.x = (d.a + d.b) / 2; cam.y = H / 2; apply(); } else apply(); };
+  const recenter = () => { fitH(); layoutPanes(); const i = stepIdx; if (i) { const v = secView(i); cancelAnimationFrame(anim); cam.w = v.w; cam.x = v.x; cam.y = v.y; apply(); } else apply(); };
   addEventListener("load", () => setTimeout(recenter, 60));
   if (window.visualViewport) visualViewport.addEventListener("resize", () => setTimeout(recenter, 60));
   if (window.ResizeObserver) { let rw = 0; new ResizeObserver(en => { const w = Math.round(en[0].contentRect.width); if (rw && w !== rw) recenter(); rw = w; }).observe(chart); }
