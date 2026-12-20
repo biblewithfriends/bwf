@@ -69,6 +69,7 @@
   @media (max-width: 520px) { .week { grid-template-columns: repeat(2, 1fr); } }
   .day { padding: 12px 12px 14px; position: relative; min-height: 112px; border-right: 1.5px dashed rgba(39, 64, 36,.35); border-bottom: 1.5px dashed rgba(39, 64, 36,.35); margin: 0 -1px -1px 0; }
   .day.today { background: var(--yellow); }
+  .offday { margin: 0 0 8px; font-size: .92rem; color: var(--soft); }
   .day.off { color: var(--soft); background: repeating-linear-gradient(-45deg, transparent 0 8px, rgba(39, 64, 36,.05) 8px 9px); }
   .day .dname { font-weight: 700; font-size: .8rem; color: var(--soft); padding-right: 26px; }
   .day.today .dname { color: var(--ink); }
@@ -328,7 +329,9 @@
     const days = API.week(readings);
     $("weekKicker").textContent = "Week of " + DATES.label(days[0].date, { month: "short", day: "numeric" });
     let total = 0, done = 0;
-    days.forEach(d => {
+    const shown = days.filter(d => d.readings.length);   // only days that have a reading (Fri–Sun are often off)
+    if (!shown.length) g.innerHTML = '<div class="empty"><span class="big">📖</span>No readings posted for this week yet.</div>';
+    shown.forEach(d => {
       const el = document.createElement("div");
       el.className = "day" + (d.date === T ? " today" : "") + (d.readings.length ? "" : " off");
       const dn = document.createElement("div"); dn.className = "dname"; dn.textContent = DATES.label(d.date, { weekday: "short" }) + " " + DATES.label(d.date, { month: "numeric", day: "numeric" }) + (d.date === T ? " · today" : "");
@@ -351,7 +354,9 @@
       }
       g.appendChild(el);
     });
-    $("progress").innerHTML = total ? `✅ ${done} of ${total} read this week${done === total ? " — FULL WEEK! 🎉" : ""}<div class="bar"><i style="width:${done / total * 100}%"></i></div>` : "";
+    const todayHas = days.some(d => d.date === T && d.readings.length), nextR = readings.filter(r => r.date > T).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+    const off = !todayHas && shown.length ? `<p class="offday">🌿 No reading today: catch up on any you missed this week${nextR ? ` · next up: <a href="${nextR.link}" target="_blank" rel="noopener">${nextR.ref}</a> (${DATES.label(nextR.date, { weekday: "short" })})` : ""}.</p>` : "";
+    $("progress").innerHTML = off + (total ? `✅ ${done} of ${total} read this week${done === total ? " — FULL WEEK! 🎉" : ""}<div class="bar"><i style="width:${done / total * 100}%"></i></div>` : "");
   }
 
   function imgEl(src, alt) {
