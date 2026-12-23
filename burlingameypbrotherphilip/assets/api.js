@@ -134,6 +134,20 @@
       case "allPhotos": return { ok: true, photos: (d.photos || []).slice().reverse() };
       case "addPhoto": (d.photos = d.photos || []).push({ id: String(Date.now()), url: p.image, caption: p.caption || "", day: today(), status: "Shown" }); save(d); return { ok: true };
       case "setPhoto": { const ph = (d.photos || []).find(x => x.id === p.id); if (ph) ph.status = p.status; save(d); return { ok: true }; }
+      case "fuList": case "fuAdd": case "fuUpdate": case "fuDelete": {
+        const t = today();
+        d.followups = d.followups || [
+          { id: "1", section: "cherish", title: "(Sample) Plan a YP outing", details: "Every quarter or every semester?", raised: t, status: "No Response", updates: [] },
+          { id: "2", section: "nourish", title: "(Sample) 4 or 5 chapters a week", details: "Ask the YP which they prefer.", raised: t, status: "Burden to follow up on",
+            updates: [{ who: "Sample Serving One", when: t, text: "Asked a few YP on Saturday.", status: "Burden to follow up on" }] },
+          { id: "3", section: "so", title: "(Sample) Set the next SO fellowship", details: "", raised: t, status: "Done", updates: [] }
+        ];
+        const F = d.followups;
+        if (p.action === "fuAdd") F.push({ id: String(Date.now()), section: p.section, title: String(p.title).slice(0, 200), details: String(p.details || "").slice(0, 1000), raised: t, status: "No Response", updates: [{ who: p.who || "Someone", when: t, text: "Added this item.", status: "" }] });
+        if (p.action === "fuUpdate") { const it = F.find(x => x.id === p.id); if (it) { it.updates.push({ who: p.who, when: t, text: p.text || "Status changed.", status: p.status !== it.status ? p.status : "" }); it.status = p.status; } }
+        if (p.action === "fuDelete") d.followups = F.filter(x => x.id !== p.id);
+        save(d); return { ok: true, items: d.followups };
+      }
       case "deletePhoto": d.photos = (d.photos || []).filter(x => x.id !== p.id); save(d); return { ok: true };
       default: return { ok: false, error: "Unknown action" };
     }

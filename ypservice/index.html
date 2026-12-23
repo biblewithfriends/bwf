@@ -100,6 +100,49 @@
   table.sc th { font-size: .8rem; color: var(--soft); text-transform: uppercase; }
   .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; font-weight: 600; display: none; z-index: 9; }
   .toast.show { display: block; }
+
+  /* follow-ups */
+  #tab-follow .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  #tab-follow .stat { border: 1px solid var(--line); border-radius: 10px; padding: 9px 6px; text-align: center; cursor: pointer; background: #fff; font: inherit; color: inherit; }
+  #tab-follow .stat b { display: block; font-size: 1.45rem; line-height: 1.1; }
+  #tab-follow .stat span { font-size: .78rem; color: var(--soft); font-weight: 600; }
+  #tab-follow .stat[aria-pressed="true"] { outline: 2px solid var(--ink); }
+  #tab-follow .stat.nr b { color: #b42318; } #tab-follow .stat.bu b { color: #b45309; } #tab-follow .stat.dn b { color: var(--green); }
+  @media (max-width: 560px) { #tab-follow .stats { grid-template-columns: repeat(2, 1fr); } }
+  #tab-follow .fbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+  #tab-follow .fbar input { flex: 1; min-width: 160px; }
+  #tab-follow .sec { margin-top: 22px; }
+  #tab-follow .sec > h3 { margin: 0 0 6px; font-size: 1.12rem; padding-bottom: 6px; border-bottom: 2px solid var(--ink); display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  #tab-follow .sub { margin-top: 14px; padding-left: 12px; border-left: 3px solid var(--line); }
+  #tab-follow .sub > h4 { margin: 0 0 6px; font-size: 1rem; color: #333; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  #tab-follow .cnt { font-size: .8rem; color: var(--soft); font-weight: 600; }
+  #tab-follow .fi { border: 1px solid var(--line); border-left: 5px solid #b42318; border-radius: 10px; padding: 11px 13px; margin-bottom: 9px; background: #fff; }
+  #tab-follow .fi[data-s="Burden to follow up on"] { border-left-color: #b45309; }
+  #tab-follow .fi[data-s="Done"] { border-left-color: var(--green); }
+  #tab-follow .fi[data-s="Done"] .ft { text-decoration: line-through; text-decoration-color: #9ca3af; color: #555; }
+  #tab-follow .ftop { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  #tab-follow .ft { font-weight: 700; overflow-wrap: anywhere; }
+  #tab-follow .st { flex: none; font-size: .82rem; padding: 4px 9px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+  #tab-follow .st[data-s="No Response"] { background: #fde8e6; color: #b42318; }
+  #tab-follow .st[data-s="Burden to follow up on"] { background: #fef3c7; color: #b45309; }
+  #tab-follow .st[data-s="Done"] { background: var(--green-l); color: var(--green); }
+  #tab-follow .fmeta { font-size: .83rem; color: var(--soft); display: flex; gap: 4px 12px; flex-wrap: wrap; margin-top: 3px; }
+  #tab-follow .fmeta b { color: var(--ink); font-weight: 600; }
+  #tab-follow .fd { margin: 6px 0 0; font-size: .93rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #tab-follow .ups { margin: 8px 0 0; padding: 0; list-style: none; border-top: 1px dashed var(--line); }
+  #tab-follow .ups li { padding: 6px 0 0; font-size: .9rem; overflow-wrap: anywhere; }
+  #tab-follow .ups .who { font-weight: 700; } #tab-follow .ups .when { color: var(--soft); font-size: .8rem; margin-left: 4px; }
+  #tab-follow .ups .st { font-size: .72rem; padding: 0 7px; margin-left: 6px; }
+  #tab-follow .addup { margin-top: 8px; background: var(--bg); border-radius: 10px; padding: 10px; display: grid; gap: 8px; }
+  #tab-follow .addup .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  #tab-follow .addup .row input { flex: 1; min-width: 140px; }
+  #tab-follow button.lnk { border: 0; background: none; color: var(--blue); font: 600 .9rem system-ui; cursor: pointer; padding: 4px 0; }
+  #tab-follow button.lnk.del { color: var(--red); margin-right: auto; }
+  #tab-follow .fempty { color: var(--soft); font-size: .9rem; margin: 4px 0; }
+  #fuDlg { border: 1px solid var(--line); border-radius: 12px; padding: 18px; width: min(480px, 92vw); }
+  #fuDlg label { display: block; font-weight: 600; font-size: .88rem; margin: 8px 0 3px; }
+  #fuDlg input, #fuDlg select, #fuDlg textarea { width: 100%; }
+  #fuDlg textarea { min-height: 70px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -125,6 +168,7 @@
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="questions" aria-selected="true">💬 Questions <span id="newCount"></span></button>
       <button role="tab" data-tab="reading" aria-selected="false">📖 Reading plan</button>
+      <button role="tab" data-tab="follow" aria-selected="false">📋 Follow-ups <span id="fuCount"></span></button>
       <button role="tab" data-tab="revival" aria-selected="false">🍂 Tree of Life <span id="waitCount"></span></button>
       <button role="tab" data-tab="quotes" aria-selected="false">💬 YP Quotes</button>
       <button role="tab" data-tab="photos" aria-selected="false">📸 Featured photo</button>
@@ -158,6 +202,28 @@
       </div>
       <table class="rd"><tbody id="rdRows"></tbody></table>
       <div class="save-bar"><button class="b primary" type="button" id="saveWk">Save this week</button><span id="rdMsg"></span></div>
+    </section>
+
+    <!-- FOLLOW-UPS -->
+    <section class="panel" id="tab-follow" hidden>
+      <h2>SO fellowship follow-ups</h2>
+      <p class="help">Laid out like our meeting minutes. Tap a box to filter. On any item, add an update or a follow-up, and change its status at the same time.</p>
+      <div class="stats" id="fuStats"></div>
+      <div class="fbar">
+        <input type="search" id="fuQ" placeholder="Search…" aria-label="Search follow-ups">
+        <button class="b primary" type="button" id="fuNew">+ Add item</button>
+      </div>
+      <div id="fuOutline"><p class="fempty">Loading…</p></div>
+      <p class="help" style="margin-top:18px">From the <a href="https://docs.google.com/document/d/1KGOXuCUW_PgN3QrfI1SqTrtYXHE_6LbXmVO_xqvRLsY/edit" target="_blank" rel="noopener">CiB YP SO Fellowship Meeting Minutes</a> · roster: <a href="https://docs.google.com/spreadsheets/d/1WLOU10Ady48W5dULkx4itRUUIPODPsldnU2T52QVYdk/edit" target="_blank" rel="noopener">CiB YP SOs and YP Roster</a></p>
+      <dialog id="fuDlg"><form method="dialog" id="fuForm">
+        <h2 style="margin:0">Add an item</h2>
+        <label for="fuSec">Section</label><select id="fuSec"></select>
+        <label for="fuTitle">Item</label><input id="fuTitle" maxlength="200" placeholder="e.g. Plan the spring YP outing">
+        <label for="fuDetail">Details (optional)</label><textarea id="fuDetail" maxlength="1000"></textarea>
+        <label for="fuWho">Your name</label><input id="fuWho" maxlength="60" placeholder="Name">
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+          <button class="b" value="cancel" formnovalidate>Cancel</button><button class="b primary" value="ok">Add</button></div>
+      </form></dialog>
     </section>
 
     <!-- TREE OF LIFE -->
@@ -239,7 +305,7 @@
       await loadQuestions();
       try { sessionStorage.setItem("serve_code", code); } catch (e) {}
       $("gate").hidden = true; $("app").hidden = false; $("lock").hidden = API.demo;
-      loadPublic(); loadScores();
+      loadPublic(); loadScores(); loadFollow();
     } catch (e) { $("gateErr").textContent = e.message === "Wrong passcode" ? "That passcode didn’t work." : "Couldn’t connect: " + e.message; }
   }
   $("enter").onclick = open;
@@ -249,9 +315,97 @@
   // ---------- tabs ----------
   document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
     document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
-    ["questions", "reading", "revival", "quotes", "photos", "scores"].forEach(t => $("tab-" + t).hidden = t !== b.dataset.tab);
+    ["questions", "reading", "follow", "revival", "quotes", "photos", "scores"].forEach(t => $("tab-" + t).hidden = t !== b.dataset.tab);
+    if (b.dataset.tab === "follow" && !fuLoaded) loadFollow();
     if (b.dataset.tab === "quotes" && !quotesLoaded) loadQuotes();
     if (b.dataset.tab === "photos" && !photosLoaded) loadPhotos();
+  });
+
+  // ---------- follow-ups (laid out like the SO fellowship minutes) ----------
+  const FU_STATUS = ["No Response", "Burden to follow up on", "Done"];
+  const FU_SECTIONS = [
+    { id: "cherish", h: "Shepherding the YP", sub: "Cherishing" },
+    { id: "nourish", h: "Shepherding the YP", sub: "Nourishing" },
+    { id: "so", h: "SO Group Coordination, Needs, and Prayer" },
+    { id: "parents", h: "Inviting parents to the YP SO fellowship" },
+    { id: "meetings", h: "Saturday & Sunday meetings" },
+    { id: "other", h: "Other" }
+  ];
+  const FU_BOXES = [["All", () => true, ""], ["No Response", s => s === "No Response", "nr"], ["Burden to follow up on", s => s === "Burden to follow up on", "bu"], ["Done", s => s === "Done", "dn"]];
+  let fu = [], fuLoaded = false, fuBox = "All", fuOpen = null;
+  const fesc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fwhen = w => { const m = /^\d{4}-\d{2}-\d{2}$/.test(String(w)); return m ? DATES.label(w, { month: "short", day: "numeric", year: "numeric" }) : String(w || ""); };
+  const myName = () => { try { return localStorage.getItem("serve_name") || ""; } catch (e) { return ""; } };
+  const setName = n => { try { if (n) localStorage.setItem("serve_name", n); } catch (e) {} };
+  async function loadFollow() {
+    try { const d = await post({ action: "fuList" }); fu = d.items || []; fuLoaded = true; renderFollow(); }
+    catch (e) {
+      $("fuOutline").innerHTML = /unknown|action/i.test(e.message)
+        ? '<p class="fempty">The Follow-ups list isn’t connected yet. Paste <b>Followups.gs</b> into the Apps Script and add its one line to <code>doPost</code>, then deploy a new version.</p>'
+        : '<p class="fempty">Couldn’t load: ' + fesc(e.message) + '</p>';
+    }
+  }
+  function fuItem(i) {
+    const ups = (i.updates || []).map(u => `<li><span class="who">${fesc(u.who)}</span><span class="when">${fesc(fwhen(u.when))}</span>${u.status ? `<span class="st" data-s="${fesc(u.status)}">→ ${fesc(u.status)}</span>` : ""}<div>${fesc(u.text)}</div></li>`).join("");
+    const n = (i.updates || []).length;
+    return `<div class="fi" data-s="${fesc(i.status)}">
+      <div class="ftop"><div class="ft">${fesc(i.title)}</div><span class="st" data-s="${fesc(i.status)}">${fesc(i.status)}</span></div>
+      <div class="fmeta"><span>Raised <b>${fesc(fwhen(i.raised))}</b></span>${n ? `<span>${n} update${n > 1 ? "s" : ""}</span>` : ""}</div>
+      ${i.details ? `<p class="fd">${fesc(i.details)}</p>` : ""}
+      ${ups ? `<ul class="ups">${ups}</ul>` : ""}
+      ${fuOpen === i.id ? `<div class="addup" data-id="${fesc(i.id)}">
+          <textarea maxlength="1000" placeholder="Update or follow-up…" aria-label="Update"></textarea>
+          <div class="row"><input maxlength="60" placeholder="Your name" aria-label="Your name" value="${fesc(myName())}">
+            <select aria-label="Status">${FU_STATUS.map(s => `<option${s === i.status ? " selected" : ""}>${s}</option>`).join("")}</select></div>
+          <div class="row" style="justify-content:flex-end"><button class="lnk del" data-act="del">Delete item</button><button class="b small" data-act="cancel">Cancel</button><button class="b small primary" data-act="save">Save update</button></div>
+        </div>` : `<button class="lnk" data-act="open" data-id="${fesc(i.id)}">+ Add update / follow-up</button>`}
+    </div>`;
+  }
+  function renderFollow() {
+    $("fuCount").textContent = fuLoaded ? "(" + fu.filter(i => i.status !== "Done").length + ")" : "";
+    $("fuStats").innerHTML = FU_BOXES.map(([n, f, c]) => `<button class="stat ${c}" type="button" aria-pressed="${fuBox === n}" data-b="${n}"><b>${fu.filter(i => f(i.status)).length}</b><span>${n}</span></button>`).join("");
+    const f = FU_BOXES.find(b => b[0] === fuBox)[1], q = $("fuQ").value.toLowerCase();
+    const show = i => f(i.status) && (!q || JSON.stringify(i).toLowerCase().includes(q));
+    let html = "", lastH = null;
+    FU_SECTIONS.forEach(sec => {
+      const all = fu.filter(i => i.section === sec.id), list = all.filter(show);
+      if (sec.h !== lastH) {
+        if (lastH !== null) html += "</div>";
+        const ids = FU_SECTIONS.filter(s => s.h === sec.h).map(s => s.id), open = fu.filter(i => ids.includes(i.section) && i.status !== "Done").length;
+        html += `<div class="sec"><h3>${fesc(sec.h)}<span class="cnt">${open} open</span></h3>`; lastH = sec.h;
+      }
+      const body = list.length ? list.map(fuItem).join("") : `<p class="fempty">Nothing here${fuBox !== "All" || q ? " with this filter" : ""}.</p>`;
+      html += sec.sub ? `<div class="sub"><h4>${fesc(sec.sub)}<span class="cnt">${all.filter(i => i.status !== "Done").length} open</span></h4>${body}</div>` : body;
+    });
+    $("fuOutline").innerHTML = html + "</div>";
+  }
+  $("fuStats").onclick = e => { const b = e.target.closest(".stat"); if (b) { fuBox = b.dataset.b; renderFollow(); } };
+  $("fuQ").oninput = () => fuLoaded && renderFollow();
+  $("fuOutline").onclick = async e => {
+    const a = e.target.closest("[data-act]"); if (!a) return;
+    if (a.dataset.act === "open") { fuOpen = a.dataset.id; renderFollow(); const t = document.querySelector("#fuOutline .addup textarea"); t && t.focus(); return; }
+    if (a.dataset.act === "cancel") { fuOpen = null; renderFollow(); return; }
+    const box = a.closest(".addup"), id = box.dataset.id, it = fu.find(x => x.id === id);
+    if (a.dataset.act === "del") {
+      if (!confirm("Delete “" + it.title + "” and its updates? This can’t be undone.")) return;
+      await busy(a, async () => { const d = await post({ action: "fuDelete", id }); fu = d.items || fu.filter(x => x.id !== id); fuOpen = null; renderFollow(); toast("Deleted"); });
+      return;
+    }
+    const text = box.querySelector("textarea").value.trim(), who = box.querySelector("input").value.trim(), status = box.querySelector("select").value;
+    if (!text && status === it.status) { box.querySelector("textarea").focus(); return; }
+    if (!who) { box.querySelector("input").focus(); toast("Add your name"); return; }
+    setName(who);
+    await busy(a, async () => { const d = await post({ action: "fuUpdate", id, who, text, status }); fu = d.items || fu; fuOpen = null; renderFollow(); toast("Saved ✓"); });
+  };
+  $("fuSec").innerHTML = FU_SECTIONS.map(s => `<option value="${s.id}">${fesc(s.h + (s.sub ? " › " + s.sub : ""))}</option>`).join("");
+  $("fuNew").onclick = () => { $("fuForm").reset(); $("fuWho").value = myName(); $("fuDlg").showModal(); };
+  $("fuDlg").addEventListener("close", async () => {
+    if ($("fuDlg").returnValue !== "ok") return;
+    const title = $("fuTitle").value.trim(), who = $("fuWho").value.trim();
+    if (!title) { toast("Type the item first"); return; }
+    setName(who);
+    try { const d = await post({ action: "fuAdd", section: $("fuSec").value, title, details: $("fuDetail").value.trim(), who: who || "Someone" }); fu = d.items || fu; renderFollow(); toast("Added ✓"); }
+    catch (e) { toast("⚠️ " + e.message); }
   });
 
   // ---------- questions ----------
