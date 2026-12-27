@@ -148,6 +148,36 @@
         if (p.action === "fuDelete") d.followups = F.filter(x => x.id !== p.id);
         save(d); return { ok: true, items: d.followups };
       }
+      case "rosterGet": case "rosterSet": case "rosterAddRow": case "rosterDeleteRow": {
+        const lk = rows => rows.map(r => r.map(() => 0));
+        d.roster = d.roster || [
+          { name: "YP SOs", id: 1, rows: [["Group Number", "Name", "Floater (*)"], ["1", "Sample SO A", ""], ["1", "Sample SO B", "*"], ["2", "Sample SO C", ""], ["2", "Sample SO D", ""]] },
+          { name: "YP Schedule", id: 2, rows: [["Date", "Group Number", "Who will be out of town or unavailable?"], ["12/26/2026", "4", ""], ["1/2/2027", "1", ""], ["1/9/2027", "2", "Sample SO C"], ["1/16/2027", "3", ""], ["1/23/2027", "4", ""]] },
+          { name: "YP and 1-1 Shepherding", id: 3, rows: [["Name", "Grade", "Expected Graduation Date", "1-1 Shepherding", "Parents", "Weekly Reading with Serving One", "YP Bible Reading"], ["Sample YP 1", "10", "2029", "Sample SO A", "Sample parents", "yes", "Regularly"], ["Sample YP 2", "12", "2027", "Sample SO B\nSample SO D", "Sample parents", "", ""]] },
+          { name: "Future YP", id: 4, rows: [["Future YP:", "Grade"], ["Sample child", "6"]] },
+          { name: "2027 NorCal YP Events", id: 5, rows: [["https://biblewfriends.org/burlingameyp/calendar.html"]] }
+        ];
+        const R = d.roster, sh = R.find(x => x.id === Number(p.sheet));
+        if (p.action === "rosterSet" && sh) { (sh.rows[p.r - 1] = sh.rows[p.r - 1] || [])[p.c - 1] = String(p.value); }
+        if (p.action === "rosterAddRow" && sh) sh.rows.push(p.values.map(String));
+        if (p.action === "rosterDeleteRow" && sh) sh.rows.splice(p.r - 1, 1);
+        R.forEach(x => { const w = Math.max(...x.rows.map(r => r.length)); x.rows = x.rows.map(r => Array.from({ length: w }, (_, i) => r[i] == null ? "" : r[i])); x.locked = lk(x.rows); });
+        save(d); return { ok: true, url: "#", title: "(Sample) Roster", sheets: R };
+      }
+      case "minutesGet": case "minutesAddLine": case "minutesEditLine": case "minutesDeleteLine": case "minutesAddMeeting": {
+        const L = (t, lv, b) => ({ t, lv, li: 1, b: b ? 1 : 0 });
+        d.minutes = d.minutes || [
+          { row: 1, date: "09/27/2026", lines: [L("(Sample) Shepherding the YP", 0, 1), L("Cherishing the YP during and outside the meetings", 1), L("Nourishing the YP through meeting content", 1), L("Next meeting: after the Lord’s table", 0)] },
+          { row: 2, date: "11/15/2026", lines: [L("(Sample) Agenda", 0, 1), L("YP outings: how often?", 1), L("Every quarter or semester", 2)] }
+        ];
+        const M = d.minutes, m = M.find(x => x.row === Number(p.row));
+        if (p.action === "minutesAddLine" && m) { const at = p.after >= 0 ? p.after + 1 : m.lines.length; m.lines.splice(at, 0, L(String(p.text), Number(p.lv) || 0)); }
+        if (p.action === "minutesEditLine" && m && m.lines[p.i]) { m.lines[p.i].t = String(p.text); if (p.lv != null) m.lines[p.i].lv = Number(p.lv); }
+        if (p.action === "minutesDeleteLine" && m) m.lines.splice(p.i, 1);
+        if (p.action === "minutesAddMeeting") M.push({ row: M.length + 1, date: String(p.date), lines: p.text ? [{ t: String(p.text), lv: 0, li: 0, b: 0 }] : [] });
+        M.forEach(x => x.lines.forEach((l, i) => l.i = i));
+        save(d); return { ok: true, url: "#", title: "(Sample) Minutes", meetings: M };
+      }
       case "deletePhoto": d.photos = (d.photos || []).filter(x => x.id !== p.id); save(d); return { ok: true };
       default: return { ok: false, error: "Unknown action" };
     }
@@ -168,7 +198,18 @@
     return data;
   }
 
+  // The YP SO Apps Script (its own project: roster sheet, minutes doc, follow-ups, YP calendar).
+  // Empty SO_SCRIPT_URL: sample data in preview mode, "not connected yet" on the live site.
+  async function soCall(p) {
+    if (!CFG.SO_SCRIPT_URL) { if (DEMO) return call(p, false); throw new Error("Unknown action: the YP SO script isn't connected yet"); }
+    const res = await fetch(CFG.SO_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(p) });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || "Something went wrong");
+    return data;
+  }
+
   window.API = {
+    so: soCall,
     demo: DEMO, store,
     async public() { const d = await call({ action: "public" }, true); d.readings = (d.readings || []).map(decorate).sort((a, b) => a.date.localeCompare(b.date)); return d; },
     scores: () => call({ action: "scores" }, true),

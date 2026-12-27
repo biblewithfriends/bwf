@@ -166,7 +166,53 @@
   #tab-cal .tent { color: var(--red); font-size: .78rem; font-weight: 700; }
   #tab-cal .ce button { font-size: .8rem; padding: 4px 9px; }
   @media (max-width: 600px) { #tab-cal .ce { grid-template-columns: 1fr auto; } #tab-cal .ce .w { grid-column: 1 / -1; } }
-  @media print { header, nav.tabs, #tab-cal .chips, #tab-cal .fbar, #tab-cal .ce button, .panel:not(#tab-cal) { display: none !important; } #tab-cal { display: block !important; border: 0; } }
+  @media print { header, nav.tabs, nav.subtabs, #tab-cal .chips, #tab-cal .fbar, #tab-cal .ce button, .panel:not(#tab-cal) { display: none !important; } #tab-cal { display: block !important; border: 0; } }
+  .sd-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; } .sd-head h2 { margin: 0 0 6px; }
+  .sd-live { font-size: .8rem; color: var(--soft); } .sd-live b { color: var(--green); }
+  .sd-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 12px; }
+  .sd-bar .chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 100%; }
+  .sd-bar .chips button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .sd-bar input[type=search] { flex: 1; min-width: 160px; }
+  .sd-empty { color: var(--soft); }
+  .sd-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+  #tab-roster table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  #tab-roster th { background: var(--bg); text-align: left; padding: 8px 10px; border-bottom: 2px solid var(--line); white-space: nowrap; position: sticky; top: 0; }
+  #tab-roster td { border-bottom: 1px solid var(--line); padding: 0; vertical-align: top; min-width: 70px; }
+  #tab-roster td .cv { display: block; padding: 8px 10px; min-height: 1.5em; white-space: pre-wrap; cursor: text; border-radius: 4px; }
+  #tab-roster td .cv:hover { background: var(--green-l); }
+  #tab-roster td.lock .cv { cursor: default; color: var(--soft); background: none; }
+  #tab-roster td textarea { width: 100%; box-sizing: border-box; border: 2px solid var(--green); border-radius: 4px; padding: 6px 8px; font: inherit; resize: vertical; min-height: 2.4em; display: block; }
+  #tab-roster td.saving .cv { opacity: .5; }
+  #tab-roster tr.next td { background: var(--yellow); }
+  #tab-roster tr.next td:first-child .cv::after { content: " ← next"; font-weight: 700; color: var(--green); }
+  #tab-roster td.x { width: 30px; min-width: 30px; text-align: center; }
+  #tab-roster td.x button, #tab-minutes .ml .acts button.del { border: 0; background: none; color: var(--soft); cursor: pointer; font-size: 1rem; padding: 8px 4px; }
+  #tab-roster td.x button:hover { color: var(--red); }
+  #tab-roster tr.add td { background: var(--bg); padding: 4px; } #tab-roster tr.add input { width: 100%; box-sizing: border-box; padding: 6px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+  #tab-roster .linkcell { padding: 14px; } #tab-roster .linkcell a { font-weight: 700; }
+  #tab-minutes .mt { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  #tab-minutes .mt h3 { margin: 0 0 8px; font-size: 1.05rem; display: flex; justify-content: space-between; align-items: center; }
+  #tab-minutes .mt h3 small { color: var(--soft); font-weight: 500; font-size: .82rem; }
+  #tab-minutes .ml { position: relative; padding: 3px 6px 3px calc(var(--lv, 0) * 22px + 20px); border-radius: 6px; cursor: text; line-height: 1.45; }
+  #tab-minutes .ml::before { content: ""; position: absolute; left: calc(var(--lv, 0) * 22px + 6px); top: .72em; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+  #tab-minutes .ml[data-lv="1"]::before { background: none; border: 1.5px solid var(--ink); width: 5px; height: 5px; }
+  #tab-minutes .ml[data-lv="2"]::before, #tab-minutes .ml[data-lv="3"]::before { border-radius: 0; width: 5px; height: 5px; }
+  #tab-minutes .ml.np::before { display: none; } #tab-minutes .ml.np { padding-left: calc(var(--lv, 0) * 22px + 6px); }
+  #tab-minutes .ml.b { font-weight: 700; }
+  #tab-minutes .ml:hover { background: var(--green-l); }
+  #tab-minutes .ml.edit { background: var(--green-l); cursor: default; }
+  #tab-minutes .ed textarea { width: 100%; box-sizing: border-box; border: 2px solid var(--green); border-radius: 6px; padding: 6px 8px; font: inherit; min-height: 3em; }
+  #tab-minutes .ed .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
+  #tab-minutes .ed .row .sp { flex: 1; }
+  #tab-minutes .ed button { font-size: .85rem; padding: 5px 10px; }
+  #tab-minutes .addline { margin-top: 6px; }
+  #tab-minutes .lnk2 { border: 0; background: none; color: var(--blue); font: 600 .9rem system-ui; cursor: pointer; padding: 4px 0; }
+  nav.subtabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-bottom: 0; }
+  nav.subtabs button { border: 1px solid var(--line); background: var(--bg); padding: 6px 12px; border-radius: 999px; font: 600 .88rem system-ui; cursor: pointer; white-space: nowrap; color: var(--ink); }
+  nav.subtabs button[aria-selected="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+  nav.subtabs + nav.subtabs { border-top: 0; }
+  @media (max-width: 700px) { nav.tabs { flex-wrap: wrap; gap: 6px; padding-bottom: 8px; } nav.tabs button { border-radius: 10px; padding: 8px 11px; font-size: .88rem; } nav.subtabs { border-top: 1px solid var(--line); border-radius: 12px 12px 0 0; } }
+  nav.subtabs:not([hidden]) ~ main .panel, nav.subtabs:not([hidden]) ~ .panel { border-top-left-radius: 0; border-top-right-radius: 0; }
 </style>
 </head>
 <body>
@@ -189,14 +235,22 @@
 
   <div id="app" hidden>
     <nav class="tabs" role="tablist">
-      <button role="tab" data-tab="questions" aria-selected="true">💬 Questions <span id="newCount"></span></button>
-      <button role="tab" data-tab="reading" aria-selected="false">📖 Reading plan</button>
-      <button role="tab" data-tab="follow" aria-selected="false">📋 Follow-ups <span id="fuCount"></span></button>
+      <button role="tab" data-tab="site" aria-selected="true">🌐 YP website <span id="siteCount"></span></button>
+      <button role="tab" data-tab="notes" aria-selected="false">📝 Minutes &amp; Follow-ups <span id="notesCount"></span></button>
+      <button role="tab" data-tab="roster" aria-selected="false">👥 YP SO Group Roster &amp; Schedule</button>
       <button role="tab" data-tab="cal" aria-selected="false">📅 Calendar</button>
-      <button role="tab" data-tab="revival" aria-selected="false">🍂 Tree of Life <span id="waitCount"></span></button>
-      <button role="tab" data-tab="quotes" aria-selected="false">💬 YP Quotes</button>
-      <button role="tab" data-tab="photos" aria-selected="false">📸 Featured photo</button>
-      <button role="tab" data-tab="scores" aria-selected="false">🏆 Scores</button>
+    </nav>
+    <nav class="subtabs" id="sub-site" role="tablist" aria-label="YP website">
+      <button data-sub="questions" aria-selected="true">💬 Questions <span id="newCount"></span></button>
+      <button data-sub="reading" aria-selected="false">📖 Reading plan</button>
+      <button data-sub="revival" aria-selected="false">🍂 Tree of Life <span id="waitCount"></span></button>
+      <button data-sub="photos" aria-selected="false">📸 Featured photo</button>
+      <button data-sub="quotes" aria-selected="false">💬 YP Quotes</button>
+      <button data-sub="scores" aria-selected="false">🏆 Scores</button>
+    </nav>
+    <nav class="subtabs" id="sub-notes" role="tablist" aria-label="Minutes and follow-ups" hidden>
+      <button data-sub="minutes" aria-selected="true">📝 Minutes</button>
+      <button data-sub="follow" aria-selected="false">📋 Follow-ups <span id="fuCount"></span></button>
     </nav>
 
     <!-- QUESTIONS -->
@@ -248,6 +302,22 @@
       </div>
     </section>
 
+    <!-- ROSTER (live Google Sheet) -->
+    <section class="panel" id="tab-roster" hidden>
+      <div class="sd-head"><h2>YP SO Group Roster &amp; Schedule</h2><span class="sd-live" id="rsLive"></span></div>
+      <p class="help">Live from the <a id="rsLink" target="_blank" rel="noopener">CiB YP SOs and YP Roster</a> Google Sheet. Tap any box to change it; it saves into the sheet. Changes made in the sheet show here when you open this tab or tap ↻.</p>
+      <div class="sd-bar"><div class="chips" id="rsTabs"></div><input type="search" id="rsQ" placeholder="Search…" aria-label="Search the roster"><button class="b" type="button" id="rsRefresh" title="Refresh from the sheet">↻</button></div>
+      <div id="rsBody"><p class="sd-empty">Loading…</p></div>
+    </section>
+
+    <!-- MINUTES (live Google Doc) -->
+    <section class="panel" id="tab-minutes" hidden>
+      <div class="sd-head"><h2>SO fellowship minutes</h2><span class="sd-live" id="mnLive"></span></div>
+      <p class="help">Live from the <a id="mnLink" target="_blank" rel="noopener">CiB YP SO Fellowship Meeting Minutes</a> Google Doc. Tap a line to change it, add a line under it, or move it in or out. It saves into the doc. Changes made in the doc show here when you open this tab or tap ↻.</p>
+      <div class="sd-bar"><input type="date" id="mnDate" aria-label="New meeting date"><button class="b primary" type="button" id="mnNew">+ New meeting</button><span style="flex:1"></span><button class="b" type="button" id="mnRefresh" title="Refresh from the doc">↻</button></div>
+      <div id="mnBody"><p class="sd-empty">Loading…</p></div>
+    </section>
+
     <!-- FOLLOW-UPS -->
     <section class="panel" id="tab-follow" hidden>
       <h2>SO fellowship follow-ups</h2>
@@ -258,7 +328,7 @@
         <button class="b primary" type="button" id="fuNew">+ Add item</button>
       </div>
       <div id="fuOutline"><p class="fempty">Loading…</p></div>
-      <p class="help" style="margin-top:18px">From the <a href="https://docs.google.com/document/d/1KGOXuCUW_PgN3QrfI1SqTrtYXHE_6LbXmVO_xqvRLsY/edit" target="_blank" rel="noopener">CiB YP SO Fellowship Meeting Minutes</a> · roster: <a href="https://docs.google.com/spreadsheets/d/1WLOU10Ady48W5dULkx4itRUUIPODPsldnU2T52QVYdk/edit" target="_blank" rel="noopener">CiB YP SOs and YP Roster</a></p>
+      <p class="help" style="margin-top:18px">Items come from the SO fellowship minutes (see 📝 Minutes). Saved in the Follow-ups tab of the YP SO Google Sheet.</p>
       <dialog id="fuDlg"><form method="dialog" id="fuForm">
         <h2 style="margin:0">Add an item</h2>
         <label for="fuSec">Section</label><select id="fuSec"></select>
@@ -340,6 +410,7 @@
 
   const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2500); };
   const post = p => API.post({ ...p, code });
+  const sopost = p => API.so({ ...p, code });   // separate YP SO Apps Script (roster sheet, minutes doc, follow-ups, YP calendar)
   async function busy(btn, fn) { btn.disabled = true; try { await fn(); } catch (e) { toast("⚠️ " + e.message); } btn.disabled = false; }
 
   // ---------- gate ----------
@@ -358,13 +429,29 @@
   $("lock").onclick = () => { try { sessionStorage.removeItem("serve_code"); } catch (e) {} location.reload(); };
 
   // ---------- tabs ----------
-  document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
-    document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
-    ["questions", "reading", "follow", "cal", "revival", "quotes", "photos", "scores"].forEach(t => $("tab-" + t).hidden = t !== b.dataset.tab);
-    if (b.dataset.tab === "follow" && !fuLoaded) loadFollow();
-    if (b.dataset.tab === "quotes" && !quotesLoaded) loadQuotes();
-    if (b.dataset.tab === "photos" && !photosLoaded) loadPhotos();
-  });
+  const GROUPS = { site: ["questions", "reading", "revival", "photos", "quotes", "scores"], notes: ["minutes", "follow"], roster: ["roster"], cal: ["cal"] };
+  const ALLP = [].concat(...Object.values(GROUPS)), curSub = { site: "questions", notes: "minutes", roster: "roster", cal: "cal" };
+  function showPanel(t) {
+    ALLP.forEach(x => $("tab-" + x).hidden = x !== t);
+    if (t === "follow" && !fuLoaded) loadFollow();
+    if (t === "roster") window.SOD && SOD.roster();
+    if (t === "minutes") window.SOD && SOD.minutes();
+    if (t === "quotes" && !quotesLoaded) loadQuotes();
+    if (t === "photos" && !photosLoaded) loadPhotos();
+  }
+  function showGroup(g) {
+    document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.tab === g));
+    document.querySelectorAll("nav.subtabs").forEach(n => n.hidden = n.id !== "sub-" + g);
+    const sub = $("sub-" + g); if (sub) sub.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x.dataset.sub === curSub[g]));
+    showPanel(curSub[g]);
+  }
+  document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => showGroup(b.dataset.tab));
+  document.querySelectorAll("nav.subtabs button").forEach(b => b.onclick = () => { const g = b.closest("nav").id.slice(4); curSub[g] = b.dataset.sub; showGroup(g); });
+  // badge on the main tab = the counts on its sub-tabs
+  const sumBadge = (out, ids) => { const n = ids.reduce((a, id) => a + (parseInt(($(id).textContent.match(/\d+/) || [0])[0], 10) || 0), 0); $(out).textContent = n ? "(" + n + ")" : ""; };
+  const badges = () => { sumBadge("siteCount", ["newCount", "waitCount"]); sumBadge("notesCount", ["fuCount"]); };
+  ["newCount", "waitCount", "fuCount"].forEach(id => new MutationObserver(badges).observe($(id), { childList: true, characterData: true, subtree: true }));
+
 
   // ---------- 2027 calendar (data in burlingameyp/assets/events.js) ----------
   (() => {
@@ -394,6 +481,150 @@
     render();
   })();
 
+  // ---------- Roster (Google Sheet) and Minutes (Google Doc): live, two-way ----------
+  window.SOD = (() => {
+    const E = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const linky = t => E(t).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.length > 60 ? u.slice(0, 57) + "…" : u}</a>`);
+    const stamp = id => { $(id).innerHTML = "<b>●</b> synced " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); };
+    const notConnected = '<p class="sd-empty">Not connected yet. Set up the <b>YP SO</b> Apps Script and paste its web app link into <code>SO_SCRIPT_URL</code> in config.js.</p>';
+    const fail = (id, e) => { $(id).innerHTML = /unknown action/i.test(e.message) ? notConnected : '<p class="sd-empty">Couldn’t load: ' + E(e.message) + "</p>"; };
+
+    /* roster */
+    let RS = null, rsSheet = null, rsEdit = null;
+    async function roster(force) {
+      if (RS && !force && !rsEdit) renderRoster();
+      try { apply(await sopost({ action: "rosterGet" })); } catch (e) { if (!RS) fail("rsBody", e); else toast("⚠️ " + e.message); }
+    }
+    function apply(d) {
+      d.sheets = (d.sheets || []).filter(x => !/norcal yp events|^follow-ups$/i.test(x.name));   // events live on the Calendar tab; follow-ups on their own tab
+      RS = d; rsEdit = null; $("rsLink").href = d.url;
+      if (!d.sheets.some(s => s.id === rsSheet)) rsSheet = (d.sheets[0] || {}).id;
+      stamp("rsLive"); renderRoster();
+    }
+    async function rsDo(p) { try { apply(await sopost(p)); } catch (e) { toast("⚠️ " + e.message); if (/changed/i.test(e.message)) roster(true); else renderRoster(); } }
+    const parseD = t => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(t).trim()); return m ? new Date(+m[3], m[1] - 1, +m[2]) : null; };
+    function renderRoster() {
+      if (!RS) return;
+      $("rsTabs").innerHTML = RS.sheets.map(s => `<button type="button" data-sh="${s.id}" aria-pressed="${s.id === rsSheet}">${E(s.name)}</button>`).join("");
+      const sh = RS.sheets.find(s => s.id === rsSheet); if (!sh) { $("rsBody").innerHTML = '<p class="sd-empty">This sheet is empty.</p>'; return; }
+      const rows = sh.rows, w = Math.max(1, ...rows.map(r => r.length));
+      if (rows.length <= 1 && w === 1) { $("rsBody").innerHTML = `<div class="sd-wrap linkcell">${linky((rows[0] || [""])[0]) || "Empty"}</div>`; return; }
+      const q = $("rsQ").value.trim().toLowerCase(), today = new Date(); today.setHours(0, 0, 0, 0);
+      let nextR = -1; rows.forEach((r, i) => { const dt = i && parseD(r[0]); if (nextR < 0 && dt && dt >= today) nextR = i; });
+      const cell = (r, c) => { const v = (rows[r] || [])[c] || "", lock = sh.locked && sh.locked[r] && sh.locked[r][c];
+        if (rsEdit && rsEdit.r === r && rsEdit.c === c) return `<td><textarea data-r="${r}" data-c="${c}" rows="${Math.max(1, v.split("\n").length)}">${E(v)}</textarea></td>`;
+        return `<td class="${lock ? "lock" : ""}"><span class="cv" data-r="${r}" data-c="${c}" ${lock ? 'title="Formula: change it in the sheet"' : 'tabindex="0"'}>${linky(v)}</span></td>`; };
+      let body = "";
+      for (let r = 1; r < rows.length; r++) {
+        if (q && !rows[r].join(" ").toLowerCase().includes(q)) continue;
+        body += `<tr class="${r === nextR ? "next" : ""}">${Array.from({ length: w }, (_, c) => cell(r, c)).join("")}<td class="x"><button type="button" data-del="${r}" title="Delete this row">×</button></td></tr>`;
+      }
+      $("rsBody").innerHTML = `<div class="sd-wrap"><table><thead><tr>${Array.from({ length: w }, (_, c) => `<th>${E((rows[0] || [])[c] || "")}</th>`).join("")}<th></th></tr></thead>
+        <tbody>${body}<tr class="add">${Array.from({ length: w }, (_, c) => `<td><input data-ac="${c}" placeholder="${E((rows[0] || [])[c] || "")}" aria-label="New ${E((rows[0] || [])[c] || "value")}"></td>`).join("")}<td class="x"><button class="b small primary" type="button" id="rsAdd" title="Add row">＋</button></td></tr></tbody></table></div>`;
+      const ta = $("rsBody").querySelector("textarea"); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+      if (nextR > 0 && !q && !rsEdit) { const tr = $("rsBody").querySelector("tr.next"); if (tr && tr.offsetTop > 400) $("rsBody").querySelector(".sd-wrap").scrollTop = tr.offsetTop - 120; }
+    }
+    function rsSave(ta) {
+      if (!ta || ta.dataset.done) return; ta.dataset.done = 1;
+      const r = +ta.dataset.r, c = +ta.dataset.c, sh = RS.sheets.find(s => s.id === rsSheet), old = (sh.rows[r] || [])[c] || "", val = ta.value;
+      rsEdit = null;
+      if (val === old) return renderRoster();
+      (sh.rows[r] = sh.rows[r] || [])[c] = val; renderRoster();
+      rsDo({ action: "rosterSet", sheet: rsSheet, r: r + 1, c: c + 1, old, value: val });
+    }
+    $("rsTabs").addEventListener("click", e => { const b = e.target.closest("[data-sh]"); if (b) { rsSheet = +b.dataset.sh; rsEdit = null; $("rsQ").value = ""; renderRoster(); } });
+    $("rsQ").addEventListener("input", renderRoster);
+    $("rsRefresh").addEventListener("click", () => roster(true));
+    $("rsBody").addEventListener("click", e => {
+      if (e.target.closest("a")) return;
+      const cv = e.target.closest(".cv"); if (cv && !cv.closest(".lock")) { rsEdit = { r: +cv.dataset.r, c: +cv.dataset.c }; return renderRoster(); }
+      const del = e.target.closest("[data-del]");
+      if (del) { const r = +del.dataset.del, sh = RS.sheets.find(s => s.id === rsSheet), row = sh.rows[r];
+        if (confirm("Delete this row from the Google Sheet?\n\n" + row.filter(Boolean).join(" · "))) rsDo({ action: "rosterDeleteRow", sheet: rsSheet, r: r + 1, old: row.join("\t") }); }
+      if (e.target.closest("#rsAdd")) { const vals = [...$("rsBody").querySelectorAll("[data-ac]")].map(i => i.value);
+        if (!vals.some(v => v.trim())) return toast("Type something first"); rsDo({ action: "rosterAddRow", sheet: rsSheet, values: vals }); }
+    });
+    $("rsBody").addEventListener("keydown", e => {
+      const ta = e.target.closest("textarea");
+      if (ta && e.key === "Enter" && !e.shiftKey) { e.preventDefault(); rsSave(ta); }
+      else if (ta && e.key === "Escape") { ta.dataset.done = 1; rsEdit = null; renderRoster(); }
+      else if (e.target.classList.contains("cv") && e.key === "Enter") { e.preventDefault(); e.target.click(); }
+      else if (e.target.dataset.ac != null && e.key === "Enter") { e.preventDefault(); $("rsAdd").click(); }
+    });
+    $("rsBody").addEventListener("focusout", e => { if (e.target.matches("textarea")) rsSave(e.target); });
+
+    /* minutes */
+    let MN = null, mnEdit = null;   // mnEdit: {row, i} editing a line, or {row, after, add:true}
+    async function minutes(force) {
+      if (MN && !force && !mnEdit) renderMinutes();
+      try { mApply(await sopost({ action: "minutesGet" })); } catch (e) { if (!MN) fail("mnBody", e); else toast("⚠️ " + e.message); }
+    }
+    function mApply(d) { MN = d; mnEdit = null; $("mnLink").href = d.url; stamp("mnLive"); renderMinutes(); }
+    async function mDo(p, btn) { if (btn) btn.disabled = true; try { mApply(await sopost(p)); } catch (e) { toast("⚠️ " + e.message); if (/changed/i.test(e.message)) minutes(true); } if (btn) btn.disabled = false; }
+    const dKey = t => { const d = parseD(t); return d ? d.getTime() : 0; };
+    function editor(m, ln, add) {
+      const lv = add ? add.lv : ln.lv;
+      return `<div class="ed" data-row="${m.row}"><textarea placeholder="${add ? "New line…" : ""}">${add ? "" : E(ln.t)}</textarea>
+        <div class="row"><button class="b small" data-m="out" title="Move left" ${lv ? "" : "disabled"}>⇤</button><button class="b small" data-m="in" title="Move right">⇥</button>
+          <span class="sp"></span>${add ? "" : '<button class="b small" data-m="del">Delete line</button><button class="b small" data-m="below">+ Line below</button>'}
+          <button class="b small" data-m="cancel">Cancel</button><button class="b small primary" data-m="save">Save</button></div></div>`;
+    }
+    function renderMinutes() {
+      if (!MN) return;
+      const list = MN.meetings.slice().sort((a, b) => dKey(b.date) - dKey(a.date));
+      $("mnBody").innerHTML = list.map(m => {
+        let html = "";
+        m.lines.forEach((ln, k) => {
+          const editing = mnEdit && mnEdit.row === m.row && !mnEdit.add && mnEdit.i === ln.i;
+          if (editing) html += `<div class="ml edit${ln.li ? "" : " np"}" style="--lv:${mnEdit.lv}" data-lv="${mnEdit.lv}">${editor(m, { ...ln, lv: mnEdit.lv })}</div>`;
+          else if (ln.ro) html += `<div class="ml np" style="color:var(--soft)">${E(ln.t)}</div>`;
+          else if (ln.t.trim()) html += `<div class="ml${ln.b ? " b" : ""}${ln.li ? "" : " np"}" style="--lv:${ln.lv}" data-lv="${Math.min(ln.lv, 3)}" data-row="${m.row}" data-i="${ln.i}">${linky(ln.t)}</div>`;
+          if (mnEdit && mnEdit.add && mnEdit.row === m.row && mnEdit.after === ln.i) html += `<div class="ml edit" style="--lv:${mnEdit.lv}" data-lv="${mnEdit.lv}">${editor(m, null, mnEdit)}</div>`;
+        });
+        const addEnd = mnEdit && mnEdit.add && mnEdit.row === m.row && mnEdit.after === -1;
+        const n = m.lines.filter(l => l.t.trim()).length;
+        return `<div class="mt"><h3>${E(m.date)} <small>${n} line${n === 1 ? "" : "s"}</small></h3>${html || '<p class="sd-empty">No notes yet.</p>'}
+          ${addEnd ? `<div class="ml edit" style="--lv:${mnEdit.lv}" data-lv="${mnEdit.lv}">${editor(m, null, mnEdit)}</div>` : `<div class="addline"><button class="lnk2" data-addend="${m.row}">+ Add line</button></div>`}</div>`;
+      }).join("") || '<p class="sd-empty">No meetings yet.</p>';
+      const ta = $("mnBody").querySelector(".ed textarea"); if (ta) { ta.focus(); ta.style.height = Math.max(48, ta.scrollHeight + 4) + "px"; }
+    }
+    const meet = row => MN.meetings.find(m => m.row === row);
+    $("mnBody").addEventListener("click", e => {
+      if (e.target.closest("a")) return;
+      const add = e.target.closest("[data-addend]");
+      if (add) { const m = meet(+add.dataset.addend), last = m.lines.filter(l => l.t.trim()).slice(-1)[0]; mnEdit = { row: m.row, after: -1, add: true, lv: last ? last.lv : 0 }; return renderMinutes(); }
+      const ln = e.target.closest(".ml[data-i]");
+      if (ln && !mnEdit) { const m = meet(+ln.dataset.row), l = m.lines.find(x => x.i === +ln.dataset.i); mnEdit = { row: m.row, i: l.i, lv: l.lv }; return renderMinutes(); }
+      const b = e.target.closest("[data-m]"); if (!b || !mnEdit) return;
+      const m = meet(mnEdit.row), ta = $("mnBody").querySelector(".ed textarea"), act = b.dataset.m;
+      if (act === "in" || act === "out") { mnEdit.lv = Math.max(0, Math.min(6, mnEdit.lv + (act === "in" ? 1 : -1))); const v = ta.value; renderMinutes(); $("mnBody").querySelector(".ed textarea").value = v; return; }
+      if (act === "cancel") { mnEdit = null; return renderMinutes(); }
+      if (mnEdit.add) {
+        if (act === "save") { if (!ta.value.trim()) return toast("Type something first"); return mDo({ action: "minutesAddLine", row: m.row, date: m.date, after: mnEdit.after, lv: mnEdit.lv, text: ta.value }, b); }
+        return;
+      }
+      const l = m.lines.find(x => x.i === mnEdit.i);
+      if (act === "save") { if (!ta.value.trim()) return toast("Type something, or delete the line"); if (ta.value === l.t && mnEdit.lv === l.lv) { mnEdit = null; return renderMinutes(); }
+        return mDo({ action: "minutesEditLine", row: m.row, date: m.date, i: l.i, old: l.t, text: ta.value, lv: mnEdit.lv }, b); }
+      if (act === "del") { if (confirm("Delete this line from the Google Doc?\n\n" + l.t)) mDo({ action: "minutesDeleteLine", row: m.row, date: m.date, i: l.i, old: l.t }, b); return; }
+      if (act === "below") { mnEdit = { row: m.row, after: l.i, add: true, lv: mnEdit.lv }; return renderMinutes(); }
+    });
+    $("mnBody").addEventListener("keydown", e => {
+      const ta = e.target.closest(".ed textarea"); if (!ta) return;
+      if (e.key === "Escape") { mnEdit = null; renderMinutes(); }
+      else if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("mnBody").querySelector('.ed [data-m="save"]').click(); }
+      else if (e.key === "Tab") { e.preventDefault(); $("mnBody").querySelector(`.ed [data-m="${e.shiftKey ? "out" : "in"}"]`).click(); }
+    });
+    $("mnRefresh").addEventListener("click", () => minutes(true));
+    $("mnNew").addEventListener("click", e => {
+      const v = $("mnDate").value; if (!v) return toast("Pick the meeting date first");
+      const [y, mo, d] = v.split("-"), date = mo + "/" + d + "/" + y;
+      if (MN && MN.meetings.some(m => m.date === date)) return toast("There’s already a meeting on " + date);
+      mDo({ action: "minutesAddMeeting", date }, e.target);
+    });
+    return { roster, minutes };
+  })();
+
   // ---------- follow-ups (laid out like the SO fellowship minutes) ----------
   const FU_STATUS = ["No Response", "Burden to follow up on", "Done"];
   const FU_SECTIONS = [
@@ -411,10 +642,10 @@
   const myName = () => { try { return localStorage.getItem("serve_name") || ""; } catch (e) { return ""; } };
   const setName = n => { try { if (n) localStorage.setItem("serve_name", n); } catch (e) {} };
   async function loadFollow() {
-    try { const d = await post({ action: "fuList" }); fu = d.items || []; fuLoaded = true; renderFollow(); }
+    try { const d = await sopost({ action: "fuList" }); fu = d.items || []; fuLoaded = true; renderFollow(); }
     catch (e) {
       $("fuOutline").innerHTML = /unknown|action/i.test(e.message)
-        ? '<p class="fempty">The Follow-ups list isn’t connected yet. Paste <b>Followups.gs</b> into the Apps Script and add its one line to <code>doPost</code>, then deploy a new version.</p>'
+        ? '<p class="fempty">The Follow-ups list isn’t connected yet. Set up the <b>YP SO</b> Apps Script and paste its web app link into <code>SO_SCRIPT_URL</code> in config.js.</p>'
         : '<p class="fempty">Couldn’t load: ' + fesc(e.message) + '</p>';
     }
   }
@@ -461,14 +692,14 @@
     const box = a.closest(".addup"), id = box.dataset.id, it = fu.find(x => x.id === id);
     if (a.dataset.act === "del") {
       if (!confirm("Delete “" + it.title + "” and its updates? This can’t be undone.")) return;
-      await busy(a, async () => { const d = await post({ action: "fuDelete", id }); fu = d.items || fu.filter(x => x.id !== id); fuOpen = null; renderFollow(); toast("Deleted"); });
+      await busy(a, async () => { const d = await sopost({ action: "fuDelete", id }); fu = d.items || fu.filter(x => x.id !== id); fuOpen = null; renderFollow(); toast("Deleted"); });
       return;
     }
     const text = box.querySelector("textarea").value.trim(), who = box.querySelector("input").value.trim(), status = box.querySelector("select").value;
     if (!text && status === it.status) { box.querySelector("textarea").focus(); return; }
     if (!who) { box.querySelector("input").focus(); toast("Add your name"); return; }
     setName(who);
-    await busy(a, async () => { const d = await post({ action: "fuUpdate", id, who, text, status }); fu = d.items || fu; fuOpen = null; renderFollow(); toast("Saved ✓"); });
+    await busy(a, async () => { const d = await sopost({ action: "fuUpdate", id, who, text, status }); fu = d.items || fu; fuOpen = null; renderFollow(); toast("Saved ✓"); });
   };
   $("fuSec").innerHTML = FU_SECTIONS.map(s => `<option value="${s.id}">${fesc(s.h + (s.sub ? " › " + s.sub : ""))}</option>`).join("");
   $("fuNew").onclick = () => { $("fuForm").reset(); $("fuWho").value = myName(); $("fuDlg").showModal(); };
@@ -477,7 +708,7 @@
     const title = $("fuTitle").value.trim(), who = $("fuWho").value.trim();
     if (!title) { toast("Type the item first"); return; }
     setName(who);
-    try { const d = await post({ action: "fuAdd", section: $("fuSec").value, title, details: $("fuDetail").value.trim(), who: who || "Someone" }); fu = d.items || fu; renderFollow(); toast("Added ✓"); }
+    try { const d = await sopost({ action: "fuAdd", section: $("fuSec").value, title, details: $("fuDetail").value.trim(), who: who || "Someone" }); fu = d.items || fu; renderFollow(); toast("Added ✓"); }
     catch (e) { toast("⚠️ " + e.message); }
   });
 
