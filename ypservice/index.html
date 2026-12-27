@@ -213,6 +213,30 @@
   nav.subtabs + nav.subtabs { border-top: 0; }
   @media (max-width: 700px) { nav.tabs { flex-wrap: wrap; gap: 6px; padding-bottom: 8px; } nav.tabs button { border-radius: 10px; padding: 8px 11px; font-size: .88rem; } nav.subtabs { border-top: 1px solid var(--line); border-radius: 12px 12px 0 0; } }
   nav.subtabs:not([hidden]) ~ main .panel, nav.subtabs:not([hidden]) ~ .panel { border-top-left-radius: 0; border-top-right-radius: 0; }
+  #tab-cal .cal-views { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-top: 14px; }
+  #tab-cal .cal-views button { border: 0; background: #fff; padding: 8px 14px; font: 600 .9rem system-ui; cursor: pointer; color: var(--ink); }
+  #tab-cal .cal-views button + button { border-left: 1px solid var(--line); }
+  #tab-cal .cal-views button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  #tab-cal .gm { display: flex; align-items: center; gap: 8px; margin: 12px 0 8px; flex-wrap: wrap; }
+  #tab-cal .gm h3 { margin: 0; border: 0; padding: 0; font-size: 1.2rem; min-width: 150px; text-align: center; }
+  #tab-cal .gm .mp { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
+  #tab-cal .gm .mp button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 9px; font: 600 .78rem system-ui; cursor: pointer; color: var(--ink); }
+  #tab-cal .gm .mp button[aria-pressed="true"] { background: var(--green); color: #fff; border-color: var(--green); }
+  #tab-cal .gm .mp button.none { opacity: .4; }
+  #tab-cal table.g { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  #tab-cal table.g th { font-size: .72rem; color: var(--soft); text-transform: uppercase; padding: 4px 0; }
+  #tab-cal table.g td { border: 1px solid var(--line); height: 92px; vertical-align: top; padding: 2px; }
+  #tab-cal table.g td.out { background: var(--bg); } #tab-cal table.g td.out .n { opacity: .4; }
+  #tab-cal table.g td .n { font-size: .78rem; font-weight: 700; display: inline-block; min-width: 20px; text-align: center; }
+  #tab-cal table.g td.today .n { background: var(--red); color: #fff; border-radius: 999px; }
+  #tab-cal .gc { display: block; width: 100%; text-align: left; border: 0; border-radius: 4px; margin-top: 2px; padding: 2px 5px; font: 600 .7rem system-ui; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; background: #eee; color: var(--ink); }
+  #tab-cal .gc[data-o="Bay Area YP"] { background: #dbeafe; } #tab-cal .gc[data-o="NorCal YP"] { background: var(--yellow); }
+  #tab-cal .gc[data-o="LSM"] { background: #ede4fb; } #tab-cal .gc[data-o="NorCal"] { background: #fde2e7; }
+  #tab-cal .gc.cont { opacity: .65; }
+  #tab-cal .gtbd { font-size: .88rem; color: var(--soft); margin-top: 8px; }
+  #tab-cal .gpop { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--green-l); }
+  #tab-cal iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radius: 10px; margin-top: 12px; }
+  @media (max-width: 600px) { #tab-cal table.g td { height: 64px; padding: 1px; } #tab-cal .gc { font-size: .6rem; padding: 1px 3px; } #tab-cal iframe { height: 480px; } }
 </style>
 </head>
 <body>
@@ -287,6 +311,11 @@
       <h2>2027 calendar</h2>
       <p class="help">Everything on the 2027 NorCal YP event calendar, for planning. Events marked <span class="cal-yp">On YP page</span> also show on the YP site's Calendar; LSM trainings, the Chinese-speaking conference, college conferences, EYP and our own fellowship show only here.</p>
       <div class="cal-next" id="calNext"></div>
+      <div class="cal-views" id="calV" role="group" aria-label="View">
+        <button type="button" data-v="list" aria-pressed="true">📋 List</button>
+        <button type="button" data-v="grid" aria-pressed="false">🗓️ Calendar</button>
+        <button type="button" data-v="gcal" aria-pressed="false">📆 Google Calendar</button>
+      </div>
       <div class="chips" id="calF" role="group" aria-label="Filter">
         <button type="button" data-f="all" aria-pressed="true">All</button>
         <button type="button" data-f="yp" aria-pressed="false">YP events</button>
@@ -296,6 +325,8 @@
         <label class="cal-past"><input type="checkbox" id="calPast"> Show past</label>
       </div>
       <div id="calList"></div>
+      <div id="calGrid" hidden></div>
+      <div id="calG" hidden></div>
       <div class="fbar" style="margin-top:14px">
         <button class="b" type="button" id="calIcs">📲 Add shown events to my calendar</button>
         <button class="b" type="button" onclick="window.print()">🖨️ Print</button>
@@ -474,11 +505,58 @@
           ${e.start ? `<button class="b" type="button" data-ci="${ALL.indexOf(e)}">＋ Cal</button>` : "<span></span>"}</div>`;
       }).join("")).join("") || '<p class="fempty">Nothing here.</p>';
     }
+    // List / Calendar / Google Calendar: each SO picks, and the site remembers it on that phone or computer
+    let view = (() => { try { return localStorage.getItem("so_cal_view") || "list"; } catch (e) { return "list"; } })();
+    const nowD = new Date(); let gm = nowD.getFullYear() === 2027 ? nowD.getMonth() : 0, pick = null;
+    function grid() {
+      const Y = 2027, first = new Date(Y, gm, 1), start = new Date(Y, gm, 1 - first.getDay()), t = CAL.today();
+      const evs = ALL.filter(e => f === "all" || kind(e) === f);
+      const has = m => evs.some(e => e.start ? (e.start.slice(0, 7) <= "2027-" + String(m + 1).padStart(2, "0") && CAL.endOf(e).slice(0, 7) >= "2027-" + String(m + 1).padStart(2, "0")) : +e.month.slice(5) - 1 === m);
+      let rows = "";
+      for (let w = 0; w < 6; w++) {
+        const d0 = new Date(start); d0.setDate(start.getDate() + w * 7);
+        if (w > 3 && d0.getMonth() !== gm) break;
+        rows += "<tr>" + [0, 1, 2, 3, 4, 5, 6].map(k => {
+          const d = new Date(d0); d.setDate(d0.getDate() + k); const key = CAL.iso(d);
+          const on = evs.filter(e => e.start && e.start <= key && CAL.endOf(e) >= key);
+          return `<td class="${d.getMonth() !== gm ? "out" : ""}${key === t ? " today" : ""}"><span class="n">${d.getDate()}</span>${on.map(e => {
+            const lead = e.start === key || k === 0;
+            return `<button type="button" class="gc${lead ? "" : " cont"}" data-o="${esc(e.org)}" data-gi="${ALL.indexOf(e)}" title="${esc(e.title)}">${lead ? esc(e.title) : "&nbsp;"}</button>`; }).join("")}</td>`;
+        }).join("") + "</tr>";
+      }
+      const tbd = evs.filter(e => !e.start && +e.month.slice(5) - 1 === gm);
+      const pe = pick != null ? ALL[pick] : null;
+      $("calGrid").innerHTML = `<div class="gm"><button class="b small" type="button" data-gs="-1" ${gm ? "" : "disabled"} aria-label="Previous month">‹</button><h3>${CAL.MONTH[gm]} 2027</h3><button class="b small" type="button" data-gs="1" ${gm < 11 ? "" : "disabled"} aria-label="Next month">›</button>
+        <div class="mp">${CAL.MON.map((n, m) => `<button type="button" data-gm="${m}" aria-pressed="${m === gm}" class="${has(m) ? "" : "none"}">${n}</button>`).join("")}</div></div>
+        <table class="g"><thead><tr>${CAL.DOW.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>
+        ${tbd.map(e => `<div class="gtbd">📌 Also in ${CAL.MONTH[gm]} (date TBD): <b>${esc(e.title)}</b> · ${esc(e.place)}</div>`).join("")}
+        ${pe ? `<div class="gpop"><span class="org" data-o="${esc(pe.org)}">${esc(pe.org)}</span><b>${esc(pe.title)}</b> ${pe.tentative ? '<span class="tent">Tentative</span>' : ""}<div class="m">${esc(CAL.when(pe))}${pe.time ? " · " + esc(pe.time) : ""} · 📍 ${esc(pe.place)}${pe.yp ? ' · <span class="cal-yp">On YP page</span>' : ""}${pe.note ? " · " + esc(pe.note) : ""}</div>
+          <div style="margin-top:6px"><button class="b small" type="button" data-ci="${pick}">＋ Add to my calendar</button></div></div>` : ""}`;
+    }
+    function gcal() {
+      const id = window.YP_GCAL_ID;
+      $("calG").innerHTML = id ? `<p class="help" style="margin:12px 0 0">The YP Google Calendar: the events the YP see on their Calendar page. LSM trainings and other SO-only events are in the List and Calendar views.</p>
+        <iframe title="YP Google Calendar" loading="lazy" src="https://calendar.google.com/calendar/embed?src=${encodeURIComponent(id)}&ctz=America%2FLos_Angeles&mode=MONTH&showPrint=0&showTitle=0&showCalendars=0&showTz=0"></iframe>
+        <p style="margin:8px 0 0"><a href="https://calendar.google.com/calendar/u/0?cid=${btoa(id).replace(/=+$/, "")}" target="_blank" rel="noopener">➕ Follow the YP calendar in Google Calendar</a></p>` : '<p class="fempty">The YP Google Calendar isn’t linked yet.</p>';
+    }
+    function showView() {
+      $("calV").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === view));
+      $("calList").hidden = view !== "list"; $("calGrid").hidden = view !== "grid"; $("calG").hidden = view !== "gcal";
+      $("calF").hidden = view === "gcal"; document.querySelector("#tab-cal .fbar").hidden = view === "gcal";
+      if (view === "grid") grid(); if (view === "gcal" && !$("calG").innerHTML) gcal();
+    }
+    $("calV").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; view = b.dataset.v; try { localStorage.setItem("so_cal_view", view); } catch (e) {} showView(); });
+    $("calGrid").addEventListener("click", ev => {
+      const s = ev.target.closest("[data-gs]"), m = ev.target.closest("[data-gm]"), c = ev.target.closest("[data-gi]"), add = ev.target.closest("[data-ci]");
+      if (s) { gm += +s.dataset.gs; pick = null; grid(); } else if (m) { gm = +m.dataset.gm; pick = null; grid(); }
+      else if (c) { pick = +c.dataset.gi; grid(); } else if (add) { const e = ALL[+add.dataset.ci]; CAL.ics([e], e.title); }
+    });
+    $("calF").addEventListener("click", () => { if (view === "grid") { pick = null; setTimeout(grid); } });
     $("calF").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; f = b.dataset.f; $("calF").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
     $("calPast").addEventListener("change", render);
     $("calList").addEventListener("click", ev => { const b = ev.target.closest("[data-ci]"); if (b) { const e = ALL[+b.dataset.ci]; CAL.ics([e], e.title); } });
     $("calIcs").addEventListener("click", () => CAL.ics(shown.filter(e => e.start), "YP Serving Ones 2027"));
-    render();
+    render(); showView();
   })();
 
   // ---------- Roster (Google Sheet) and Minutes (Google Doc): live, two-way ----------
