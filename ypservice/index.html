@@ -144,6 +144,29 @@
   #fuDlg input, #fuDlg select, #fuDlg textarea { width: 100%; }
   #fuDlg textarea { min-height: 70px; }
   [hidden] { display: none !important; }
+  #tab-cal .cal-yp { display: inline-block; font-size: .72rem; font-weight: 700; background: var(--green-l); color: var(--green); border-radius: 999px; padding: 1px 8px; }
+  #tab-cal .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 14px 0 6px; }
+  #tab-cal .chips button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  #tab-cal .cal-past { font-size: .9rem; color: var(--soft); margin-left: auto; }
+  #tab-cal .cal-next { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  #tab-cal .cal-next div { background: var(--green-l); border-radius: 10px; padding: 10px 12px; }
+  #tab-cal .cal-next small { display: block; color: var(--green); font-weight: 700; font-size: .78rem; text-transform: uppercase; letter-spacing: .5px; }
+  #tab-cal .cal-next b { display: block; }
+  #tab-cal .cal-next span { font-size: .88rem; color: var(--soft); }
+  #tab-cal h3 { margin: 20px 0 6px; font-size: 1.05rem; border-bottom: 2px solid var(--ink); padding-bottom: 4px; }
+  #tab-cal .ce { display: grid; grid-template-columns: 150px 1fr auto; gap: 10px; padding: 9px 4px; border-bottom: 1px solid var(--line); align-items: start; }
+  #tab-cal .ce.past { opacity: .45; }
+  #tab-cal .ce .w { font-weight: 600; font-size: .92rem; }
+  #tab-cal .ce .w small { display: block; color: var(--soft); font-weight: 500; }
+  #tab-cal .ce .t { font-weight: 600; }
+  #tab-cal .ce .m { font-size: .88rem; color: var(--soft); }
+  #tab-cal .org { display: inline-block; font-size: .72rem; font-weight: 700; border-radius: 6px; padding: 1px 7px; margin-right: 6px; background: #eee; }
+  #tab-cal .org[data-o="Bay Area YP"] { background: #dbeafe; } #tab-cal .org[data-o="NorCal YP"] { background: var(--yellow); }
+  #tab-cal .org[data-o="LSM"] { background: #ede4fb; } #tab-cal .org[data-o="NorCal"] { background: #fde2e7; }
+  #tab-cal .tent { color: var(--red); font-size: .78rem; font-weight: 700; }
+  #tab-cal .ce button { font-size: .8rem; padding: 4px 9px; }
+  @media (max-width: 600px) { #tab-cal .ce { grid-template-columns: 1fr auto; } #tab-cal .ce .w { grid-column: 1 / -1; } }
+  @media print { header, nav.tabs, #tab-cal .chips, #tab-cal .fbar, #tab-cal .ce button, .panel:not(#tab-cal) { display: none !important; } #tab-cal { display: block !important; border: 0; } }
 </style>
 </head>
 <body>
@@ -169,6 +192,7 @@
       <button role="tab" data-tab="questions" aria-selected="true">💬 Questions <span id="newCount"></span></button>
       <button role="tab" data-tab="reading" aria-selected="false">📖 Reading plan</button>
       <button role="tab" data-tab="follow" aria-selected="false">📋 Follow-ups <span id="fuCount"></span></button>
+      <button role="tab" data-tab="cal" aria-selected="false">📅 Calendar</button>
       <button role="tab" data-tab="revival" aria-selected="false">🍂 Tree of Life <span id="waitCount"></span></button>
       <button role="tab" data-tab="quotes" aria-selected="false">💬 YP Quotes</button>
       <button role="tab" data-tab="photos" aria-selected="false">📸 Featured photo</button>
@@ -202,6 +226,26 @@
       </div>
       <table class="rd"><tbody id="rdRows"></tbody></table>
       <div class="save-bar"><button class="b primary" type="button" id="saveWk">Save this week</button><span id="rdMsg"></span></div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section class="panel" id="tab-cal" hidden>
+      <h2>2027 calendar</h2>
+      <p class="help">Everything on the 2027 NorCal YP event calendar, for planning. Events marked <span class="cal-yp">On YP page</span> also show on the YP site's Calendar; LSM trainings, the Chinese-speaking conference, college conferences, EYP and our own fellowship show only here.</p>
+      <div class="cal-next" id="calNext"></div>
+      <div class="chips" id="calF" role="group" aria-label="Filter">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        <button type="button" data-f="yp" aria-pressed="false">YP events</button>
+        <button type="button" data-f="so" aria-pressed="false">Serving ones</button>
+        <button type="button" data-f="lsm" aria-pressed="false">LSM trainings</button>
+        <button type="button" data-f="college" aria-pressed="false">College</button>
+        <label class="cal-past"><input type="checkbox" id="calPast"> Show past</label>
+      </div>
+      <div id="calList"></div>
+      <div class="fbar" style="margin-top:14px">
+        <button class="b" type="button" id="calIcs">📲 Add shown events to my calendar</button>
+        <button class="b" type="button" onclick="window.print()">🖨️ Print</button>
+      </div>
     </section>
 
     <!-- FOLLOW-UPS -->
@@ -286,6 +330,7 @@
 <script src="../burlingameyp/assets/config.js"></script>
 <script src="../burlingameyp/assets/bible.js"></script>
 <script src="../burlingameyp/assets/api.js"></script>
+<script src="../burlingameyp/assets/events.js"></script>
 <script>
 (() => {
   const { API, DATES, BIBLE } = window;
@@ -315,11 +360,39 @@
   // ---------- tabs ----------
   document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
     document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
-    ["questions", "reading", "follow", "revival", "quotes", "photos", "scores"].forEach(t => $("tab-" + t).hidden = t !== b.dataset.tab);
+    ["questions", "reading", "follow", "cal", "revival", "quotes", "photos", "scores"].forEach(t => $("tab-" + t).hidden = t !== b.dataset.tab);
     if (b.dataset.tab === "follow" && !fuLoaded) loadFollow();
     if (b.dataset.tab === "quotes" && !quotesLoaded) loadQuotes();
     if (b.dataset.tab === "photos" && !photosLoaded) loadPhotos();
   });
+
+  // ---------- 2027 calendar (data in burlingameyp/assets/events.js) ----------
+  (() => {
+    const CAL = window.CAL, ALL = CAL.sorted(window.YP_EVENTS || []);
+    const esc = x => String(x == null ? "" : x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const kind = e => /Serving Ones/.test(e.title) ? "so" : e.org === "LSM" ? "lsm" : /College/.test(e.title) ? "college" : e.yp ? "yp" : "other";
+    let f = "all", shown = [];
+    function render() {
+      const past = $("calPast").checked, t = CAL.today();
+      shown = ALL.filter(e => (f === "all" || kind(e) === f) && (past || CAL.endOf(e) >= t));
+      const nx = CAL.upcoming(ALL).filter(e => e.start).slice(0, 3);
+      $("calNext").innerHTML = nx.map((e, i) => `<div><small>${i ? "Then" : "Next"} · ${esc(CAL.untilText(e))}</small><b>${esc(e.title)}</b><span>${esc(CAL.when(e))} · ${esc(e.place)}</span></div>`).join("");
+      const g = {};
+      shown.forEach(e => (g[CAL.monthKey(e)] = g[CAL.monthKey(e)] || []).push(e));
+      $("calList").innerHTML = Object.keys(g).map(k => `<h3>${CAL.MONTH[+k.slice(5) - 1]} ${k.slice(0, 4)}</h3>` + g[k].map(e => {
+        const n = CAL.daysUntil(e), wk = n != null && n > 0 ? Math.ceil(n / 7) + " wk away" : "";
+        return `<div class="ce${CAL.endOf(e) < t ? " past" : ""}"><div class="w">${esc(CAL.when(e))}<small>${esc(e.time || wk)}</small></div>
+          <div><div class="t"><span class="org" data-o="${esc(e.org)}">${esc(e.org)}</span>${esc(e.title)} ${e.tentative ? '<span class="tent">Tentative</span>' : ""}</div>
+          <div class="m">📍 ${esc(e.place)}${e.yp ? ' · <span class="cal-yp">On YP page</span>' : ""}${e.note ? " · " + esc(e.note) : ""}</div></div>
+          ${e.start ? `<button class="b" type="button" data-ci="${ALL.indexOf(e)}">＋ Cal</button>` : "<span></span>"}</div>`;
+      }).join("")).join("") || '<p class="fempty">Nothing here.</p>';
+    }
+    $("calF").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; f = b.dataset.f; $("calF").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
+    $("calPast").addEventListener("change", render);
+    $("calList").addEventListener("click", ev => { const b = ev.target.closest("[data-ci]"); if (b) { const e = ALL[+b.dataset.ci]; CAL.ics([e], e.title); } });
+    $("calIcs").addEventListener("click", () => CAL.ics(shown.filter(e => e.start), "YP Serving Ones 2027"));
+    render();
+  })();
 
   // ---------- follow-ups (laid out like the SO fellowship minutes) ----------
   const FU_STATUS = ["No Response", "Burden to follow up on", "Done"];

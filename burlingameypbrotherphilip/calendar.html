@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Calendar · Burlingame YP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/common.css">
+<link rel="icon" type="image/svg+xml" href="assets/icons/logo-rounded.svg?v=12">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png?v=12">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=12">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#274024">
+<meta name="apple-mobile-web-app-title" content="Burlingame YP">
+<meta property="og:image" content="https://biblewfriends.org/burlingameypbrotherphilip/assets/icons/icon-512.png?v=12">
+<style>
+  .hero { padding: 44px 0 36px; text-align: center; border-radius: 0 0 44px 44px; background: radial-gradient(circle at 12% 30%, var(--pink) 0 46px, transparent 47px), radial-gradient(circle at 88% 70%, var(--yellow) 0 38px, transparent 39px), linear-gradient(180deg, #d3ebc8, var(--cream)); }
+  .hero h1 { font-size: clamp(3rem, 11vw, 5.4rem); margin: 0; }
+  .hero p { margin: 6px 0 0; font-weight: 700; font-size: 1.12rem; }
+  section { padding: 34px 0 10px; }
+  .next { padding: 22px 24px; display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; background: var(--ink); color: #eef7ea; }
+  .next .kick { font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; font-size: .78rem; color: var(--yellow); }
+  .next h2 { margin: 4px 0 4px; font-size: clamp(1.5rem, 4.6vw, 2.2rem); color: #ffffff; }
+  .next .info { font-weight: 600; opacity: .92; }
+  .next .count { font-family: var(--font-display); font-size: 1.05rem; background: var(--yellow); color: var(--ink); border-radius: 999px; padding: 4px 14px; display: inline-block; margin-top: 10px; }
+  .next .date { width: 92px; text-align: center; background: var(--paper); color: var(--ink); border-radius: 22px; padding: 10px 6px; }
+  .next .date b { display: block; font-family: var(--font-display); font-size: 2.6rem; line-height: 1; }
+  .next .date span { font-weight: 800; text-transform: uppercase; font-size: .85rem; color: var(--red); }
+  .tabsel { display: flex; gap: 8px; justify-content: center; margin: 26px 0 6px; flex-wrap: wrap; }
+  .tabsel button { border: 1.5px solid var(--line); background: var(--paper); border-radius: 999px; padding: 8px 18px; font: 700 .95rem var(--font-body); color: var(--ink); cursor: pointer; }
+  .tabsel button[aria-pressed="true"] { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+  .month { margin-top: 26px; }
+  .month h3 { font-family: var(--font-display); font-size: 1.6rem; margin: 0 0 10px; display: flex; align-items: baseline; gap: 10px; }
+  .month h3 small { font-family: var(--font-body); font-size: .85rem; color: var(--soft); font-weight: 700; }
+  .ev { display: grid; grid-template-columns: 74px 1fr auto; gap: 14px; align-items: center; padding: 14px 16px; margin-bottom: 10px; }
+  .ev .dt { text-align: center; background: var(--cream); border-radius: 18px; padding: 8px 4px; }
+  .ev .dt b { display: block; font-family: var(--font-display); font-size: 1.7rem; line-height: 1; }
+  .ev .dt span { font-size: .72rem; font-weight: 800; text-transform: uppercase; color: var(--soft); }
+  .ev h4 { margin: 0; font-size: 1.12rem; }
+  .ev .meta { font-size: .9rem; color: var(--soft); font-weight: 600; margin-top: 2px; }
+  .ev .note { font-size: .9rem; margin-top: 4px; font-weight: 600; color: var(--matcha); }
+  .ev.past { opacity: .5; }
+  .tag { display: inline-block; font-size: .72rem; font-weight: 800; border-radius: 999px; padding: 2px 10px; margin-right: 6px; vertical-align: 2px; background: var(--matcha-light); }
+  .tag[data-o="NorCal YP"] { background: var(--yellow); } .tag[data-o="NorCal"] { background: var(--purple); }
+  .tag[data-o="North America"] { background: var(--pink); } .tag.tent { background: #eeeeee; color: var(--soft); }
+  .add { border: 1.5px solid var(--line); background: var(--paper); border-radius: 999px; padding: 7px 12px; font: 700 .85rem var(--font-body); color: var(--ink); cursor: pointer; white-space: nowrap; }
+  .add:hover { background: var(--cream); }
+  .allbtn { display: block; margin: 26px auto 0; border: 0; background: var(--matcha); color: #ffffff; border-radius: 999px; padding: 12px 22px; font: 700 1rem var(--font-body); cursor: pointer; box-shadow: var(--shadow); }
+  @media (max-width: 560px) { .ev { grid-template-columns: 62px 1fr; } .ev .add { grid-column: 2; justify-self: start; } .next { grid-template-columns: 1fr; text-align: center; } .next .date { margin: 0 auto; } }
+  .mpick { display: flex; gap: 6px; overflow-x: auto; padding: 6px 2px 10px; margin-top: 8px; scrollbar-width: none; justify-content: safe center; }
+  .mpick button { flex: none; border: 1.5px solid var(--line); background: var(--paper); border-radius: 999px; padding: 7px 14px; font: 700 .9rem var(--font-body); color: var(--ink); cursor: pointer; position: relative; }
+  .mpick button[aria-pressed="true"] { background: var(--matcha); border-color: var(--matcha); color: #ffffff; }
+  .mpick button .dot { position: absolute; top: 3px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+  .mpick button.none { opacity: .45; }
+  .grid { padding: 16px; margin-top: 18px; }
+  .grid .gh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .grid .gh h3 { margin: 0; font-family: var(--font-display); font-size: 1.5rem; }
+  .grid .gh button { border: 0; background: var(--cream); border-radius: 50%; width: 38px; height: 38px; font-size: 1.1rem; cursor: pointer; color: var(--ink); }
+  .grid table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .grid th { font-size: .75rem; color: var(--soft); font-weight: 800; padding: 4px 0; text-transform: uppercase; }
+  .grid td { vertical-align: top; height: 86px; border: 1px solid var(--line); padding: 3px; }
+  .grid td.out { background: rgba(0, 0, 0,.025); }
+  .grid td.out .n { opacity: .35; }
+  .grid td .n { font-size: .8rem; font-weight: 800; display: inline-block; min-width: 22px; text-align: center; }
+  .grid td.today .n { background: var(--red); color: #ffffff; border-radius: 999px; }
+  .grid .chip { display: block; font-size: .72rem; font-weight: 700; line-height: 1.25; padding: 2px 5px; margin-top: 2px; border-radius: 6px; background: var(--matcha-light); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; border: 0; width: 100%; text-align: left; font-family: var(--font-body); }
+  .grid .chip[data-o="NorCal YP"] { background: var(--yellow); } .grid .chip[data-o="NorCal"] { background: var(--purple); } .grid .chip[data-o="North America"] { background: var(--pink); }
+  .grid .chip.cont { opacity: .7; }
+  .grid .tbd { margin-top: 10px; font-weight: 700; color: var(--soft); font-size: .9rem; }
+  .gcal { margin-top: 26px; padding: 16px; }
+  .gcal h3 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.4rem; }
+  .gcal p { margin: 0 0 12px; color: var(--soft); font-weight: 600; }
+  .gcal iframe { width: 100%; height: 620px; border: 0; border-radius: 16px; background: #ffffff; }
+  .gcal .sub { display: inline-block; text-decoration: none; background: var(--ink); color: #ffffff; border-radius: 999px; padding: 10px 18px; font-weight: 700; margin-top: 10px; }
+  .ev.flash { outline: 3px solid var(--yellow); }
+  @media (max-width: 560px) { .grid { padding: 10px 6px; } .grid td { height: 64px; padding: 1px; } .grid .chip { font-size: .62rem; padding: 1px 3px; } .gcal iframe { height: 480px; } }
+</style>
+</head>
+<body>
+<div id="demoBanner" class="demo-banner" hidden>👀 Preview mode</div>
+
+<nav class="topnav"><div class="wrap">
+  <a class="logo" href="./"><img src="assets/icons/logo-rounded.svg" alt="" width="30" height="30">Burlingame <b>YP</b></a>
+  <div class="links">
+    <a href="./">🏠<span class="t"> Home</span></a>
+    <a href="tree.html">🌿<span class="t"> Tree</span></a>
+    <a href="qbox.html">❓<span class="t"> Questions</span></a>
+    <a href="calendar.html" aria-current="page">📅<span class="t"> Calendar</span></a>
+    <a href="games/">🎮<span class="t"> Games</span></a>
+    <a href="games/scores.html">🏆<span class="t"> Scores</span></a>
+  </div>
+</div></nav>
+
+<div class="ticker"><div class="lbl">YP be like</div><div class="viewport"><div class="ticker-track" id="ticker"></div></div></div>
+
+<header class="hero"><div class="wrap">
+  <h1>Calendar</h1>
+  <p>Conferences, blendings & camps for 2027 📅</p>
+</div></header>
+
+<section><div class="wrap">
+  <div class="card next" id="next"></div>
+  <div class="tabsel" role="group" aria-label="View">
+    <button type="button" data-v="list" aria-pressed="true">📋 List</button>
+    <button type="button" data-v="grid" aria-pressed="false">🗓️ Calendar view</button>
+  </div>
+  <div class="mpick" id="mpick" role="group" aria-label="Month"></div>
+  <div id="months"></div>
+  <div id="gcal"></div>
+  <button class="allbtn" type="button" id="allIcs">📲 Add them all to my calendar</button>
+  <p style="text-align:center;color:var(--soft);font-weight:600;font-size:.9rem;margin-top:10px">Ask your parents and serving ones before signing up. Tentative dates may still change.</p>
+</div></section>
+
+<footer class="site"><div class="wrap"><p>Made with 🧋 boba, 🍵 matcha, 🍬 candy & a lot of 🎵 hymn-singing.</p>  <p class="ver" style="font-size:.8rem;opacity:.6">Version <span class="site-ver"></span></p>
+</div></footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/bible.js"></script>
+<script src="assets/api.js"></script>
+<script src="assets/fun.js"></script>
+<script src="assets/events.js"></script>
+<script>
+(() => {
+  const { FUN, API, CAL } = window;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const EV = CAL.sorted(window.YP_EVENTS.filter(e => e.yp));
+  const YEAR = 2027, now = new Date();
+  let view = "list", month = now.getFullYear() === YEAR ? now.getMonth() : (now < new Date(YEAR, 0, 1) ? -1 : now.getMonth());
+  // month: -1 = whole year
+  const inMonth = (e, m) => { if (!e.start) return +e.month.slice(5) - 1 === m; const a = CAL.d(e.start), z = CAL.d(CAL.endOf(e)); return a <= new Date(YEAR, m + 1, 0) && z >= new Date(YEAR, m, 1); };
+  function dateBox(e) {
+    if (!e.start) return `<div class="dt"><b>?</b><span>${CAL.MON[+e.month.slice(5) - 1]}</span></div>`;
+    const a = CAL.d(e.start);
+    return `<div class="dt"><b>${a.getDate()}</b><span>${CAL.MON[a.getMonth()]}</span></div>`;
+  }
+  function card(e) {
+    const i = EV.indexOf(e), past = CAL.endOf(e) < CAL.today();
+    return `<div class="card ev${past ? " past" : ""}" id="ev${i}">${dateBox(e)}
+      <div><h4>${esc(e.title)}</h4>
+        <div class="meta"><span class="tag" data-o="${esc(e.org)}">${esc(e.org)}</span>${e.tentative ? '<span class="tag tent">Tentative</span>' : ""}${esc(CAL.when(e))} · 📍 ${esc(e.place || "TBD")}</div>
+        ${e.note ? `<div class="note">${esc(e.note)}</div>` : ""}</div>
+      ${e.start && !past ? `<button class="add" type="button" data-i="${i}">＋ Calendar</button>` : ""}</div>`;
+  }
+  function picker() {
+    $("mpick").innerHTML = `<button type="button" data-m="-1" aria-pressed="${month === -1}">🔭 Whole year</button>` +
+      CAL.MON.map((n, m) => { const c = EV.filter(e => inMonth(e, m)).length;
+        return `<button type="button" data-m="${m}" aria-pressed="${month === m}" class="${c ? "" : "none"}">${n}${c ? '<span class="dot"></span>' : ""}</button>`; }).join("");
+    const cur = $("mpick").querySelector('[aria-pressed="true"]'); if (cur) cur.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+  function grid(m) {
+    const first = new Date(YEAR, m, 1), start = new Date(YEAR, m, 1 - first.getDay()), t = CAL.today();
+    let rows = "";
+    for (let w = 0; w < 6; w++) {
+      const d0 = new Date(start); d0.setDate(start.getDate() + w * 7);
+      if (w > 3 && d0.getMonth() !== m) break;
+      rows += "<tr>" + [0, 1, 2, 3, 4, 5, 6].map(k => {
+        const d = new Date(d0); d.setDate(d0.getDate() + k); const key = CAL.iso(d);
+        const evs = EV.filter(e => e.start && e.start <= key && CAL.endOf(e) >= key);
+        return `<td class="${d.getMonth() !== m ? "out" : ""}${key === t ? " today" : ""}"><span class="n">${d.getDate()}</span>${evs.map(e =>
+          `<button type="button" class="chip${e.start !== key && k !== 0 ? " cont" : ""}" data-o="${esc(e.org)}" data-g="${EV.indexOf(e)}" title="${esc(e.title)}">${e.start === key || k === 0 ? esc(e.title) : "&nbsp;"}</button>`).join("")}</td>`;
+      }).join("") + "</tr>";
+    }
+    const tbd = EV.filter(e => !e.start && +e.month.slice(5) - 1 === m);
+    return `<div class="card grid"><div class="gh"><button type="button" data-step="-1" aria-label="Previous month" ${m === 0 ? "disabled" : ""}>‹</button><h3>${CAL.MONTH[m]} ${YEAR}</h3><button type="button" data-step="1" aria-label="Next month" ${m === 11 ? "disabled" : ""}>›</button></div>
+      <table><thead><tr>${CAL.DOW.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>
+      ${tbd.map(e => `<div class="tbd">📌 Also this month (date TBD): ${esc(e.title)}</div>`).join("")}</div>`;
+  }
+  function render() {
+    const up = CAL.upcoming(EV), nx = up.find(e => e.start);
+    $("next").innerHTML = nx ? `<div class="date"><span>${CAL.MON[CAL.d(nx.start).getMonth()]}</span><b>${CAL.d(nx.start).getDate()}</b></div>
+      <div><div class="kick">Next up</div><h2>${esc(nx.title)}</h2>
+      <div class="info">${esc(nx.org)} · ${esc(CAL.when(nx))}${nx.place && nx.place !== "TBD" ? " · 📍 " + esc(nx.place) : ""}</div>
+      <span class="count">${esc(CAL.untilText(nx))}</span></div>` : `<div><div class="kick">That's a wrap</div><h2>See you next year!</h2></div>`;
+    picker();
+    const months = month === -1 ? [...Array(12).keys()] : [month];
+    let html = "";
+    if (view === "grid") html = months.map(grid).join("");
+    else html = months.map(m => { const list = EV.filter(e => (e.start ? +e.start.slice(5, 7) - 1 : +e.month.slice(5) - 1) === m);
+      if (!list.length) return month === -1 ? "" : `<div class="month"><h3>${CAL.MONTH[m]} <small>${YEAR}</small></h3><div class="card empty"><span class="big">🧋</span>No big events this month. Keep coming to the YP meetings!</div></div>`;
+      return `<div class="month"><h3>${CAL.MONTH[m]} <small>${YEAR}</small></h3>${list.map(card).join("")}</div>`; }).join("");
+    $("months").innerHTML = html;
+  }
+  document.querySelectorAll(".tabsel button").forEach(b => b.onclick = () => { view = b.dataset.v; document.querySelectorAll(".tabsel button").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
+  $("mpick").onclick = e => { const b = e.target.closest("button"); if (b) { month = +b.dataset.m; render(); } };
+  $("months").onclick = e => {
+    const add = e.target.closest(".add"); if (add) return CAL.ics([EV[+add.dataset.i]], EV[+add.dataset.i].title);
+    const st = e.target.closest("[data-step]"); if (st) { month += +st.dataset.step; return render(); }
+    const ch = e.target.closest(".chip"); if (ch) { const i = +ch.dataset.g, ev = EV[i]; view = "list"; month = +(ev.start.slice(5, 7)) - 1;
+      document.querySelectorAll(".tabsel button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === "list")); render();
+      const el = $("ev" + i); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600); } }
+  };
+  $("allIcs").onclick = () => CAL.ics(CAL.upcoming(EV), "Burlingame YP 2027");
+  // Google Calendar (separate "Burlingame YP" calendar, not the Bible with Friends one)
+  if (window.YP_GCAL_ID) {
+    const id = encodeURIComponent(window.YP_GCAL_ID);
+    $("gcal").innerHTML = `<div class="card gcal"><h3>📆 Google Calendar</h3><p>The same events, live from our YP Google Calendar.</p>
+      <iframe title="Burlingame YP Google Calendar" loading="lazy" src="https://calendar.google.com/calendar/embed?src=${id}&ctz=America%2FLos_Angeles&mode=MONTH&showPrint=0&showTitle=0&showCalendars=0&showTz=0"></iframe>
+      <a class="sub" href="https://calendar.google.com/calendar/u/0?cid=${btoa(window.YP_GCAL_ID).replace(/=+$/, "")}" target="_blank" rel="noopener">➕ Follow in Google Calendar</a></div>`;
+  }
+  render();
+  if (API.demo) $("demoBanner").hidden = false;
+  FUN.ticker($("ticker"), []);
+  API.public().then(d => FUN.ticker($("ticker"), d.quotes)).catch(() => {});
+})();
+</script>
+<script>document.querySelectorAll(".site-ver").forEach(e => e.textContent = window.SITE_VERSION || "");</script>
+</body>
+</html>
