@@ -257,6 +257,7 @@
   #tab-roster .rsadd { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
   #tab-roster .rsadd table { flex: 1; } #tab-roster .rsadd td { border: 0; padding: 0 4px 0 0; }
   #tab-questions h2 { margin-bottom: 12px; }
+  #tab-cal .cal-next { margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -327,10 +328,9 @@
 
     <!-- CALENDAR -->
     <section class="panel" id="tab-cal" hidden>
-      <h2>2027 calendar</h2>
-      <p class="help">Everything on the 2027 NorCal YP event calendar, for planning. Events marked <span class="cal-yp">On YP page</span> also show on the YP site's Calendar; LSM trainings, the Chinese-speaking conference, college conferences, EYP and our own fellowship show only here.</p>
-      <div class="cal-next" id="calNext"></div>
+      <h2>2027 Calendar</h2>
       <div class="cal-links" id="calLinks"></div>
+      <div class="cal-next" id="calNext"></div>
       <div class="cal-views" id="calV" role="group" aria-label="View">
         <button type="button" data-v="list" aria-pressed="true">List</button>
         <button type="button" data-v="grid" aria-pressed="false">Calendar</button>
@@ -555,15 +555,11 @@
     }
     function gcal() {
       const id = window.YP_GCAL_ID;
-      $("calG").innerHTML = id ? `<p class="help" style="margin:12px 0 0">The YP Google Calendar: the events the YP see on their Calendar page. LSM trainings and other SO-only events are in the List and Calendar views.</p>
-        <iframe title="YP Google Calendar" loading="lazy" src="https://calendar.google.com/calendar/embed?src=${encodeURIComponent(id)}&ctz=America%2FLos_Angeles&mode=MONTH&showPrint=0&showTitle=0&showCalendars=0&showTz=0"></iframe>
-        <p style="margin:8px 0 0"><a href="https://calendar.google.com/calendar/u/0?cid=${btoa(id).replace(/=+$/, "")}" target="_blank" rel="noopener">Follow the YP calendar in Google Calendar</a></p>` : '<p class="fempty">The YP Google Calendar isn’t linked yet.</p>';
+      $("calG").innerHTML = id ? `<iframe title="YP Google Calendar" loading="lazy" src="https://calendar.google.com/calendar/embed?src=${encodeURIComponent(id)}&ctz=America%2FLos_Angeles&mode=MONTH&showPrint=0&showTitle=0&showCalendars=0&showTz=0"></iframe>` : '<p class="fempty">The YP Google Calendar isn’t linked yet.</p>';
     }
     if (window.YP_GCAL_ID) {
       const id = encodeURIComponent(window.YP_GCAL_ID), cid = btoa(window.YP_GCAL_ID).replace(/=+$/, "");
-      $("calLinks").innerHTML = `<a class="b primary" href="https://calendar.google.com/calendar/render?action=TEMPLATE&src=${id}&ctz=America%2FLos_Angeles" target="_blank" rel="noopener">Add an event to the YP Google Calendar</a>
-        <a class="b" href="https://calendar.google.com/calendar/u/0/r?cid=${cid}" target="_blank" rel="noopener">Open the YP Google Calendar</a>
-        <small>To add or change events, your Google account needs “Make changes to events” on the YP calendar. Ask the calendar’s owner to share it with you. Events added there show in the Google Calendar view, here and on the YP site’s Calendar page.</small>`;
+      $("calLinks").innerHTML = `<a class="b" href="https://calendar.google.com/calendar/u/0/r?cid=${cid}" target="_blank" rel="noopener">Open YP Google Calendar</a>`;
     }
     function showView() {
       $("calV").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === view));
