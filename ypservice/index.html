@@ -184,7 +184,7 @@
   #tab-roster td textarea { width: 100%; box-sizing: border-box; border: 2px solid var(--green); border-radius: 4px; padding: 6px 8px; font: inherit; resize: vertical; min-height: 2.4em; display: block; }
   #tab-roster td.saving .cv { opacity: .5; }
   #tab-roster tr.next td { background: var(--yellow); }
-  #tab-roster tr.next td:first-child .cv::after { content: " ← next"; font-weight: 700; color: var(--green); }
+  #tab-roster tr.next td:first-child .cv::after { content: " (next)"; font-weight: 700; color: var(--green); }
   #tab-roster td.x { width: 30px; min-width: 30px; text-align: center; }
   #tab-roster td.x button, #tab-minutes .ml .acts button.del { border: 0; background: none; color: var(--soft); cursor: pointer; font-size: 1rem; padding: 8px 4px; }
   #tab-roster td.x button:hover { color: var(--red); }
@@ -242,13 +242,28 @@
   #tab-cal .cal-links a { text-decoration: none; color: var(--ink); }
   #tab-cal .cal-links a.primary { color: #fff; }
   #tab-cal .cal-links small { flex-basis: 100%; color: var(--soft); }
+  #tab-roster .sog { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  #tab-roster .sogc { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--bg); }
+  #tab-roster .sogc h3 { margin: 0 0 8px; font-size: 1.05rem; }
+  #tab-roster .sogc ul { list-style: none; margin: 0 0 10px; padding: 0; }
+  #tab-roster .sogc li { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--line); }
+  #tab-roster .sogc li .cv { flex: 1; padding: 6px 4px; }
+  #tab-roster .sogc li textarea { flex: 1; }
+  #tab-roster .sogc .fl { font-size: .72rem; font-weight: 700; color: var(--green); background: var(--green-l); border-radius: 999px; padding: 1px 8px; }
+  #tab-roster .sogadd { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  #tab-roster .sogadd input[data-addg] { flex: 1; min-width: 90px; padding: 6px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+  #tab-roster .sogadd label { font-size: .82rem; color: var(--soft); }
+  #tab-roster td.who { padding: 8px 10px; color: var(--soft); font-size: .88rem; }
+  #tab-roster .rsadd { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  #tab-roster .rsadd table { flex: 1; } #tab-roster .rsadd td { border: 0; padding: 0 4px 0 0; }
+  #tab-questions h2 { margin-bottom: 12px; }
 </style>
 </head>
 <body>
 <div class="demo" id="demo" hidden>Preview mode — sample data, saved only in this browser. Add the Apps Script link in assets/config.js to go live.</div>
 <header><div class="wrap">
   <h1 class="brand"><img src="../burlingameyp/assets/icons/serve-logo-rounded.svg" alt="" width="34" height="34"> YP Serving Ones <small style="font-size:.75rem;font-weight:600;color:#888">Version <span class="site-ver"></span></small></h1>
-  <div><a href="../burlingameyp/" target="_blank" rel="noopener">View YP site ↗</a> &nbsp; <button class="linkbtn" id="lock" hidden>Lock</button></div>
+  <div><a href="../burlingameyp/" target="_blank" rel="noopener">View YP site</a> &nbsp; <button class="linkbtn" id="lock" hidden>Lock</button></div>
 </div></header>
 
 <main class="wrap">
@@ -264,28 +279,27 @@
 
   <div id="app" hidden>
     <nav class="tabs" role="tablist">
-      <button role="tab" data-tab="site" aria-selected="true">🌐 YP website <span id="siteCount"></span></button>
-      <button role="tab" data-tab="notes" aria-selected="false">📝 Minutes &amp; Follow-ups <span id="notesCount"></span></button>
-      <button role="tab" data-tab="roster" aria-selected="false">👥 YP SO Group Roster &amp; Schedule</button>
-      <button role="tab" data-tab="cal" aria-selected="false">📅 Calendar</button>
+      <button role="tab" data-tab="site" aria-selected="true">YP website <span id="siteCount"></span></button>
+      <button role="tab" data-tab="notes" aria-selected="false">Minutes &amp; Follow-ups <span id="notesCount"></span></button>
+      <button role="tab" data-tab="roster" aria-selected="false">YP SO Group Roster &amp; Schedule</button>
+      <button role="tab" data-tab="cal" aria-selected="false">Calendar</button>
     </nav>
     <nav class="subtabs" id="sub-site" role="tablist" aria-label="YP website">
-      <button data-sub="questions" aria-selected="true">💬 Questions <span id="newCount"></span></button>
-      <button data-sub="reading" aria-selected="false">📖 Reading plan</button>
-      <button data-sub="revival" aria-selected="false">🍂 Tree of Life <span id="waitCount"></span></button>
-      <button data-sub="photos" aria-selected="false">📸 Featured photo</button>
-      <button data-sub="quotes" aria-selected="false">💬 YP Quotes</button>
-      <button data-sub="scores" aria-selected="false">🏆 Scores</button>
+      <button data-sub="questions" aria-selected="true">Questions <span id="newCount"></span></button>
+      <button data-sub="reading" aria-selected="false">Reading plan</button>
+      <button data-sub="revival" aria-selected="false">Tree of Life <span id="waitCount"></span></button>
+      <button data-sub="photos" aria-selected="false">Featured photo</button>
+      <button data-sub="quotes" aria-selected="false">YP Quotes</button>
+      <button data-sub="scores" aria-selected="false">Scores</button>
     </nav>
     <nav class="subtabs" id="sub-notes" role="tablist" aria-label="Minutes and follow-ups" hidden>
-      <button data-sub="minutes" aria-selected="true">📝 Minutes</button>
-      <button data-sub="follow" aria-selected="false">📋 Follow-ups <span id="fuCount"></span></button>
+      <button data-sub="minutes" aria-selected="true">Minutes</button>
+      <button data-sub="follow" aria-selected="false">Follow-ups <span id="fuCount"></span></button>
     </nav>
 
     <!-- QUESTIONS -->
     <section class="panel" id="tab-questions">
       <h2>Questions</h2>
-      <p class="help">Write an answer and post it to the YP site, or archive it. Names are never shown on the YP site.</p>
       <div class="chips" id="qChips">
         <button data-f="New" aria-pressed="true">New</button><button data-f="Approved" aria-pressed="false">Posted</button>
         <button data-f="Hidden" aria-pressed="false">Archived</button><button data-f="All" aria-pressed="false">All</button>
@@ -298,7 +312,7 @@
       <h2>Reading plan</h2>
       <p class="help">Pick a chapter for each day. It shows on the YP home page and sets the daily games.</p>
       <div class="weeknav">
-        <button class="b" type="button" id="prevWk">◀</button><strong id="wkLabel"></strong><button class="b" type="button" id="nextWk">▶</button>
+        <button class="b" type="button" id="prevWk">Prev</button><strong id="wkLabel"></strong><button class="b" type="button" id="nextWk">Next</button>
         <button class="linkbtn" type="button" id="thisWk">This week</button>
       </div>
       <div class="fill">
@@ -318,9 +332,9 @@
       <div class="cal-next" id="calNext"></div>
       <div class="cal-links" id="calLinks"></div>
       <div class="cal-views" id="calV" role="group" aria-label="View">
-        <button type="button" data-v="list" aria-pressed="true">📋 List</button>
-        <button type="button" data-v="grid" aria-pressed="false">🗓️ Calendar</button>
-        <button type="button" data-v="gcal" aria-pressed="false">📆 Google Calendar</button>
+        <button type="button" data-v="list" aria-pressed="true">List</button>
+        <button type="button" data-v="grid" aria-pressed="false">Calendar</button>
+        <button type="button" data-v="gcal" aria-pressed="false">Google Calendar</button>
       </div>
       <div class="chips" id="calF" role="group" aria-label="Filter">
         <button type="button" data-f="all" aria-pressed="true">All</button>
@@ -334,24 +348,24 @@
       <div id="calGrid" hidden></div>
       <div id="calG" hidden></div>
       <div class="fbar" style="margin-top:14px">
-        <button class="b" type="button" id="calIcs">📲 Add shown events to my calendar</button>
-        <button class="b" type="button" onclick="window.print()">🖨️ Print</button>
+        <button class="b" type="button" id="calIcs">Add shown events to my calendar</button>
+        <button class="b" type="button" onclick="window.print()">Print</button>
       </div>
     </section>
 
     <!-- ROSTER (live Google Sheet) -->
     <section class="panel" id="tab-roster" hidden>
       <div class="sd-head"><h2>YP SO Group Roster &amp; Schedule</h2><span class="sd-live" id="rsLive"></span></div>
-      <p class="help">Live from the <a id="rsLink" target="_blank" rel="noopener">CiB YP SOs and YP Roster</a> Google Sheet. Tap any box to change it; it saves into the sheet. Changes made in the sheet show here when you open this tab or tap ↻.</p>
-      <div class="sd-bar"><div class="chips" id="rsTabs"></div><input type="search" id="rsQ" placeholder="Search…" aria-label="Search the roster"><button class="b" type="button" id="rsRefresh" title="Refresh from the sheet">↻</button><a class="b sd-open" id="rsOpen" target="_blank" rel="noopener" hidden>📊 Open the Google Sheet ↗</a></div>
+      <p class="help">Live from the <a id="rsLink" target="_blank" rel="noopener">CiB YP SOs and YP Roster</a> Google Sheet. Tap any box to change it; it saves into the sheet. Changes made in the sheet show here when you open this tab or tap Refresh.</p>
+      <div class="sd-bar"><div class="chips" id="rsTabs"></div><input type="search" id="rsQ" placeholder="Search…" aria-label="Search the roster"><button class="b" type="button" id="rsRefresh" title="Refresh from the sheet">Refresh</button><a class="b sd-open" id="rsOpen" target="_blank" rel="noopener" hidden>Open the Google Sheet</a></div>
       <div id="rsBody"><p class="sd-empty">Loading…</p></div>
     </section>
 
     <!-- MINUTES (live Google Doc) -->
     <section class="panel" id="tab-minutes" hidden>
       <div class="sd-head"><h2>SO fellowship minutes</h2><span class="sd-live" id="mnLive"></span></div>
-      <p class="help">Live from the <a id="mnLink" target="_blank" rel="noopener">CiB YP SO Fellowship Meeting Minutes</a> Google Doc. Tap a line to change it, add a line under it, or move it in or out. It saves into the doc. Changes made in the doc show here when you open this tab or tap ↻.</p>
-      <div class="sd-bar"><input type="date" id="mnDate" aria-label="New meeting date"><button class="b primary" type="button" id="mnNew">+ New meeting</button><span style="flex:1"></span><a class="b sd-open" id="mnOpen" target="_blank" rel="noopener" hidden>📄 Open the original minutes ↗</a><button class="b" type="button" id="mnRefresh" title="Refresh from the doc">↻</button></div>
+      <p class="help">Live from the <a id="mnLink" target="_blank" rel="noopener">CiB YP SO Fellowship Meeting Minutes</a> Google Doc. Tap a line to change it, add a line under it, or move it in or out. It saves into the doc. Changes made in the doc show here when you open this tab or tap Refresh.</p>
+      <div class="sd-bar"><input type="date" id="mnDate" aria-label="New meeting date"><button class="b primary" type="button" id="mnNew">+ New meeting</button><span style="flex:1"></span><a class="b sd-open" id="mnOpen" target="_blank" rel="noopener" hidden>Open the original minutes</a><button class="b" type="button" id="mnRefresh" title="Refresh from the doc">Refresh</button></div>
       <div id="mnBody"><p class="sd-empty">Loading…</p></div>
     </section>
 
@@ -365,7 +379,7 @@
         <button class="b primary" type="button" id="fuNew">+ Add item</button>
       </div>
       <div id="fuOutline"><p class="fempty">Loading…</p></div>
-      <p class="help" style="margin-top:18px">Items come from the SO fellowship minutes (see 📝 Minutes). Saved in the Follow-ups tab of the YP SO Google Sheet.</p>
+      <p class="help" style="margin-top:18px">Items come from the SO fellowship minutes (see Minutes). Saved in the Follow-ups tab of the YP SO Google Sheet.</p>
       <dialog id="fuDlg"><form method="dialog" id="fuForm">
         <h2 style="margin:0">Add an item</h2>
         <label for="fuSec">Section</label><select id="fuSec"></select>
@@ -380,7 +394,7 @@
     <!-- TREE OF LIFE -->
     <section class="panel" id="tab-revival" hidden>
       <h2>Tree of Life</h2>
-      <p class="help">Hang a leaf with your enjoyment. Serving ones’ leaves are gold on the tree. YP leaves are listed below, where you can archive or delete any of them. Serving ones can also hang gold leaves right from the Tree of Life page.</p>
+      <p class="help">Post your enjoyment!</p>
       <div class="enj-form">
         <div><label class="lbl" for="enFrom">From (optional)</label><input id="enFrom" maxlength="60" placeholder="e.g. The serving ones"></div>
         <div>
@@ -418,7 +432,7 @@
       <p class="help">The newest photo here shows in the Instagram section on the YP home page (if a few are showing, they take turns). Archive one to take it down.</p>
       <div class="up">
         <div><label class="lbl" for="phFile">Photo</label><input id="phFile" type="file" accept="image/*"></div>
-        <div><label class="lbl" for="phCap">Caption (optional)</label><input id="phCap" maxlength="120" placeholder="e.g. Friday small group 🧋"></div>
+        <div><label class="lbl" for="phCap">Caption (optional)</label><input id="phCap" maxlength="120" placeholder="e.g. Friday small group"></div>
         <div><button class="b primary" type="button" id="phAdd">Feature this photo</button></div>
       </div>
       <div class="thumbs" id="phList"></div>
@@ -448,7 +462,7 @@
   const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2500); };
   const post = p => API.post({ ...p, code });
   const sopost = p => API.so({ ...p, code });   // separate YP SO Apps Script (roster sheet, minutes doc, follow-ups, YP calendar)
-  async function busy(btn, fn) { btn.disabled = true; try { await fn(); } catch (e) { toast("⚠️ " + e.message); } btn.disabled = false; }
+  async function busy(btn, fn) { btn.disabled = true; try { await fn(); } catch (e) { toast(e.message); } btn.disabled = false; }
 
   // ---------- gate ----------
   async function open() {
@@ -471,7 +485,7 @@
   function showPanel(t) {
     ALLP.forEach(x => $("tab-" + x).hidden = x !== t);
     if (t === "follow" && !fuLoaded) loadFollow();
-    if (t === "roster") window.SOD && SOD.roster();
+    if (t === "roster") window.SOD && SOD.roster(false, true);
     if (t === "minutes") window.SOD && SOD.minutes();
     if (t === "quotes" && !quotesLoaded) loadQuotes();
     if (t === "photos" && !photosLoaded) loadPhotos();
@@ -507,8 +521,8 @@
         const n = CAL.daysUntil(e), wk = n != null && n > 0 ? Math.ceil(n / 7) + " wk away" : "";
         return `<div class="ce${CAL.endOf(e) < t ? " past" : ""}"><div class="w">${esc(CAL.when(e))}<small>${esc(e.time || wk)}</small></div>
           <div><div class="t"><span class="org" data-o="${esc(e.org)}">${esc(e.org)}</span>${esc(e.title)} ${e.tentative ? '<span class="tent">Tentative</span>' : ""}</div>
-          <div class="m">📍 ${esc(e.place)}${e.yp ? ' · <span class="cal-yp">On YP page</span>' : ""}${e.note ? " · " + esc(e.note) : ""}</div></div>
-          ${e.start ? `<button class="b" type="button" data-ci="${ALL.indexOf(e)}">＋ Cal</button>` : "<span></span>"}</div>`;
+          <div class="m">${esc(e.place)}${e.yp ? ' · <span class="cal-yp">On YP page</span>' : ""}${e.note ? " · " + esc(e.note) : ""}</div></div>
+          ${e.start ? `<button class="b" type="button" data-ci="${ALL.indexOf(e)}">Add to calendar</button>` : "<span></span>"}</div>`;
       }).join("")).join("") || '<p class="fempty">Nothing here.</p>';
     }
     // List / Calendar / Google Calendar: each SO picks, and the site remembers it on that phone or computer
@@ -535,20 +549,20 @@
       $("calGrid").innerHTML = `<div class="gm"><button class="b small" type="button" data-gs="-1" ${gm ? "" : "disabled"} aria-label="Previous month">‹</button><h3>${CAL.MONTH[gm]} 2027</h3><button class="b small" type="button" data-gs="1" ${gm < 11 ? "" : "disabled"} aria-label="Next month">›</button>
         <div class="mp">${CAL.MON.map((n, m) => `<button type="button" data-gm="${m}" aria-pressed="${m === gm}" class="${has(m) ? "" : "none"}">${n}</button>`).join("")}</div></div>
         <table class="g"><thead><tr>${CAL.DOW.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>
-        ${tbd.map(e => `<div class="gtbd">📌 Also in ${CAL.MONTH[gm]} (date TBD): <b>${esc(e.title)}</b> · ${esc(e.place)}</div>`).join("")}
-        ${pe ? `<div class="gpop"><span class="org" data-o="${esc(pe.org)}">${esc(pe.org)}</span><b>${esc(pe.title)}</b> ${pe.tentative ? '<span class="tent">Tentative</span>' : ""}<div class="m">${esc(CAL.when(pe))}${pe.time ? " · " + esc(pe.time) : ""} · 📍 ${esc(pe.place)}${pe.yp ? ' · <span class="cal-yp">On YP page</span>' : ""}${pe.note ? " · " + esc(pe.note) : ""}</div>
-          <div style="margin-top:6px"><button class="b small" type="button" data-ci="${pick}">＋ Add to my calendar</button></div></div>` : ""}`;
+        ${tbd.map(e => `<div class="gtbd">Also in ${CAL.MONTH[gm]} (date TBD): <b>${esc(e.title)}</b> · ${esc(e.place)}</div>`).join("")}
+        ${pe ? `<div class="gpop"><span class="org" data-o="${esc(pe.org)}">${esc(pe.org)}</span><b>${esc(pe.title)}</b> ${pe.tentative ? '<span class="tent">Tentative</span>' : ""}<div class="m">${esc(CAL.when(pe))}${pe.time ? " · " + esc(pe.time) : ""} · ${esc(pe.place)}${pe.yp ? ' · <span class="cal-yp">On YP page</span>' : ""}${pe.note ? " · " + esc(pe.note) : ""}</div>
+          <div style="margin-top:6px"><button class="b small" type="button" data-ci="${pick}">Add to my calendar</button></div></div>` : ""}`;
     }
     function gcal() {
       const id = window.YP_GCAL_ID;
       $("calG").innerHTML = id ? `<p class="help" style="margin:12px 0 0">The YP Google Calendar: the events the YP see on their Calendar page. LSM trainings and other SO-only events are in the List and Calendar views.</p>
         <iframe title="YP Google Calendar" loading="lazy" src="https://calendar.google.com/calendar/embed?src=${encodeURIComponent(id)}&ctz=America%2FLos_Angeles&mode=MONTH&showPrint=0&showTitle=0&showCalendars=0&showTz=0"></iframe>
-        <p style="margin:8px 0 0"><a href="https://calendar.google.com/calendar/u/0?cid=${btoa(id).replace(/=+$/, "")}" target="_blank" rel="noopener">➕ Follow the YP calendar in Google Calendar</a></p>` : '<p class="fempty">The YP Google Calendar isn’t linked yet.</p>';
+        <p style="margin:8px 0 0"><a href="https://calendar.google.com/calendar/u/0?cid=${btoa(id).replace(/=+$/, "")}" target="_blank" rel="noopener">Follow the YP calendar in Google Calendar</a></p>` : '<p class="fempty">The YP Google Calendar isn’t linked yet.</p>';
     }
     if (window.YP_GCAL_ID) {
       const id = encodeURIComponent(window.YP_GCAL_ID), cid = btoa(window.YP_GCAL_ID).replace(/=+$/, "");
-      $("calLinks").innerHTML = `<a class="b primary" href="https://calendar.google.com/calendar/render?action=TEMPLATE&src=${id}&ctz=America%2FLos_Angeles" target="_blank" rel="noopener">＋ Add an event to the YP Google Calendar</a>
-        <a class="b" href="https://calendar.google.com/calendar/u/0/r?cid=${cid}" target="_blank" rel="noopener">📆 Open the YP Google Calendar ↗</a>
+      $("calLinks").innerHTML = `<a class="b primary" href="https://calendar.google.com/calendar/render?action=TEMPLATE&src=${id}&ctz=America%2FLos_Angeles" target="_blank" rel="noopener">Add an event to the YP Google Calendar</a>
+        <a class="b" href="https://calendar.google.com/calendar/u/0/r?cid=${cid}" target="_blank" rel="noopener">Open the YP Google Calendar</a>
         <small>To add or change events, your Google account needs “Make changes to events” on the YP calendar. Ask the calendar’s owner to share it with you. Events added there show in the Google Calendar view, here and on the YP site’s Calendar page.</small>`;
     }
     function showView() {
@@ -575,45 +589,81 @@
   window.SOD = (() => {
     const E = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const linky = t => E(t).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.length > 60 ? u.slice(0, 57) + "…" : u}</a>`);
-    const stamp = id => { $(id).innerHTML = "<b>●</b> synced " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); };
+    const stamp = id => { $(id).innerHTML = "Synced " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); };
     const notConnected = '<p class="sd-empty">Not connected yet. Set up the <b>YP SO</b> Apps Script and paste its web app link into <code>SO_SCRIPT_URL</code> in config.js.</p>';
     const fail = (id, e) => { $(id).innerHTML = /unknown action/i.test(e.message) ? notConnected : '<p class="sd-empty">Couldn’t load: ' + E(e.message) + "</p>"; };
 
     /* roster */
     let RS = null, rsSheet = null, rsEdit = null;
-    async function roster(force) {
+    const NICE = n => /^yp sos?$/i.test(n.trim()) ? "SO Groups" : /^yp schedule$/i.test(n.trim()) ? "Group Schedule" : /1-1 shepherding/i.test(n) ? "1on1 YP Shepherding" : n;
+    const ORDER = n => ({ "Group Schedule": 0, "SO Groups": 1, "1on1 YP Shepherding": 2 })[NICE(n)] ?? 9;
+    const findNice = nm => RS && RS.sheets.find(s => NICE(s.name) === nm);
+    async function roster(force, fromTab) {
+      if (fromTab && RS) { const gs = findNice("Group Schedule"); if (gs) rsSheet = gs.id; }   // always open on the Group Schedule
       if (RS && !force && !rsEdit) renderRoster();
-      try { apply(await sopost({ action: "rosterGet" })); } catch (e) { if (!RS) fail("rsBody", e); else toast("⚠️ " + e.message); }
+      try { apply(await sopost({ action: "rosterGet" }), fromTab); } catch (e) { if (!RS) fail("rsBody", e); else toast(e.message); }
     }
-    function apply(d) {
-      d.sheets = (d.sheets || []).filter(x => !/norcal yp events|^follow-ups$/i.test(x.name));   // events live on the Calendar tab; follow-ups on their own tab
+    function apply(d, fromTab) {
+      // the calendar, follow-ups and YP questions have their own tabs
+      d.sheets = (d.sheets || []).filter(x => !/norcal yp events|^follow-ups$|q\s*&\s*a/i.test(x.name)).sort((x, y) => ORDER(x.name) - ORDER(y.name));
+      const first = !RS;
       RS = d; rsEdit = null; $("rsLink").href = d.url; if (d.url && d.url !== "#") { $("rsOpen").href = d.url; $("rsOpen").hidden = false; }
-      if (!d.sheets.some(s => s.id === rsSheet)) rsSheet = (d.sheets[0] || {}).id;
+      if (first || fromTab || !d.sheets.some(s => s.id === rsSheet)) { const gs = findNice("Group Schedule"); rsSheet = (gs || d.sheets[0] || {}).id; }
       stamp("rsLive"); renderRoster();
     }
-    async function rsDo(p) { try { apply(await sopost(p)); } catch (e) { toast("⚠️ " + e.message); if (/changed/i.test(e.message)) roster(true); else renderRoster(); } }
+    async function rsDo(p) { try { apply(await sopost(p)); } catch (e) { toast(e.message); if (/changed/i.test(e.message)) roster(true); else renderRoster(); } }
     const parseD = t => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(t).trim()); return m ? new Date(+m[3], m[1] - 1, +m[2]) : null; };
+    // SO Groups sheet → { "1": [{name, floater, r}], ... }
+    function groups() {
+      const sh = findNice("SO Groups"); if (!sh) return {};
+      const h = (sh.rows[0] || []).map(x => String(x).toLowerCase());
+      const gi = Math.max(0, h.findIndex(x => /group/.test(x))), ni = h.findIndex(x => /name/.test(x)) < 0 ? 1 : h.findIndex(x => /name/.test(x)), fi = h.findIndex(x => /float/.test(x));
+      const g = {};
+      sh.rows.slice(1).forEach((r, k) => { const num = String(r[gi] || "").trim(), nm = String(r[ni] || "").trim(); if (!num && !nm) return;
+        (g[num] = g[num] || []).push({ name: nm, floater: fi >= 0 && String(r[fi] || "").trim() !== "", r: k + 1, c: ni }); });
+      return { g, gi, ni, fi, w: Math.max(...sh.rows.map(r => r.length)), id: sh.id };
+    }
+    const firstName = n => String(n).trim().split(/\s+/)[0];
+    function cellHTML(sh, r, c, tag) {
+      const v = (sh.rows[r] || [])[c] || "", lock = sh.locked && sh.locked[r] && sh.locked[r][c];
+      if (rsEdit && rsEdit.sheet === sh.id && rsEdit.r === r && rsEdit.c === c) return `<${tag}><textarea data-r="${r}" data-c="${c}" rows="${Math.max(1, v.split("\n").length)}">${E(v)}</textarea></${tag}>`;
+      return `<${tag} class="${lock ? "lock" : ""}"><span class="cv" data-r="${r}" data-c="${c}" ${lock ? 'title="Formula: change it in the sheet"' : 'tabindex="0"'}>${linky(v) || "&nbsp;"}</span></${tag}>`;
+    }
+    function renderGroups(sh) {
+      const G = groups(), keys = Object.keys(G.g).sort((x, y) => (parseFloat(x) || 99) - (parseFloat(y) || 99));
+      return `<div class="sog">${keys.map(k => `<div class="sogc"><h3>${/^\d+$/.test(k) ? "Group " + E(k) : E(k || "No group")}</h3><ul>${G.g[k].map(p => {
+          const editing = rsEdit && rsEdit.sheet === sh.id && rsEdit.r === p.r && rsEdit.c === p.c;
+          return `<li>${editing ? `<textarea data-r="${p.r}" data-c="${p.c}" rows="1">${E(p.name)}</textarea>` : `<span class="cv" data-r="${p.r}" data-c="${p.c}" tabindex="0">${E(p.name)}</span>`}${p.floater ? '<span class="fl">floater</span>' : ""}</li>`; }).join("")}</ul>
+        <div class="sogadd"><input data-addg="${E(k)}" placeholder="Add a name" aria-label="Add a name to group ${E(k)}"><label><input type="checkbox" data-addf="${E(k)}"> floater</label><button class="b small" type="button" data-addgo="${E(k)}">Add</button></div></div>`).join("")}</div>`;
+    }
     function renderRoster() {
       if (!RS) return;
-      $("rsTabs").innerHTML = RS.sheets.map(s => `<button type="button" data-sh="${s.id}" aria-pressed="${s.id === rsSheet}">${E(s.name)}</button>`).join("");
+      $("rsTabs").innerHTML = RS.sheets.map(s => `<button type="button" data-sh="${s.id}" aria-pressed="${s.id === rsSheet}">${E(NICE(s.name))}</button>`).join("");
       const sh = RS.sheets.find(s => s.id === rsSheet); if (!sh) { $("rsBody").innerHTML = '<p class="sd-empty">This sheet is empty.</p>'; return; }
-      const rows = sh.rows, w = Math.max(1, ...rows.map(r => r.length));
+      const nice = NICE(sh.name), rows = sh.rows, w = Math.max(1, ...rows.map(r => r.length));
+      $("rsQ").hidden = nice === "SO Groups";
+      if (nice === "SO Groups") { $("rsBody").innerHTML = renderGroups(sh); focusTA(); return; }
       if (rows.length <= 1 && w === 1) { $("rsBody").innerHTML = `<div class="sd-wrap linkcell">${linky((rows[0] || [""])[0]) || "Empty"}</div>`; return; }
       const q = $("rsQ").value.trim().toLowerCase(), today = new Date(); today.setHours(0, 0, 0, 0);
+      const sched = nice === "Group Schedule", G = sched ? groups().g || {} : {};
+      const gcol = sched ? Math.max(0, (rows[0] || []).findIndex(x => /group/i.test(x))) : -1;
       let nextR = -1; rows.forEach((r, i) => { const dt = i && parseD(r[0]); if (nextR < 0 && dt && dt >= today) nextR = i; });
-      const cell = (r, c) => { const v = (rows[r] || [])[c] || "", lock = sh.locked && sh.locked[r] && sh.locked[r][c];
-        if (rsEdit && rsEdit.r === r && rsEdit.c === c) return `<td><textarea data-r="${r}" data-c="${c}" rows="${Math.max(1, v.split("\n").length)}">${E(v)}</textarea></td>`;
-        return `<td class="${lock ? "lock" : ""}"><span class="cv" data-r="${r}" data-c="${c}" ${lock ? 'title="Formula: change it in the sheet"' : 'tabindex="0"'}>${linky(v)}</span></td>`; };
       let body = "";
       for (let r = 1; r < rows.length; r++) {
+        if (sched) { const dt = parseD(rows[r][0]); if (dt && dt < today) continue; }   // past dates are hidden
         if (q && !rows[r].join(" ").toLowerCase().includes(q)) continue;
-        body += `<tr class="${r === nextR ? "next" : ""}">${Array.from({ length: w }, (_, c) => cell(r, c)).join("")}<td class="x"><button type="button" data-del="${r}" title="Delete this row">×</button></td></tr>`;
+        body += `<tr class="${r === nextR ? "next" : ""}">` + Array.from({ length: w }, (_, c) => {
+          let td = cellHTML(sh, r, c, "td");
+          if (c === gcol) { const ppl = G[String(rows[r][c] || "").trim()] || []; td += `<td class="who">${E(ppl.map(p => firstName(p.name)).join(", "))}</td>`; }
+          return td; }).join("") + "</tr>";
       }
-      $("rsBody").innerHTML = `<div class="sd-wrap"><table><thead><tr>${Array.from({ length: w }, (_, c) => `<th>${E((rows[0] || [])[c] || "")}</th>`).join("")}<th></th></tr></thead>
-        <tbody>${body}<tr class="add">${Array.from({ length: w }, (_, c) => `<td><input data-ac="${c}" placeholder="${E((rows[0] || [])[c] || "")}" aria-label="New ${E((rows[0] || [])[c] || "value")}"></td>`).join("")}<td class="x"><button class="b small primary" type="button" id="rsAdd" title="Add row">＋</button></td></tr></tbody></table></div>`;
-      const ta = $("rsBody").querySelector("textarea"); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
-      if (nextR > 0 && !q && !rsEdit) { const tr = $("rsBody").querySelector("tr.next"); if (tr && tr.offsetTop > 400) $("rsBody").querySelector(".sd-wrap").scrollTop = tr.offsetTop - 120; }
+      const heads = Array.from({ length: w }, (_, c) => `<th>${E((rows[0] || [])[c] || "")}</th>` + (c === gcol ? "<th>In this group</th>" : "")).join("");
+      const adds = Array.from({ length: w }, (_, c) => `<td><input data-ac="${c}" placeholder="${E((rows[0] || [])[c] || "")}" aria-label="New ${E((rows[0] || [])[c] || "value")}"></td>` + (c === gcol ? "<td></td>" : "")).join("");
+      $("rsBody").innerHTML = `<div class="sd-wrap"><table><thead><tr>${heads}</tr></thead><tbody>${body || `<tr><td colspan="${w + (gcol >= 0 ? 1 : 0)}" class="sd-empty" style="padding:12px">No upcoming dates.</td></tr>`}</tbody></table></div>
+        <div class="rsadd"><table><tbody><tr class="add">${adds}</tr></tbody></table><button class="b small primary" type="button" id="rsAdd">Add row</button></div>`;
+      focusTA();
     }
+    function focusTA() { const ta = $("rsBody").querySelector("textarea"); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
     function rsSave(ta) {
       if (!ta || ta.dataset.done) return; ta.dataset.done = 1;
       const r = +ta.dataset.r, c = +ta.dataset.c, sh = RS.sheets.find(s => s.id === rsSheet), old = (sh.rows[r] || [])[c] || "", val = ta.value;
@@ -627,10 +677,12 @@
     $("rsRefresh").addEventListener("click", () => roster(true));
     $("rsBody").addEventListener("click", e => {
       if (e.target.closest("a")) return;
-      const cv = e.target.closest(".cv"); if (cv && !cv.closest(".lock")) { rsEdit = { r: +cv.dataset.r, c: +cv.dataset.c }; return renderRoster(); }
-      const del = e.target.closest("[data-del]");
-      if (del) { const r = +del.dataset.del, sh = RS.sheets.find(s => s.id === rsSheet), row = sh.rows[r];
-        if (confirm("Delete this row from the Google Sheet?\n\n" + row.filter(Boolean).join(" · "))) rsDo({ action: "rosterDeleteRow", sheet: rsSheet, r: r + 1, old: row.join("\t") }); }
+      const cv = e.target.closest(".cv"); if (cv && !cv.closest(".lock")) { rsEdit = { sheet: rsSheet, r: +cv.dataset.r, c: +cv.dataset.c }; return renderRoster(); }
+      const go = e.target.closest("[data-addgo]");
+      if (go) { const k = go.dataset.addgo, G = groups(), nm = $("rsBody").querySelector(`[data-addg="${CSS.escape(k)}"]`).value.trim();
+        if (!nm) return toast("Type a name first");
+        const vals = Array.from({ length: G.w }, () => ""); vals[G.gi] = k; vals[G.ni] = nm; if (G.fi >= 0 && $("rsBody").querySelector(`[data-addf="${CSS.escape(k)}"]`).checked) vals[G.fi] = "*";
+        return rsDo({ action: "rosterAddRow", sheet: G.id, values: vals }); }
       if (e.target.closest("#rsAdd")) { const vals = [...$("rsBody").querySelectorAll("[data-ac]")].map(i => i.value);
         if (!vals.some(v => v.trim())) return toast("Type something first"); rsDo({ action: "rosterAddRow", sheet: rsSheet, values: vals }); }
     });
@@ -640,6 +692,7 @@
       else if (ta && e.key === "Escape") { ta.dataset.done = 1; rsEdit = null; renderRoster(); }
       else if (e.target.classList.contains("cv") && e.key === "Enter") { e.preventDefault(); e.target.click(); }
       else if (e.target.dataset.ac != null && e.key === "Enter") { e.preventDefault(); $("rsAdd").click(); }
+      else if (e.target.dataset.addg != null && e.key === "Enter") { e.preventDefault(); $("rsBody").querySelector(`[data-addgo="${CSS.escape(e.target.dataset.addg)}"]`).click(); }
     });
     $("rsBody").addEventListener("focusout", e => { if (e.target.matches("textarea")) rsSave(e.target); });
 
@@ -647,15 +700,15 @@
     let MN = null, mnEdit = null;   // mnEdit: {row, i} editing a line, or {row, after, add:true}
     async function minutes(force) {
       if (MN && !force && !mnEdit) renderMinutes();
-      try { mApply(await sopost({ action: "minutesGet" })); } catch (e) { if (!MN) fail("mnBody", e); else toast("⚠️ " + e.message); }
+      try { mApply(await sopost({ action: "minutesGet" })); } catch (e) { if (!MN) fail("mnBody", e); else toast(e.message); }
     }
     function mApply(d) { MN = d; mnEdit = null; $("mnLink").href = d.url; if (d.url && d.url !== "#") { $("mnOpen").href = d.url; $("mnOpen").hidden = false; } stamp("mnLive"); renderMinutes(); }
-    async function mDo(p, btn) { if (btn) btn.disabled = true; try { mApply(await sopost(p)); } catch (e) { toast("⚠️ " + e.message); if (/changed/i.test(e.message)) minutes(true); } if (btn) btn.disabled = false; }
+    async function mDo(p, btn) { if (btn) btn.disabled = true; try { mApply(await sopost(p)); } catch (e) { toast(e.message); if (/changed/i.test(e.message)) minutes(true); } if (btn) btn.disabled = false; }
     const dKey = t => { const d = parseD(t); return d ? d.getTime() : 0; };
     function editor(m, ln, add) {
       const lv = add ? add.lv : ln.lv;
       return `<div class="ed" data-row="${m.row}"><textarea placeholder="${add ? "New line…" : ""}">${add ? "" : E(ln.t)}</textarea>
-        <div class="row"><button class="b small" data-m="out" title="Move left" ${lv ? "" : "disabled"}>⇤</button><button class="b small" data-m="in" title="Move right">⇥</button>
+        <div class="row"><button class="b small" data-m="out" title="Move left" ${lv ? "" : "disabled"}>Move left</button><button class="b small" data-m="in" title="Move right">Move right</button>
           <span class="sp"></span>${add ? "" : '<button class="b small" data-m="del">Delete line</button><button class="b small" data-m="below">+ Line below</button>'}
           <button class="b small" data-m="cancel">Cancel</button><button class="b small primary" data-m="save">Save</button></div></div>`;
     }
@@ -740,7 +793,7 @@
     }
   }
   function fuItem(i) {
-    const ups = (i.updates || []).map(u => `<li><span class="who">${fesc(u.who)}</span><span class="when">${fesc(fwhen(u.when))}</span>${u.status ? `<span class="st" data-s="${fesc(u.status)}">→ ${fesc(u.status)}</span>` : ""}<div>${fesc(u.text)}</div></li>`).join("");
+    const ups = (i.updates || []).map(u => `<li><span class="who">${fesc(u.who)}</span><span class="when">${fesc(fwhen(u.when))}</span>${u.status ? `<span class="st" data-s="${fesc(u.status)}">now ${fesc(u.status)}</span>` : ""}<div>${fesc(u.text)}</div></li>`).join("");
     const n = (i.updates || []).length;
     return `<div class="fi" data-s="${fesc(i.status)}">
       <div class="ftop"><div class="ft">${fesc(i.title)}</div><span class="st" data-s="${fesc(i.status)}">${fesc(i.status)}</span></div>
@@ -789,7 +842,7 @@
     if (!text && status === it.status) { box.querySelector("textarea").focus(); return; }
     if (!who) { box.querySelector("input").focus(); toast("Add your name"); return; }
     setName(who);
-    await busy(a, async () => { const d = await sopost({ action: "fuUpdate", id, who, text, status }); fu = d.items || fu; fuOpen = null; renderFollow(); toast("Saved ✓"); });
+    await busy(a, async () => { const d = await sopost({ action: "fuUpdate", id, who, text, status }); fu = d.items || fu; fuOpen = null; renderFollow(); toast("Saved"); });
   };
   $("fuSec").innerHTML = FU_SECTIONS.map(s => `<option value="${s.id}">${fesc(s.h + (s.sub ? " › " + s.sub : ""))}</option>`).join("");
   $("fuNew").onclick = () => { $("fuForm").reset(); $("fuWho").value = myName(); $("fuDlg").showModal(); };
@@ -798,8 +851,8 @@
     const title = $("fuTitle").value.trim(), who = $("fuWho").value.trim();
     if (!title) { toast("Type the item first"); return; }
     setName(who);
-    try { const d = await sopost({ action: "fuAdd", section: $("fuSec").value, title, details: $("fuDetail").value.trim(), who: who || "Someone" }); fu = d.items || fu; renderFollow(); toast("Added ✓"); }
-    catch (e) { toast("⚠️ " + e.message); }
+    try { const d = await sopost({ action: "fuAdd", section: $("fuSec").value, title, details: $("fuDetail").value.trim(), who: who || "Someone" }); fu = d.items || fu; renderFollow(); toast("Added"); }
+    catch (e) { toast(e.message); }
   });
 
   // ---------- questions ----------
@@ -812,7 +865,7 @@
     $("newCount").textContent = n ? "(" + n + ")" : "";
     const list = $("qList"); list.innerHTML = "";
     const shown = questions.filter(q => qFilter === "All" || q.status === qFilter);
-    if (!shown.length) { list.innerHTML = '<p class="help">' + (qFilter === "New" ? "All caught up 🎉" : "Nothing here.") + "</p>"; return; }
+    if (!shown.length) { list.innerHTML = '<p class="help">' + (qFilter === "New" ? "All caught up." : "Nothing here.") + "</p>"; return; }
     shown.forEach(q => {
       const el = document.createElement("div"); el.className = "q";
       el.innerHTML = '<div class="meta"><span class="pill"></span><span class="who"></span><span class="when"></span></div><div class="text"></div>' +
@@ -825,7 +878,7 @@
       const acts = el.querySelector(".actions");
       const btn = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "b " + cls; b.textContent = label; b.onclick = () => busy(b, fn); acts.appendChild(b); };
       const upd = async (status, msg) => { await post({ action: "update", id: q.id, status, answer: ta.value.trim() }); q.status = status; q.answer = ta.value.trim(); renderQ(); toast(msg); };
-      btn(q.status === "Approved" ? "Update answer" : "Post to YP site", "primary", () => { if (!ta.value.trim()) { toast("Write an answer first"); return Promise.resolve(); } return upd("Approved", "Posted ✓"); });
+      btn(q.status === "Approved" ? "Update answer" : "Post to YP site", "primary", () => { if (!ta.value.trim()) { toast("Write an answer first"); return Promise.resolve(); } return upd("Approved", "Posted"); });
       if (q.status !== "Approved") btn("Save draft", "", () => upd(q.status, "Draft saved"));
       if (q.status === "Approved") btn("Unpost", "", () => upd("New", "Unposted"));
       if (q.status === "Hidden") btn("Move back to New", "", () => upd("New", "Moved to New")); else btn("Archive", "danger", () => upd("Hidden", "Archived"));
@@ -851,7 +904,7 @@
       const date = DATES.addDays(wk, i), r = readings.find(x => x.date === date) || {};
       const tr = document.createElement("tr"); tr.dataset.date = date; if (date === DATES.today()) tr.className = "today";
       tr.innerHTML = '<td class="d"></td><td><select aria-label="Book"></select></td><td><input class="ch" type="number" min="1" placeholder="Ch." aria-label="Chapter"></td>' +
-        '<td class="nt-cell"><input class="nt" placeholder="Note (optional, e.g. vv. 1-18)" aria-label="Note"></td><td class="ln"><a target="_blank" rel="noopener">open ↗</a></td>';
+        '<td class="nt-cell"><input class="nt" placeholder="Note (optional, e.g. vv. 1-18)" aria-label="Note"></td><td class="ln"><a target="_blank" rel="noopener">open</a></td>';
       tr.querySelector(".d").textContent = DATES.label(date, { weekday: "short", month: "numeric", day: "numeric" });
       const sel = tr.querySelector("select"), ch = tr.querySelector(".ch"), nt = tr.querySelector(".nt"), a = tr.querySelector("a");
       bookSelect(sel, r.book || "", true); ch.value = r.chapter || ""; nt.value = r.note || "";
@@ -885,11 +938,11 @@
     }
     await post({ action: "setReadings", dates, items });
     readings = readings.filter(r => !dates.includes(r.date)).concat(items.map(API.decorate));
-    $("rdMsg").innerHTML = '<span class="ok">Saved ✓ The YP site is updated.</span>';
+    $("rdMsg").innerHTML = '<span class="ok">Saved. The YP site is updated.</span>';
   });
 
   // ---------- weekly enjoyment ----------
-  const FEELINGS = ["😊 Joyful", "🙏 Thankful", "🔥 Burning", "🌱 Growing", "💧 Refreshed", "🕊️ Peaceful", "💪 Strengthened", "🤔 Pondering", "😴 Tired but trusting"];
+  const FEELINGS = ["Joyful", "Thankful", "Burning", "Growing", "Refreshed", "Peaceful", "Strengthened", "Pondering", "Tired but trusting"];
   let feeling = "";
   let custom = false;
   const pressFeelings = () => document.querySelectorAll("#feelings button").forEach(x => x.setAttribute("aria-pressed", x.dataset.other ? custom : (!custom && x.textContent === feeling)));
@@ -898,10 +951,10 @@
     b.onclick = () => { custom = false; $("feelCustom").hidden = true; feeling = feeling === f ? "" : f; pressFeelings(); };
     $("feelings").appendChild(b);
   });
-  const other = document.createElement("button"); other.type = "button"; other.dataset.other = 1; other.textContent = "✏️ Write your own"; other.setAttribute("aria-pressed", "false");
+  const other = document.createElement("button"); other.type = "button"; other.dataset.other = 1; other.textContent = "Write your own"; other.setAttribute("aria-pressed", "false");
   other.onclick = () => { custom = !custom; feeling = ""; $("feelCustom").hidden = !custom; pressFeelings(); if (custom) $("feelCustom").focus(); };
   $("feelings").appendChild(other);
-  const currentFeeling = () => custom ? ($("feelCustom").value.trim() ? "💭 " + $("feelCustom").value.trim().slice(0, 30) : "") : feeling;
+  const currentFeeling = () => custom ? ($("feelCustom").value.trim() ? "" + $("feelCustom").value.trim().slice(0, 30) : "") : feeling;
   function compress(file) {
     return new Promise((res, rej) => {
       const img = new Image(), url = URL.createObjectURL(file);
@@ -920,7 +973,7 @@
     if (!message) { toast("Write your enjoyment first"); $("enMsg").focus(); return; }
     $("enMsgOut").textContent = "Hanging…";
     await post({ action: "addLeaf", name: $("enFrom").value.trim(), feeling: currentFeeling(), message, verse: $("enVerse").value.trim() });
-    $("enMsgOut").innerHTML = '<span class="ok">Hung ✓ It’s on the Tree of Life.</span>';
+    $("enMsgOut").innerHTML = '<span class="ok">Hung. It’s on the Tree of Life.</span>';
     $("enMsg").value = ""; $("enVerse").value = ""; feeling = ""; custom = false; $("feelCustom").value = ""; $("feelCustom").hidden = true; pressFeelings();
     await loadPublic();
   });
@@ -937,7 +990,7 @@
     shown.forEach(l => {
       const d = document.createElement("div"); d.className = "post";
       d.innerHTML = '<div><div class="wk"></div><div class="meta"></div><div class="msg"></div><div class="actions"></div></div><div class="ph"></div>';
-      d.querySelector(".wk").textContent = (l.so ? "🟡 " + (l.name || "Serving ones") : "🍁 " + (l.name || "A YP (no name)")) + (l.feeling ? " · " + l.feeling : "") + (l.status !== "Shown" ? " · " + (l.status === "Hidden" ? "Archived" : l.status) : "");
+      d.querySelector(".wk").textContent = (l.so ? "Serving one: " + (l.name || "Serving ones") : "YP: " + (l.name || "no name")) + (l.feeling ? " · " + l.feeling : "") + (l.status !== "Shown" ? " · " + (l.status === "Hidden" ? "Archived" : l.status) : "");
       d.querySelector(".meta").textContent = [DATES.label(l.day, { weekday: "short", month: "short", day: "numeric" }), l.verse].filter(Boolean).join(" · ");
       d.querySelector(".msg").textContent = l.message;
       if (l.url) {
@@ -947,7 +1000,7 @@
       }
       const acts = d.querySelector(".actions");
       const btn = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "b small " + cls; b.textContent = label; b.style.marginTop = "8px"; b.onclick = () => busy(b, fn); acts.appendChild(b); };
-      const setStatus = async st => { await post({ action: "setLeaf", id: l.id, status: st }); l.status = st; renderLeaves(); toast(st === "Shown" ? "On the tree ✓" : "Archived — off the tree"); };
+      const setStatus = async st => { await post({ action: "setLeaf", id: l.id, status: st }); l.status = st; renderLeaves(); toast(st === "Shown" ? "On the tree" : "Archived — off the tree"); };
       if (l.status !== "Shown") btn("Show on tree", "primary", () => setStatus("Shown"));
       if (l.status !== "Hidden") btn("Archive", "", () => setStatus("Hidden"));
       btn("Delete", "danger", async () => {
@@ -975,7 +1028,7 @@
       const acts = d.querySelector(".actions");
       const btn = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "b small " + cls; b.textContent = label; b.style.marginTop = "8px"; b.onclick = () => busy(b, fn); acts.appendChild(b); };
       btn(q.show ? "Archive" : "Show on banner", q.show ? "" : "primary", async () => {
-        await post({ action: "setQuote", row: q.row, quote: q.quote, show: !q.show }); q.show = !q.show; renderQuotes(); toast(q.show ? "On the banner ✓" : "Archived");
+        await post({ action: "setQuote", row: q.row, quote: q.quote, show: !q.show }); q.show = !q.show; renderQuotes(); toast(q.show ? "On the banner" : "Archived");
       });
       btn("Delete", "danger", async () => {
         if (!confirm("Delete this quote for good?")) return;
@@ -988,7 +1041,7 @@
     const quote = $("qtText").value.trim();
     if (!quote) { toast("Type the quote first"); $("qtText").focus(); return; }
     await post({ action: "addQuote", quote });
-    $("qtText").value = ""; $("qtOut").innerHTML = '<span class="ok">Added ✓ It’s on the banner.</span>';
+    $("qtText").value = ""; $("qtOut").innerHTML = '<span class="ok">Added. It’s on the banner.</span>';
     await loadQuotes();
   });
   $("qtText").addEventListener("keydown", e => { if (e.key === "Enter") $("qtAdd").click(); });
@@ -1009,11 +1062,11 @@
       img.onerror = () => { const m = p.url.match(/id=([^&]+)/); if (m && !img.dataset.f) { img.dataset.f = 1; img.src = "https://lh3.googleusercontent.com/d/" + m[1]; } };
       const info = document.createElement("div");
       const t = document.createElement("div"); t.className = "t";
-      t.textContent = (p === firstShown ? "⭐ Showing now · " : p.status === "Hidden" ? "Archived · " : "Showing · ") + DATES.label(p.day, { month: "short", day: "numeric" }) + (p.caption ? " · " + p.caption : "");
+      t.textContent = (p === firstShown ? "Showing now · " : p.status === "Hidden" ? "Archived · " : "Showing · ") + DATES.label(p.day, { month: "short", day: "numeric" }) + (p.caption ? " · " + p.caption : "");
       info.appendChild(t);
       const btn = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "b small " + cls; b.textContent = label; b.style.marginTop = "6px"; b.style.marginRight = "6px"; b.onclick = () => busy(b, fn); info.appendChild(b); };
       btn(p.status === "Shown" ? "Archive" : "Show", p.status === "Shown" ? "" : "primary", async () => {
-        const st = p.status === "Shown" ? "Hidden" : "Shown"; await post({ action: "setPhoto", id: p.id, status: st }); p.status = st; renderPhotos(); toast(st === "Shown" ? "Showing ✓" : "Archived");
+        const st = p.status === "Shown" ? "Hidden" : "Shown"; await post({ action: "setPhoto", id: p.id, status: st }); p.status = st; renderPhotos(); toast(st === "Shown" ? "Showing" : "Archived");
       });
       btn("Delete", "danger", async () => { if (!confirm("Delete this photo for good?")) return; await post({ action: "deletePhoto", id: p.id }); photos = photos.filter(x => x !== p); renderPhotos(); toast("Deleted"); });
       d.append(img, info); box.appendChild(d);
@@ -1024,7 +1077,7 @@
     if (!file) { toast("Choose a photo first"); return; }
     const image = await compress(file);
     await post({ action: "addPhoto", image, caption: $("phCap").value.trim() });
-    $("phFile").value = ""; $("phCap").value = ""; toast("Featured ✓ It’s on the YP home page.");
+    $("phFile").value = ""; $("phCap").value = ""; toast("Featured. It’s on the YP home page.");
     await loadPhotos();
   });
 
@@ -1035,7 +1088,7 @@
     if (!list.length) { tb.innerHTML = '<tr><td colspan="5" class="help">No scores yet.</td></tr>'; return; }
     list.forEach(s => {
       const tr = document.createElement("tr");
-      [DATES.label(s.day), { transformed: "🦋 Transformed", overcomers: "🧗 Overcomers", bubbles: "🫧 Bubble Blitz" }[s.game] || s.game, s.name,
+      [DATES.label(s.day), { transformed: "Transformed", overcomers: "Overcomers", bubbles: "Bubble Blitz" }[s.game] || s.game, s.name,
        s.game === "transformed" ? s.score + " steps" : s.game === "bubbles" ? s.score + " bubbles" : Number(s.score).toLocaleString() + " m"]
         .forEach(t => { const td = document.createElement("td"); td.textContent = t; tr.appendChild(td); });
       const td = document.createElement("td"), b = document.createElement("button"); b.type = "button"; b.className = "b danger"; b.textContent = "Remove";

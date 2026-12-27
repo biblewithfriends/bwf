@@ -79,7 +79,7 @@
       ]
     };
   }
-  const DBK = "yp_demo_db_v5";
+  const DBK = "yp_demo_db_v6";
   const db = () => { let d = store.get(DBK, null); if (!d) { d = seed(); store.set(DBK, d); } return d; };
   const save = d => store.set(DBK, d);
 
@@ -151,10 +151,11 @@
       case "rosterGet": case "rosterSet": case "rosterAddRow": case "rosterDeleteRow": {
         const lk = rows => rows.map(r => r.map(() => 0));
         d.roster = d.roster || [
-          { name: "YP SOs", id: 1, rows: [["Group Number", "Name", "Floater (*)"], ["1", "Sample SO A", ""], ["1", "Sample SO B", "*"], ["2", "Sample SO C", ""], ["2", "Sample SO D", ""]] },
-          { name: "YP Schedule", id: 2, rows: [["Date", "Group Number", "Who will be out of town or unavailable?"], ["12/26/2026", "4", ""], ["1/2/2027", "1", ""], ["1/9/2027", "2", "Sample SO C"], ["1/16/2027", "3", ""], ["1/23/2027", "4", ""]] },
+          { name: "YP SOs", id: 1, rows: [["Group Number", "Name", "Floater (*)"], ["1", "Anna", ""], ["1", "Ben", "*"], ["2", "Chloe", ""], ["2", "Dan", ""], ["3", "Eli", ""], ["3", "Faith", ""], ["4", "Grace", ""], ["4", "Ben", "*"]] },
+          { name: "YP Schedule", id: 2, rows: [["Date", "Group Number", "Who will be out of town or unavailable?"], ["12/19/2026", "3", ""], ["12/26/2026", "4", ""], ["1/2/2027", "1", ""], ["1/9/2027", "2", "Chloe"], ["1/16/2027", "3", ""], ["1/23/2027", "4", ""]] },
           { name: "YP and 1-1 Shepherding", id: 3, rows: [["Name", "Grade", "Expected Graduation Date", "1-1 Shepherding", "Parents", "Weekly Reading with Serving One", "YP Bible Reading"], ["Sample YP 1", "10", "2029", "Sample SO A", "Sample parents", "yes", "Regularly"], ["Sample YP 2", "12", "2027", "Sample SO B\nSample SO D", "Sample parents", "", ""]] },
           { name: "Future YP", id: 4, rows: [["Future YP:", "Grade"], ["Sample child", "6"]] },
+          { name: "YP Q&A", id: 6, rows: [["YP Questions", "SO Answers", "Answered? (YES OR NO)"], ["(Sample) question", "", ""]] },
           { name: "2027 NorCal YP Events", id: 5, rows: [["https://biblewfriends.org/burlingameyp/calendar.html"]] }
         ];
         const R = d.roster, sh = R.find(x => x.id === Number(p.sheet));
