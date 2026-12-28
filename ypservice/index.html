@@ -358,7 +358,7 @@
     <section class="panel" id="tab-roster" hidden>
       <div class="sd-head"><h2>YP SO Group Roster &amp; Schedule</h2><span class="sd-live" id="rsLive"></span></div>
       <p class="help">Live from the <a id="rsLink" target="_blank" rel="noopener">CiB YP SOs and YP Roster</a> Google Sheet. Tap any box to change it; it saves into the sheet. Changes made in the sheet show here when you open this tab or tap Refresh.</p>
-      <div class="sd-bar"><div class="chips" id="rsTabs"></div><input type="search" id="rsQ" placeholder="Search…" aria-label="Search the roster"><button class="b" type="button" id="rsRefresh" title="Refresh from the sheet">Refresh</button><a class="b sd-open" id="rsOpen" target="_blank" rel="noopener" hidden>Open the Google Sheet</a></div>
+      <div class="sd-bar"><div class="chips" id="rsTabs"></div><input type="search" id="rsQ" placeholder="Search…" aria-label="Search the roster"><button class="b" type="button" id="rsRefresh" title="Refresh from the sheet">Refresh</button></div>
       <div id="rsBody"><p class="sd-empty">Loading…</p></div>
     </section>
 
@@ -366,7 +366,7 @@
     <section class="panel" id="tab-minutes" hidden>
       <div class="sd-head"><h2>SO fellowship minutes</h2><span class="sd-live" id="mnLive"></span></div>
       <p class="help">Live from the <a id="mnLink" target="_blank" rel="noopener">CiB YP SO Fellowship Meeting Minutes</a> Google Doc. Tap a line to change it, add a line under it, or move it in or out. It saves into the doc. Changes made in the doc show here when you open this tab or tap Refresh.</p>
-      <div class="sd-bar"><input type="date" id="mnDate" aria-label="New meeting date"><button class="b primary" type="button" id="mnNew">+ New meeting</button><span style="flex:1"></span><a class="b sd-open" id="mnOpen" target="_blank" rel="noopener" hidden>Open the original minutes</a><button class="b" type="button" id="mnRefresh" title="Refresh from the doc">Refresh</button></div>
+      <div class="sd-bar"><input type="date" id="mnDate" aria-label="New meeting date"><button class="b primary" type="button" id="mnNew">+ New meeting</button><span style="flex:1"></span><button class="b" type="button" id="mnRefresh" title="Refresh from the doc">Refresh</button></div>
       <div id="mnBody"><p class="sd-empty">Loading…</p></div>
     </section>
 
@@ -604,7 +604,7 @@
       // the calendar, follow-ups and YP questions have their own tabs
       d.sheets = (d.sheets || []).filter(x => !/norcal yp events|^follow-ups$|q\s*&\s*a/i.test(x.name)).sort((x, y) => ORDER(x.name) - ORDER(y.name));
       const first = !RS;
-      RS = d; rsEdit = null; $("rsLink").href = d.url; if (d.url && d.url !== "#") { $("rsOpen").href = d.url; $("rsOpen").hidden = false; }
+      RS = d; rsEdit = null; $("rsLink").href = d.url;
       if (first || fromTab || !d.sheets.some(s => s.id === rsSheet)) { const gs = findNice("Group Schedule"); rsSheet = (gs || d.sheets[0] || {}).id; }
       stamp("rsLive"); renderRoster();
     }
@@ -699,7 +699,7 @@
       if (MN && !force && !mnEdit) renderMinutes();
       try { mApply(await sopost({ action: "minutesGet" })); } catch (e) { if (!MN) fail("mnBody", e); else toast(e.message); }
     }
-    function mApply(d) { MN = d; mnEdit = null; $("mnLink").href = d.url; if (d.url && d.url !== "#") { $("mnOpen").href = d.url; $("mnOpen").hidden = false; } stamp("mnLive"); renderMinutes(); }
+    function mApply(d) { MN = d; mnEdit = null; $("mnLink").href = d.url; stamp("mnLive"); renderMinutes(); }
     async function mDo(p, btn) { if (btn) btn.disabled = true; try { mApply(await sopost(p)); } catch (e) { toast(e.message); if (/changed/i.test(e.message)) minutes(true); } if (btn) btn.disabled = false; }
     const dKey = t => { const d = parseD(t); return d ? d.getTime() : 0; };
     function editor(m, ln, add) {
