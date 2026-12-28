@@ -215,6 +215,8 @@
   #tab-questions h2 { margin-bottom: 12px; }
   #tab-cal .cal-next { margin-top: 12px; }
   a.b { display: inline-block; text-decoration: none; }
+  #tab-cal .onyp { display: inline-flex; align-items: center; gap: 5px; font-size: .82rem; color: var(--soft); margin-top: 4px; cursor: pointer; user-select: none; }
+  #tab-cal .onyp input { margin: 0; accent-color: var(--green); }
 </style>
 </head>
 <body>
@@ -295,6 +297,8 @@
         <button type="button" data-f="so" aria-pressed="false">Serving ones</button>
         <button type="button" data-f="lsm" aria-pressed="false">LSM trainings</button>
         <button type="button" data-f="college" aria-pressed="false">College</button>
+        <button type="button" data-f="onyp" aria-pressed="false">On YP page</button>
+        <button type="button" data-f="offyp" aria-pressed="false">Not on YP page</button>
         <label class="cal-past"><input type="checkbox" id="calPast"> Show past</label>
       </div>
       <div id="calList"></div>
@@ -438,11 +442,13 @@
   (() => {
     const CAL = window.CAL, ALL = CAL.sorted(window.YP_EVENTS || []);
     const esc = x => String(x == null ? "" : x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const kind = e => /Serving Ones/.test(e.title) ? "so" : e.org === "LSM" ? "lsm" : /College/.test(e.title) ? "college" : e.yp ? "yp" : "other";
-    let f = "all", shown = [];
+    const kind = e => /Serving Ones/.test(e.title) ? "so" : e.org === "LSM" ? "lsm" : /College/.test(e.title) ? "college" : "yp";
+    let f = "all", shown = [], ov = {};   // ov: the serving ones' saved "On YP page" choices (from the script)
+    const match = e => f === "all" || (f === "onyp" ? CAL.onYP(e, ov) : f === "offyp" ? !CAL.onYP(e, ov) : kind(e) === f);
+    const ypBox = e => `<label class="onyp"><input type="checkbox" data-yp="${ALL.indexOf(e)}" ${CAL.onYP(e, ov) ? "checked" : ""}> On YP page</label>`;
     function render() {
       const past = $("calPast").checked, t = CAL.today();
-      shown = ALL.filter(e => (f === "all" || kind(e) === f) && (past || CAL.endOf(e) >= t));
+      shown = ALL.filter(e => match(e) && (past || CAL.endOf(e) >= t));
       const nx = CAL.upcoming(ALL).filter(e => e.start).slice(0, 3);
       $("calNext").innerHTML = nx.map((e, i) => `<div><small>${i ? "Then" : "Next"} · ${esc(CAL.untilText(e))}</small><b>${esc(e.title)}</b><span>${esc(CAL.when(e))} · ${esc(e.place)}</span></div>`).join("");
       const g = {};
@@ -451,7 +457,7 @@
         const n = CAL.daysUntil(e), wk = n != null && n > 0 ? Math.ceil(n / 7) + " wk away" : "";
         return `<div class="ce${CAL.endOf(e) < t ? " past" : ""}"><div class="w">${esc(CAL.when(e))}<small>${esc(e.time || wk)}</small></div>
           <div><div class="t"><span class="org" data-o="${esc(e.org)}">${esc(e.org)}</span>${esc(e.title)} ${e.tentative ? '<span class="tent">Tentative</span>' : ""}</div>
-          <div class="m">${esc(e.place)}${e.yp ? ' · <span class="cal-yp">On YP page</span>' : ""}${e.note ? " · " + esc(e.note) : ""}</div></div>
+          <div class="m">${esc(e.place)}${e.note ? " · " + esc(e.note) : ""}</div>${ypBox(e)}</div>
           ${e.start ? `<button class="b" type="button" data-ci="${ALL.indexOf(e)}">Add to calendar</button>` : "<span></span>"}</div>`;
       }).join("")).join("") || '<p class="fempty">Nothing here.</p>';
     }
@@ -460,7 +466,7 @@
     const nowD = new Date(); let gm = nowD.getFullYear() === 2027 ? nowD.getMonth() : 0, pick = null;
     function grid() {
       const Y = 2027, first = new Date(Y, gm, 1), start = new Date(Y, gm, 1 - first.getDay()), t = CAL.today();
-      const evs = ALL.filter(e => f === "all" || kind(e) === f);
+      const evs = ALL.filter(match);
       const has = m => evs.some(e => e.start ? (e.start.slice(0, 7) <= "2027-" + String(m + 1).padStart(2, "0") && CAL.endOf(e).slice(0, 7) >= "2027-" + String(m + 1).padStart(2, "0")) : +e.month.slice(5) - 1 === m);
       let rows = "";
       for (let w = 0; w < 6; w++) {
@@ -480,8 +486,8 @@
         <div class="mp">${CAL.MON.map((n, m) => `<button type="button" data-gm="${m}" aria-pressed="${m === gm}" class="${has(m) ? "" : "none"}">${n}</button>`).join("")}</div></div>
         <table class="g"><thead><tr>${CAL.DOW.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>
         ${tbd.map(e => `<div class="gtbd">Also in ${CAL.MONTH[gm]} (date TBD): <b>${esc(e.title)}</b> · ${esc(e.place)}</div>`).join("")}
-        ${pe ? `<div class="gpop"><span class="org" data-o="${esc(pe.org)}">${esc(pe.org)}</span><b>${esc(pe.title)}</b> ${pe.tentative ? '<span class="tent">Tentative</span>' : ""}<div class="m">${esc(CAL.when(pe))}${pe.time ? " · " + esc(pe.time) : ""} · ${esc(pe.place)}${pe.yp ? ' · <span class="cal-yp">On YP page</span>' : ""}${pe.note ? " · " + esc(pe.note) : ""}</div>
-          <div style="margin-top:6px"><button class="b small" type="button" data-ci="${pick}">Add to my calendar</button></div></div>` : ""}`;
+        ${pe ? `<div class="gpop"><span class="org" data-o="${esc(pe.org)}">${esc(pe.org)}</span><b>${esc(pe.title)}</b> ${pe.tentative ? '<span class="tent">Tentative</span>' : ""}<div class="m">${esc(CAL.when(pe))}${pe.time ? " · " + esc(pe.time) : ""} · ${esc(pe.place)}${pe.note ? " · " + esc(pe.note) : ""}</div>
+          <div style="margin-top:6px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="b small" type="button" data-ci="${pick}">Add to my calendar</button>${ypBox(pe)}</div></div>` : ""}`;
     }
     function gcal() {
       const id = window.YP_GCAL_ID;
@@ -508,6 +514,19 @@
     $("calPast").addEventListener("change", render);
     $("calList").addEventListener("click", ev => { const b = ev.target.closest("[data-ci]"); if (b) { const e = ALL[+b.dataset.ci]; CAL.ics([e], e.title); } });
     $("calIcs").addEventListener("click", () => CAL.ics(shown.filter(e => e.start), "YP Serving Ones 2027"));
+    // "On YP page" checkboxes: saved for everyone (CiB YP Website sheet › Calendar tab) and kept in step with the YP Google Calendar
+    $("tab-cal").addEventListener("change", async ev => {
+      const box = ev.target.closest("[data-yp]"); if (!box) return;
+      const e = ALL[+box.dataset.yp], show = box.checked, k = CAL.key(e), before = Object.assign({}, ov);
+      ov[k] = show; box.disabled = true;
+      try {
+        const d = await post({ action: "calSet", key: k, show, ev: { title: CAL.gtitle(e), start: e.start || "", end: CAL.endOf(e), place: e.place || "", note: e.note || "" } });
+        if (d.calShow) ov = d.calShow;
+        toast(show ? "Shown on the YP page" : "Hidden from the YP page");
+      } catch (err) { ov = before; toast(/unknown action/i.test(err.message) ? "Install script Version 13 to save this" : err.message); }
+      render(); if (view === "grid") grid();
+    });
+    API.public().then(d => { if (d && d.calShow) { ov = d.calShow; render(); if (view === "grid") grid(); } }).catch(() => {});
     render(); showView();
   })();
 

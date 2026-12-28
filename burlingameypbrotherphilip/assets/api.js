@@ -90,8 +90,9 @@
         return { ok: true, readings: d.readings, leaves: d.leaves.filter(l => l.status === "Shown").sort((a, b) => b.id - a.id), quotes: d.quotes,
           answers: d.questions.filter(q => q.status === "Approved" && q.answer).sort((a, b) => String(b.answered).localeCompare(String(a.answered)))
             .map(q => ({ id: q.id, question: q.question, answer: q.answer, answered: q.answered })),
-          photos: (d.photos || []).filter(x => x.status === "Shown").slice().reverse().slice(0, 6) };
+          photos: (d.photos || []).filter(x => x.status === "Shown").slice().reverse().slice(0, 6), calShow: d.calShow || {} };
       case "scores": return { ok: true, scores: d.scores };
+      case "calSet": { d.calShow = d.calShow || {}; d.calShow[String(p.key)] = !!p.show; save(d); return { ok: true, calShow: d.calShow }; }
       case "ask": {
         if (!String(p.question || "").trim()) return { ok: false, error: "Type a question first" };
         const id = Math.max(1, ...d.questions.map(q => q.id)) + 1;

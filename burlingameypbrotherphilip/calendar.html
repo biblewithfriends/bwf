@@ -45,7 +45,7 @@
   .ev.past { opacity: .5; }
   .tag { display: inline-block; font-size: .72rem; font-weight: 800; border-radius: 999px; padding: 2px 10px; margin-right: 6px; vertical-align: 2px; background: var(--matcha-light); }
   .tag[data-o="NorCal YP"] { background: var(--yellow); } .tag[data-o="NorCal"] { background: var(--purple); }
-  .tag[data-o="North America"] { background: var(--pink); } .tag.tent { background: #eeeeee; color: var(--soft); }
+  .tag[data-o="North America"] { background: var(--pink); } .tag[data-o="LSM"] { background: #e2f8e9; } .tag[data-o="EYP"] { background: #e1f8e5; } .tag.tent { background: #eeeeee; color: var(--soft); }
   .add { border: 1.5px solid var(--line); background: var(--paper); border-radius: 999px; padding: 7px 12px; font: 700 .85rem var(--font-body); color: var(--ink); cursor: pointer; white-space: nowrap; }
   .add:hover { background: var(--cream); }
   .allbtn { display: block; margin: 26px auto 0; border: 0; background: var(--matcha); color: #ffffff; border-radius: 999px; padding: 12px 22px; font: 700 1rem var(--font-body); cursor: pointer; box-shadow: var(--shadow); }
@@ -127,7 +127,7 @@
   const { FUN, API, CAL } = window;
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const EV = CAL.sorted(window.YP_EVENTS.filter(e => e.yp));
+  let EV = CAL.sorted(window.YP_EVENTS.filter(e => CAL.onYP(e, null)));   // updated below with the serving ones' choices
   const YEAR = 2027, now = new Date();
   let view = "list", month = now.getFullYear() === YEAR ? now.getMonth() : (now < new Date(YEAR, 0, 1) ? -1 : now.getMonth());
   // month: -1 = whole year
@@ -204,7 +204,10 @@
   render();
   if (API.demo) $("demoBanner").hidden = false;
   FUN.ticker($("ticker"), []);
-  API.public().then(d => FUN.ticker($("ticker"), d.quotes)).catch(() => {});
+  API.public().then(d => {
+    FUN.ticker($("ticker"), d.quotes);
+    if (d.calShow) { EV = CAL.sorted(window.YP_EVENTS.filter(e => CAL.onYP(e, d.calShow))); render(); }
+  }).catch(() => {});
 })();
 </script>
 <script>document.querySelectorAll(".site-ver").forEach(e => e.textContent = window.SITE_VERSION || "");</script>
