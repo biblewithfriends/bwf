@@ -79,7 +79,7 @@
       ]
     };
   }
-  const DBK = "yp_demo_db_v6";
+  const DBK = "yp_demo_db_v7";
   const db = () => { let d = store.get(DBK, null); if (!d) { d = seed(); store.set(DBK, d); } return d; };
   const save = d => store.set(DBK, d);
 
@@ -168,7 +168,7 @@
       case "minutesGet": case "minutesAddLine": case "minutesEditLine": case "minutesDeleteLine": case "minutesAddMeeting": {
         const L = (t, lv, b) => ({ t, lv, li: 1, b: b ? 1 : 0 });
         d.minutes = d.minutes || [
-          { row: 1, date: "09/27/2026", lines: [L("(Sample) Shepherding the YP", 0, 1), L("Cherishing the YP during and outside the meetings", 1), L("Nourishing the YP through meeting content", 1), L("Next meeting: after the Lord’s table", 0)] },
+          { row: 1, date: "09/27/2026", lines: [L("(Sample) New SOs officially joining", 0), L("Shepherding the YP", 0), L("Cherishing the YP during and outside the meetings", 1), L("Schedule more YP outings", 2), L("Mutual shepherding", 2), L("One on one shepherding between SO and YP", 3), L("Nourishing the YP through meeting content", 1), L("Meeting format", 2), L("Let the YP lead the meeting", 3), L("SOs blend with YP during dinner", 4), L("Next meeting: after the Lord’s table", 0)] },
           { row: 2, date: "11/15/2026", lines: [L("(Sample) Agenda", 0, 1), L("YP outings: how often?", 1), L("Every quarter or semester", 2)] }
         ];
         const M = d.minutes, m = M.find(x => x.row === Number(p.row));

@@ -193,11 +193,9 @@
   #tab-minutes .mt { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
   #tab-minutes .mt h3 { margin: 0 0 8px; font-size: 1.05rem; display: flex; justify-content: space-between; align-items: center; }
   #tab-minutes .mt h3 small { color: var(--soft); font-weight: 500; font-size: .82rem; }
-  #tab-minutes .ml { position: relative; padding: 3px 6px 3px calc(var(--lv, 0) * 22px + 20px); border-radius: 6px; cursor: text; line-height: 1.45; }
-  #tab-minutes .ml::before { content: ""; position: absolute; left: calc(var(--lv, 0) * 22px + 6px); top: .72em; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
-  #tab-minutes .ml[data-lv="1"]::before { background: none; border: 1.5px solid var(--ink); width: 5px; height: 5px; }
-  #tab-minutes .ml[data-lv="2"]::before, #tab-minutes .ml[data-lv="3"]::before { border-radius: 0; width: 5px; height: 5px; }
-  #tab-minutes .ml.np::before { display: none; } #tab-minutes .ml.np { padding-left: calc(var(--lv, 0) * 22px + 6px); }
+  #tab-minutes .ml { position: relative; padding: 3px 6px 3px calc(var(--lv, 0) * 26px + 34px); border-radius: 6px; cursor: text; line-height: 1.45; }
+  #tab-minutes .ml .num { position: absolute; left: calc(var(--lv, 0) * 26px + 4px); width: 26px; text-align: right; font-variant-numeric: tabular-nums; }
+  #tab-minutes .ml.np { padding-left: calc(var(--lv, 0) * 26px + 6px); }
   #tab-minutes .ml.b { font-weight: 700; }
   #tab-minutes .ml:hover { background: var(--green-l); }
   #tab-minutes .ml.edit { background: var(--green-l); cursor: default; }
@@ -709,16 +707,27 @@
           <span class="sp"></span>${add ? "" : '<button class="b small" data-m="del">Delete line</button><button class="b small" data-m="below">+ Line below</button>'}
           <button class="b small" data-m="cancel">Cancel</button><button class="b small primary" data-m="save">Save</button></div></div>`;
     }
+    const roman = n => { let r = "", v = [[10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]]; for (const [a, b] of v) while (n >= a) { r += b; n -= a; } return r; };
+    const alpha = n => { let r = ""; while (n > 0) { n--; r = String.fromCharCode(97 + n % 26) + r; n = Math.floor(n / 26); } return r; };
+    const outline = (lv, n) => (lv % 3 === 0 ? String(n) : lv % 3 === 1 ? alpha(n) : roman(n)) + ".";
     function renderMinutes() {
       if (!MN) return;
       const list = MN.meetings.slice().sort((a, b) => dKey(b.date) - dKey(a.date));
       $("mnBody").innerHTML = list.map(m => {
         let html = "";
+        const cnt = [], num = {};
+        m.lines.forEach(ln => {   // the doc's outline numbering: 1. → a. → i. → 1. → a. → i.
+          if (!ln.li || !ln.t.trim()) return;
+          cnt[ln.lv] = (cnt[ln.lv] || 0) + 1; cnt.length = ln.lv + 1;
+          for (let k = 0; k < ln.lv; k++) cnt[k] = cnt[k] || 1;
+          num[ln.i] = outline(ln.lv, cnt[ln.lv]);
+        });
+        const N = ln => ln.li && num[ln.i] ? `<span class="num">${num[ln.i]}</span>` : "";
         m.lines.forEach((ln, k) => {
           const editing = mnEdit && mnEdit.row === m.row && !mnEdit.add && mnEdit.i === ln.i;
-          if (editing) html += `<div class="ml edit${ln.li ? "" : " np"}" style="--lv:${mnEdit.lv}" data-lv="${mnEdit.lv}">${editor(m, { ...ln, lv: mnEdit.lv })}</div>`;
+          if (editing) html += `<div class="ml edit${ln.li ? "" : " np"}" style="--lv:${mnEdit.lv}" data-lv="${mnEdit.lv}">${mnEdit.lv === ln.lv ? N(ln) : ""}${editor(m, { ...ln, lv: mnEdit.lv })}</div>`;
           else if (ln.ro) html += `<div class="ml np" style="color:var(--soft)">${E(ln.t)}</div>`;
-          else if (ln.t.trim()) html += `<div class="ml${ln.b ? " b" : ""}${ln.li ? "" : " np"}" style="--lv:${ln.lv}" data-lv="${Math.min(ln.lv, 3)}" data-row="${m.row}" data-i="${ln.i}">${linky(ln.t)}</div>`;
+          else if (ln.t.trim()) html += `<div class="ml${ln.b ? " b" : ""}${ln.li ? "" : " np"}" style="--lv:${ln.lv}" data-lv="${Math.min(ln.lv, 3)}" data-row="${m.row}" data-i="${ln.i}">${N(ln)}${linky(ln.t)}</div>`;
           if (mnEdit && mnEdit.add && mnEdit.row === m.row && mnEdit.after === ln.i) html += `<div class="ml edit" style="--lv:${mnEdit.lv}" data-lv="${mnEdit.lv}">${editor(m, null, mnEdit)}</div>`;
         });
         const addEnd = mnEdit && mnEdit.add && mnEdit.row === m.row && mnEdit.after === -1;
