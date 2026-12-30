@@ -176,6 +176,21 @@
   @keyframes pulse { 50% { transform: scale(1.7); opacity: .5; } }
   .mini-qa { transition: transform .2s cubic-bezier(.3, 1.8, .5, 1); }
   .mini-qa:hover { transform: rotate(-1.5deg) scale(1.02); }
+  /* reading files (PDFs from the serving ones) */
+  .files { margin-top: 26px; }
+  .files h3 { margin: 0 0 10px; }
+  .file-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .file-card { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; text-align: left; background: var(--paper); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 14px; cursor: pointer; color: var(--ink); font: inherit; box-shadow: var(--shadow); transition: transform .15s; }
+  .file-card:hover, .file-card:focus-visible { transform: translateY(-2px); }
+  .file-card svg { width: 40px; height: 48px; }
+  .file-card b { display: block; font-size: 1.02rem; line-height: 1.25; overflow-wrap: anywhere; }
+  .file-card small { display: block; color: var(--soft); font-weight: 600; margin-top: 3px; }
+  dialog.reader { width: min(980px, calc(100% - 20px)); height: min(92vh, 1100px); max-height: none; padding: 0; border: 1.5px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); overflow: hidden; }
+  dialog.reader[open] { display: flex; flex-direction: column; }
+  dialog.reader::backdrop { background: rgba(251, 251, 246, .6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .reader-bar { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1.5px solid var(--line); }
+  .reader-bar b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  dialog.reader iframe { flex: 1; width: 100%; border: 0; background: #f2f2ee; }
 </style>
 </head>
 <body>
@@ -229,8 +244,17 @@
     </div>
     <div class="week" id="weekGrid"></div>
     <div class="progress" id="progress"></div>
+    <div class="files" id="files" hidden>
+      <h3>📄 Reading files</h3>
+      <div class="file-row" id="fileRow"></div>
+    </div>
   </div>
 </section>
+
+<dialog class="reader" id="reader" aria-labelledby="readerTitle">
+  <div class="reader-bar"><b id="readerTitle"></b><a class="btn small white" id="readerOpen" target="_blank" rel="noopener">Open ↗</a><button class="btn small" type="button" id="readerClose">Close</button></div>
+  <iframe id="readerFrame" title="Reading file"></iframe>
+</dialog>
 
 <div class="lanes" aria-hidden="true"></div>
 
@@ -433,6 +457,27 @@
     show();
     if (list.length > 1) setInterval(() => { if (!document.hidden && !document.querySelector(".ig-zoom")) { i++; show(); } }, 6000);
   }
+
+  // reading files the serving ones uploaded (PDFs); quietly skipped if the script doesn't have them yet
+  function renderFiles(files) {
+    const row = $("fileRow"); row.innerHTML = "";
+    $("files").hidden = !files.length;
+    files.forEach(f => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "file-card";
+      b.innerHTML = '<svg viewBox="0 0 44 52" aria-hidden="true"><path d="M4 3h25l11 11v35H4z" fill="#fff" stroke="#2f4a37" stroke-width="2" stroke-linejoin="round"/><path d="M29 3v11h11" fill="#e9f1dc" stroke="#2f4a37" stroke-width="2" stroke-linejoin="round"/><rect x="9" y="30" width="26" height="11" rx="3" fill="#c0392b"/><text x="22" y="38.6" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" font-family="system-ui">PDF</text></svg><div><b></b><small></small></div>';
+      b.querySelector("b").textContent = f.title;
+      b.querySelector("small").textContent = f.note || (f.until ? "Here until " + DATES.label(f.until, { month: "short", day: "numeric" }) : "Tap to read");
+      b.onclick = () => {
+        if (!f.preview) { FUN.toast("📄 Sample file: real PDFs open here"); return; }
+        $("readerTitle").textContent = f.title; $("readerOpen").href = f.view || f.preview; $("readerFrame").src = f.preview; $("reader").showModal();
+      };
+      row.appendChild(b);
+    });
+  }
+  $("readerClose").onclick = () => $("reader").close();
+  $("reader").addEventListener("close", () => { $("readerFrame").src = "about:blank"; });
+  $("reader").addEventListener("click", e => { if (e.target === $("reader")) $("reader").close(); });
+  API.files().then(d => renderFiles(d.files || [])).catch(() => {});
 
   API.public().then(d => {
     try { featured(d.photos); } catch (e) {}

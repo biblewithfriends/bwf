@@ -217,6 +217,14 @@
   a.b { display: inline-block; text-decoration: none; }
   #tab-cal .onyp { display: inline-flex; align-items: center; gap: 5px; font-size: .82rem; color: var(--soft); margin-top: 4px; cursor: pointer; user-select: none; }
   #tab-cal .onyp input { margin: 0; accent-color: var(--green); }
+  /* reading files */
+  .file { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+  .file .top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .file .title { font-weight: 700; } .file .meta { color: var(--soft); font-size: .88rem; margin-top: 2px; }
+  .pill.Shown { background: var(--green-l); color: var(--green); } .pill.Hidden, .pill.Expired { background: #eee; color: #666; }
+  .file .edit { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; margin-top: 8px; }
+  .file .edit input[type=date] { width: auto; }
+  .file a.b { text-decoration: none; display: inline-block; padding: 5px 12px; font-size: .88rem; }
 </style>
 </head>
 <body>
@@ -247,6 +255,7 @@
     <nav class="subtabs" id="sub-site" role="tablist" aria-label="YP website">
       <button data-sub="questions" aria-selected="true">Questions <span id="newCount"></span></button>
       <button data-sub="reading" aria-selected="false">Reading plan</button>
+      <button data-sub="files" aria-selected="false">Reading files</button>
       <button data-sub="revival" aria-selected="false">Tree of Life <span id="waitCount"></span></button>
       <button data-sub="photos" aria-selected="false">Featured photo</button>
       <button data-sub="quotes" aria-selected="false">YP Quotes</button>
@@ -279,6 +288,22 @@
       </div>
       <table class="rd"><tbody id="rdRows"></tbody></table>
       <div class="save-bar"><button class="b primary" type="button" id="saveWk">Save this week</button><span id="rdMsg"></span></div>
+    </section>
+
+    <!-- READING FILES (PDFs) -->
+    <section class="panel" id="tab-files" hidden>
+      <h2>Reading files</h2>
+      <p class="help">Upload a PDF for the YP to read. It shows under “This week’s reading” on the YP home page. After the “show until” date it comes off the page and its link stops working.</p>
+      <div class="enj-form">
+        <div class="row2">
+          <div><label class="lbl" for="fTitle">Title</label><input id="fTitle" maxlength="120" placeholder="e.g. Week 1 reading"></div>
+          <div><label class="lbl" for="fUntil">Show until (optional)</label><input id="fUntil" type="date"></div>
+        </div>
+        <div><label class="lbl" for="fNote">Note (optional)</label><input id="fNote" maxlength="300" placeholder="e.g. Read lesson 1 before Friday"></div>
+        <div><label class="lbl" for="fFile">PDF (up to 20 MB)</label><input id="fFile" type="file" accept="application/pdf,.pdf"></div>
+        <div><button class="b primary" type="button" id="fUpload">Upload PDF</button> <span id="fMsg"></span></div>
+      </div>
+      <div id="fList"></div>
     </section>
 
     <!-- CALENDAR -->
@@ -415,7 +440,7 @@
   $("lock").onclick = () => { try { sessionStorage.removeItem("serve_code"); } catch (e) {} location.reload(); };
 
   // ---------- tabs ----------
-  const GROUPS = { site: ["questions", "reading", "revival", "photos", "quotes", "scores"], notes: ["minutes"], roster: ["roster"], cal: ["cal"] };
+  const GROUPS = { site: ["questions", "reading", "files", "revival", "photos", "quotes", "scores"], notes: ["minutes"], roster: ["roster"], cal: ["cal"] };
   const ALLP = [].concat(...Object.values(GROUPS)), curSub = { site: "questions", notes: "minutes", roster: "roster", cal: "cal" };
   function showPanel(t) {
     ALLP.forEach(x => $("tab-" + x).hidden = x !== t);
@@ -423,6 +448,7 @@
     if (t === "minutes") window.SOD && SOD.minutes();
     if (t === "quotes" && !quotesLoaded) loadQuotes();
     if (t === "photos" && !photosLoaded) loadPhotos();
+    if (t === "files" && !filesLoaded) loadFiles();
   }
   function showGroup(g) {
     document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.tab === g));
@@ -948,6 +974,53 @@
     await post({ action: "addPhoto", image, caption: $("phCap").value.trim() });
     $("phFile").value = ""; $("phCap").value = ""; toast("Featured. It’s on the YP home page.");
     await loadPhotos();
+  });
+
+  // ---------- reading files (PDFs; ReadingFiles.gs in the Apps Script) ----------
+  let files = [], filesLoaded = false;
+  async function loadFiles() {
+    try { const d = await post({ action: "allFiles" }); files = d.files || []; filesLoaded = true; renderFiles(); }
+    catch (e) { $("fList").innerHTML = '<p class="help">' + (/Unknown action/.test(e.message) ? "Almost ready: add ReadingFiles.gs to the Apps Script (see the README), then reload." : "Couldn’t load files: " + e.message.replace(/</g, "&lt;")) + "</p>"; }
+  }
+  function renderFiles() {
+    const list = $("fList"); list.innerHTML = "";
+    if (!files.length) { list.innerHTML = '<p class="help">No files yet. Upload one above.</p>'; return; }
+    files.forEach(f => {
+      const el = document.createElement("div"); el.className = "file";
+      el.innerHTML = '<div class="top"><span class="pill"></span><span class="title"></span></div><div class="meta"></div>' +
+        '<div class="edit"><div><label class="lbl">Show until</label><input type="date"></div><div class="actions"></div></div>';
+      const pill = el.querySelector(".pill"); pill.classList.add(f.status); pill.textContent = f.status === "Shown" ? "On YP page" : f.status === "Hidden" ? "Hidden" : "Ended";
+      el.querySelector(".title").textContent = f.title;
+      el.querySelector(".meta").textContent = ["Uploaded " + DATES.label(f.day, { month: "short", day: "numeric" }),
+        f.until ? "until " + DATES.label(f.until, { month: "short", day: "numeric", year: "numeric" }) : "no end date",
+        f.kb ? (f.kb >= 1024 ? (f.kb / 1024).toFixed(1) + " MB" : f.kb + " KB") : "", f.note].filter(Boolean).join(" · ");
+      const date = el.querySelector("input[type=date]"); date.value = f.until || ""; date.setAttribute("aria-label", "Show " + f.title + " until");
+      const acts = el.querySelector(".actions");
+      const btn = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "b small " + cls; b.textContent = label; b.onclick = () => busy(b, fn); acts.appendChild(b); };
+      const set = async (p, msg) => { const d = await post({ action: "setFile", id: f.id, ...p }); if (d.files) files = d.files; renderFiles(); toast(msg); };
+      btn("Save date", "", () => set({ until: date.value }, date.value ? "Date saved" : "No end date"));
+      if (f.view) { const a = document.createElement("a"); a.className = "b"; a.href = f.view; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open ↗"; acts.appendChild(a); }
+      if (f.status === "Hidden") btn("Show on YP page", "primary", () => set({ status: "Shown" }, "Showing"));
+      else btn("Hide", "", () => set({ status: "Hidden" }, "Hidden, link turned off"));
+      btn("Delete", "danger", async () => { if (!confirm("Delete “" + f.title + "”? The PDF goes to the Drive trash and its link stops working.")) return; await post({ action: "deleteFile", id: f.id }); files = files.filter(x => x !== f); renderFiles(); toast("Deleted"); });
+      list.appendChild(el);
+    });
+  }
+  const readPdf = file => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).replace(/^data:[^;]*;/, "data:application/pdf;")); r.onerror = () => rej(new Error("Couldn’t read that file")); r.readAsDataURL(file); });
+  $("fUpload").onclick = () => busy($("fUpload"), async () => {
+    const file = $("fFile").files[0], title = $("fTitle").value.trim(), until = $("fUntil").value;
+    $("fMsg").textContent = "";
+    if (!title) { toast("Give the file a title"); return; }
+    if (!file) { toast("Choose a PDF first"); return; }
+    if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") { toast("That isn’t a PDF"); return; }
+    if (file.size > 20 * 1024 * 1024) { toast("That PDF is over 20 MB"); return; }
+    if (until && until < DATES.today()) { toast("Pick a “show until” date that hasn’t passed"); return; }
+    $("fMsg").textContent = "Uploading…";
+    try { await post({ action: "addFile", title, note: $("fNote").value.trim(), until, filename: file.name, file: await readPdf(file) }); }
+    finally { $("fMsg").textContent = ""; }
+    ["fTitle", "fNote", "fUntil", "fFile"].forEach(id => $(id).value = "");
+    $("fMsg").innerHTML = '<span class="ok">Uploaded. It’s on the YP home page.</span>';
+    await loadFiles();
   });
 
   // ---------- scores ----------

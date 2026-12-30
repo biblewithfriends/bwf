@@ -83,8 +83,18 @@
   const db = () => { let d = store.get(DBK, null); if (!d) { d = seed(); store.set(DBK, d); } return d; };
   const save = d => store.set(DBK, d);
 
+  // reading files (PDFs) in preview mode
+  const demoPdf = {};
+  function filesOut(d, all) {
+    const t = today();
+    return d.files.map(f => {
+      const st = f.status === "Hidden" ? "Hidden" : (f.until && f.until < t ? "Expired" : "Shown"), url = demoPdf[f.id] || "";
+      return { ...f, view: url, preview: url, status: st };
+    }).filter(f => all || f.status === "Shown").map(f => all ? f : { ...f, status: undefined }).reverse();
+  }
   function mock(p) {
     const d = db();
+    if (!d.files) d.files = [{ id: "sample", title: "(Sample) Reading outline", note: "PDFs the serving ones upload show here.", until: addDays(today(), 30), kb: 0, day: today(), status: "Shown" }];
     switch (p.action) {
       case "public":
         return { ok: true, readings: d.readings, leaves: d.leaves.filter(l => l.status === "Shown").sort((a, b) => b.id - a.id), quotes: d.quotes,
@@ -92,6 +102,23 @@
             .map(q => ({ id: q.id, question: q.question, answer: q.answer, answered: q.answered })),
           photos: (d.photos || []).filter(x => x.status === "Shown").slice().reverse().slice(0, 6), calShow: d.calShow || {} };
       case "scores": return { ok: true, scores: d.scores };
+      case "readingFiles": return { ok: true, files: filesOut(d, false) };
+      case "allFiles": return { ok: true, files: filesOut(d, true) };
+      case "addFile": {
+        if (!String(p.title || "").trim()) return { ok: false, error: "Give the file a title" };
+        if (!/^data:application\/pdf;base64,/.test(p.file || "")) return { ok: false, error: "Pick a PDF file" };
+        const id = "demo" + Date.now();
+        demoPdf[id] = p.file;                                // preview only: kept while this tab is open
+        d.files.push({ id, title: String(p.title).trim().slice(0, 120), note: String(p.note || "").slice(0, 300), until: p.until || "", kb: Math.round(p.file.length * 0.75 / 1024), day: today(), status: "Shown" });
+        save(d); return { ok: true };
+      }
+      case "setFile": {
+        const f = d.files.find(x => x.id === p.id); if (!f) return { ok: false, error: "File not found" };
+        if (p.until != null) f.until = p.until;
+        if (p.status) f.status = p.status === "Hidden" ? "Hidden" : "Shown";
+        save(d); return { ok: true, files: filesOut(d, true) };
+      }
+      case "deleteFile": d.files = d.files.filter(f => f.id !== p.id); delete demoPdf[p.id]; save(d); return { ok: true };
       case "calSet": { d.calShow = d.calShow || {}; d.calShow[String(p.key)] = !!p.show; save(d); return { ok: true, calShow: d.calShow }; }
       case "ask": {
         if (!String(p.question || "").trim()) return { ok: false, error: "Type a question first" };
@@ -215,6 +242,7 @@
     demo: DEMO, store,
     async public() { const d = await call({ action: "public" }, true); d.readings = (d.readings || []).map(decorate).sort((a, b) => a.date.localeCompare(b.date)); return d; },
     scores: () => call({ action: "scores" }, true),
+    files: () => call({ action: "readingFiles" }, true),
     post: p => call(p, false),
     week, decorate,
     // the reading(s) for a given day
