@@ -982,7 +982,7 @@
   let files = [], filesLoaded = false;
   async function loadFiles() {
     try { const d = await post({ action: "allFiles" }); files = d.files || []; filesLoaded = true; renderFiles(); }
-    catch (e) { $("fList").innerHTML = '<p class="help">' + (/Unknown action/.test(e.message) ? "Almost ready: add ReadingFiles.gs to the Apps Script (see the README), then reload." : "Couldn’t load files: " + e.message.replace(/</g, "&lt;")) + "</p>"; }
+    catch (e) { $("fList").innerHTML = '<p class="help">' + (/Unknown action/.test(e.message) ? "Almost ready: paste Code.gs Version 13 into the Apps Script, run setup, and deploy a new version. Then reload." : "Couldn’t load files: " + e.message.replace(/</g, "&lt;")) + "</p>"; }
   }
   function renderFiles() {
     const list = $("fList"); list.innerHTML = "";

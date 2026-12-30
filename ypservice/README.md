@@ -50,11 +50,7 @@ Serving ones upload PDFs under **YP website → Reading files**. Each upload get
 
 A link works only while its file is on: *Hide*, *Delete*, or passing its *show until* date (checked nightly around 1 AM) turns off both the page link and the Drive link. While a link works, anyone who has it can download the PDF.
 
-The backend is a separate Apps Script file, `ReadingFiles.gs` (not on GitHub, like Code.gs):
-1. In Apps Script: **+ → Script**, name it `ReadingFiles`, paste the file in.
-2. In Code.gs, first line inside `doGet(e)`: `var rf = readingFilesGet_(e); if (rf) return rf;` and near the top of `doPost(e)`: `var rp = readingFilesPost_(e); if (rp) return rp;`
-3. Run `setupReadingFiles` once (makes the **Reading Files** tab, the Drive folder **YP Reading Files**, and the nightly end-date check).
-4. Deploy → Manage deployments → ✏️ → New version.
+The backend is in **Code.gs Version 13** (not on GitHub). After pasting it in (keep your real `NOTIFY_EMAILS` lines), run `setup` once (it makes the **Reading Files** tab, the Drive folder **YP Reading Files**, and the nightly end-date check), then Deploy → Manage deployments → ✏️ → New version.
 
 ## Day to day (Serving Ones site)
 - **Questions:** write an answer → *Post to YP site*, or *Hide*. Names show here only, never on the YP site.
