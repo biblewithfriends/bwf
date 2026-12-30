@@ -45,6 +45,13 @@ Until then every page runs in preview mode with sample data (saved only in your 
 Deploy → Manage deployments → ✏️ → Version: **New version** → Deploy. The URL stays the same.
 Changing `NOTIFY_EMAILS` or the passcode also needs this step.
 
+## Reading files (Version 33)
+Serving ones upload PDFs under **YP website → Reading files**. Each upload gets its own link, like `biblewfriends.org/burlingameyp/read.html?f=week-1-reading-7k2q9x`, with a *Copy link* button. The files are **not** listed anywhere on the YP site, so only people who are sent a link can open it.
+
+A link works only while its file is on: *Hide*, *Delete*, or passing its *show until* date (checked nightly around 1 AM) turns off both the page link and the Drive link. While a link works, anyone who has it can download the PDF.
+
+The backend is in **Code.gs Version 13** (not on GitHub). After pasting it in (keep your real `NOTIFY_EMAILS` lines), run `setup` once (it makes the **Reading Files** tab, the Drive folder **YP Reading Files**, and the nightly end-date check), then Deploy → Manage deployments → ✏️ → New version.
+
 ## Day to day (Serving Ones site)
 - **Questions:** write an answer → *Post to YP site*, or *Hide*. Names show here only, never on the YP site.
 - **Reading plan:** pick book + chapter per day, or use *Fill the week* and *Save this week*. This sets the YP home page and the daily games.
