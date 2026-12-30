@@ -46,13 +46,15 @@ Deploy → Manage deployments → ✏️ → Version: **New version** → Deploy
 Changing `NOTIFY_EMAILS` or the passcode also needs this step.
 
 ## Reading files (Version 33)
-Serving ones can upload PDFs under **YP website → Reading files**. The backend is a separate Apps Script file, `ReadingFiles.gs` (not on GitHub, like Code.gs):
+Serving ones upload PDFs under **YP website → Reading files**. Each upload gets its own link, like `biblewfriends.org/burlingameyp/read.html?f=week-1-reading-7k2q9x`, with a *Copy link* button. The files are **not** listed anywhere on the YP site, so only people who are sent a link can open it.
+
+A link works only while its file is on: *Hide*, *Delete*, or passing its *show until* date (checked nightly around 1 AM) turns off both the page link and the Drive link. While a link works, anyone who has it can download the PDF.
+
+The backend is a separate Apps Script file, `ReadingFiles.gs` (not on GitHub, like Code.gs):
 1. In Apps Script: **+ → Script**, name it `ReadingFiles`, paste the file in.
 2. In Code.gs, first line inside `doGet(e)`: `var rf = readingFilesGet_(e); if (rf) return rf;` and near the top of `doPost(e)`: `var rp = readingFilesPost_(e); if (rp) return rp;`
-3. Run `setupReadingFiles` once (makes the **Reading Files** tab, the Drive folder **YP Reading Files**, and a nightly end-date check).
+3. Run `setupReadingFiles` once (makes the **Reading Files** tab, the Drive folder **YP Reading Files**, and the nightly end-date check).
 4. Deploy → Manage deployments → ✏️ → New version.
-
-A file's Drive link works only while it's showing. *Hide*, *Delete*, or passing its *show until* date (checked nightly around 1 AM) turns the link off. While it's up, anyone with the link can download it.
 
 ## Day to day (Serving Ones site)
 - **Questions:** write an answer → *Post to YP site*, or *Hide*. Names show here only, never on the YP site.

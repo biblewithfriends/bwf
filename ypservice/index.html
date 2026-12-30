@@ -224,6 +224,8 @@
   .pill.Shown { background: var(--green-l); color: var(--green); } .pill.Hidden, .pill.Expired { background: #eee; color: #666; }
   .file .edit { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; margin-top: 8px; }
   .file .edit input[type=date] { width: auto; }
+  .file .flink { display: flex; gap: 8px; margin-top: 8px; }
+  .file .flink input { flex: 1; min-width: 0; font: .9rem ui-monospace, monospace; background: var(--bg); }
   .file a.b { text-decoration: none; display: inline-block; padding: 5px 12px; font-size: .88rem; }
 </style>
 </head>
@@ -293,7 +295,7 @@
     <!-- READING FILES (PDFs) -->
     <section class="panel" id="tab-files" hidden>
       <h2>Reading files</h2>
-      <p class="help">Upload a PDF for the YP to read. It shows under “This week’s reading” on the YP home page. After the “show until” date it comes off the page and its link stops working.</p>
+      <p class="help">Upload a PDF and you get its own link to send the YP. It isn’t listed anywhere on the YP site, so only people with the link can open it. Hiding it, deleting it, or reaching its “show until” date turns the link off.</p>
       <div class="enj-form">
         <div class="row2">
           <div><label class="lbl" for="fTitle">Title</label><input id="fTitle" maxlength="120" placeholder="e.g. Week 1 reading"></div>
@@ -987,9 +989,13 @@
     if (!files.length) { list.innerHTML = '<p class="help">No files yet. Upload one above.</p>'; return; }
     files.forEach(f => {
       const el = document.createElement("div"); el.className = "file";
-      el.innerHTML = '<div class="top"><span class="pill"></span><span class="title"></span></div><div class="meta"></div>' +
+      el.innerHTML = '<div class="top"><span class="pill"></span><span class="title"></span></div><div class="meta"></div><div class="flink"><input readonly aria-label="Link"><button class="b small" type="button">Copy link</button></div>' +
         '<div class="edit"><div><label class="lbl">Show until</label><input type="date"></div><div class="actions"></div></div>';
-      const pill = el.querySelector(".pill"); pill.classList.add(f.status); pill.textContent = f.status === "Shown" ? "On YP page" : f.status === "Hidden" ? "Hidden" : "Ended";
+      const pill = el.querySelector(".pill"); pill.classList.add(f.status); pill.textContent = f.status === "Shown" ? "Link works" : f.status === "Hidden" ? "Hidden, link off" : "Ended, link off";
+      const url = fileLink(f), li = el.querySelector(".flink input"), cp = el.querySelector(".flink button");
+      li.value = url; li.onfocus = () => li.select();
+      cp.onclick = async () => { try { await navigator.clipboard.writeText(url); } catch (e) { li.select(); document.execCommand("copy"); } toast("Link copied"); };
+      if (!f.code) el.querySelector(".flink").hidden = true;
       el.querySelector(".title").textContent = f.title;
       el.querySelector(".meta").textContent = ["Uploaded " + DATES.label(f.day, { month: "short", day: "numeric" }),
         f.until ? "until " + DATES.label(f.until, { month: "short", day: "numeric", year: "numeric" }) : "no end date",
@@ -999,13 +1005,14 @@
       const btn = (label, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "b small " + cls; b.textContent = label; b.onclick = () => busy(b, fn); acts.appendChild(b); };
       const set = async (p, msg) => { const d = await post({ action: "setFile", id: f.id, ...p }); if (d.files) files = d.files; renderFiles(); toast(msg); };
       btn("Save date", "", () => set({ until: date.value }, date.value ? "Date saved" : "No end date"));
-      if (f.view) { const a = document.createElement("a"); a.className = "b"; a.href = f.view; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open ↗"; acts.appendChild(a); }
-      if (f.status === "Hidden") btn("Show on YP page", "primary", () => set({ status: "Shown" }, "Showing"));
+      if (f.view) { const a = document.createElement("a"); a.className = "b"; a.href = f.view; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open PDF ↗"; acts.appendChild(a); }
+      if (f.status === "Hidden") btn("Turn link back on", "primary", () => set({ status: "Shown" }, "Link is on"));
       else btn("Hide", "", () => set({ status: "Hidden" }, "Hidden, link turned off"));
       btn("Delete", "danger", async () => { if (!confirm("Delete “" + f.title + "”? The PDF goes to the Drive trash and its link stops working.")) return; await post({ action: "deleteFile", id: f.id }); files = files.filter(x => x !== f); renderFiles(); toast("Deleted"); });
       list.appendChild(el);
     });
   }
+  const fileLink = f => new URL("../burlingameyp/read.html?f=" + encodeURIComponent(f.code || ""), location.href).href;
   const readPdf = file => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).replace(/^data:[^;]*;/, "data:application/pdf;")); r.onerror = () => rej(new Error("Couldn’t read that file")); r.readAsDataURL(file); });
   $("fUpload").onclick = () => busy($("fUpload"), async () => {
     const file = $("fFile").files[0], title = $("fTitle").value.trim(), until = $("fUntil").value;
@@ -1019,7 +1026,7 @@
     try { await post({ action: "addFile", title, note: $("fNote").value.trim(), until, filename: file.name, file: await readPdf(file) }); }
     finally { $("fMsg").textContent = ""; }
     ["fTitle", "fNote", "fUntil", "fFile"].forEach(id => $(id).value = "");
-    $("fMsg").innerHTML = '<span class="ok">Uploaded. It’s on the YP home page.</span>';
+    $("fMsg").innerHTML = '<span class="ok">Uploaded. Its link is below — tap Copy link to send it.</span>';
     await loadFiles();
   });
 

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading · Burlingame YP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/common.css">
+<link rel="icon" type="image/svg+xml" href="assets/icons/logo-rounded.svg?v=12">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png?v=12">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=12">
+<meta name="theme-color" content="#24402f">
+<style>
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; margin: 0; }
+  .rbar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--paper); border-bottom: 1.5px solid var(--line); }
+  .rbar .home { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); font: 600 1.05rem var(--font-display, "Fredoka", system-ui); white-space: nowrap; }
+  .rbar .home img { width: 30px; height: 30px; border-radius: 8px; }
+  .rbar .t { flex: 1; min-width: 0; }
+  .rbar h1 { margin: 0; font: 600 1.15rem var(--font-display, "Fredoka", system-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rbar p { margin: 1px 0 0; color: var(--soft); font-weight: 600; font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rbar .sep { width: 1.5px; align-self: stretch; background: var(--line); }
+  iframe { flex: 1; width: 100%; border: 0; background: #f2f2ee; }
+  .msg { flex: 1; display: grid; place-items: center; text-align: center; padding: 30px 20px; }
+  .msg .big { font-size: 3rem; display: block; margin-bottom: 8px; }
+  .msg h2 { margin: 0 0 6px; font-family: var(--font-display, "Fredoka", system-ui); }
+  .msg p { color: var(--soft); font-weight: 600; max-width: 34ch; margin: 0 auto 16px; }
+  @media (max-width: 560px) { .rbar .home span, .rbar .sep { display: none; } }
+</style>
+</head>
+<body>
+<header class="rbar">
+  <a class="home" href="./"><img src="assets/icons/logo-rounded.svg?v=12" alt=""><span>Burlingame YP</span></a>
+  <span class="sep" aria-hidden="true"></span>
+  <div class="t"><h1 id="title">Loading…</h1><p id="note" hidden></p></div>
+  <a class="btn small white" id="open" target="_blank" rel="noopener" hidden>Open ↗</a>
+</header>
+<div class="msg" id="msg"><div><span class="big">📄</span><p>Opening the reading…</p></div></div>
+<iframe id="frame" title="Reading" hidden></iframe>
+
+<script src="assets/config.js"></script>
+<script src="assets/bible.js"></script>
+<script src="assets/api.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const code = new URLSearchParams(location.search).get("f") || "";
+  const ended = text => {
+    $("title").textContent = "Reading";
+    $("msg").innerHTML = '<div><span class="big">🍂</span><h2>This link isn’t working</h2><p></p><a class="btn" href="./">Go to the YP page</a></div>';
+    $("msg").querySelector("p").textContent = text;
+  };
+  if (!code) { ended("The link is missing part of its address. Ask a serving one to send it again."); return; }
+  API.file(code).then(d => {
+    const f = d.file;
+    document.title = f.title + " · Burlingame YP";
+    $("title").textContent = f.title;
+    const sub = f.note || (f.until ? "Available until " + DATES.label(f.until, { month: "long", day: "numeric" }) : "");
+    if (sub) { $("note").textContent = sub; $("note").hidden = false; }
+    if (!f.preview) { ended("This is a sample in preview mode. Real PDFs open here."); return; }
+    $("open").href = f.view || f.preview; $("open").hidden = false;
+    $("frame").src = f.preview; $("frame").hidden = false; $("msg").hidden = true;
+  }).catch(e => ended(/ended|exist/.test(e.message) ? "It may have ended, or it was turned off. Ask a serving one for a new link." : "Couldn’t load right now. Refresh in a bit."));
+})();
+</script>
+</body>
+</html>

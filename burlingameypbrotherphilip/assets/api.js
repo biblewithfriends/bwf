@@ -94,7 +94,7 @@
   }
   function mock(p) {
     const d = db();
-    if (!d.files) d.files = [{ id: "sample", title: "(Sample) Reading outline", note: "PDFs the serving ones upload show here.", until: addDays(today(), 30), kb: 0, day: today(), status: "Shown" }];
+    if (!d.files) d.files = [{ id: "sample", code: "sample-reading-abc123", title: "(Sample) Reading outline", note: "Each uploaded PDF gets its own link like this one.", until: addDays(today(), 30), kb: 0, day: today(), status: "Shown" }];
     switch (p.action) {
       case "public":
         return { ok: true, readings: d.readings, leaves: d.leaves.filter(l => l.status === "Shown").sort((a, b) => b.id - a.id), quotes: d.quotes,
@@ -102,15 +102,18 @@
             .map(q => ({ id: q.id, question: q.question, answer: q.answer, answered: q.answered })),
           photos: (d.photos || []).filter(x => x.status === "Shown").slice().reverse().slice(0, 6), calShow: d.calShow || {} };
       case "scores": return { ok: true, scores: d.scores };
-      case "readingFiles": return { ok: true, files: filesOut(d, false) };
+      case "readingFile": {
+        const f = filesOut(d, false).find(x => x.code === String(p.f || "").toLowerCase());
+        return f ? { ok: true, file: f } : { ok: false, error: "This link has ended or doesn’t exist" };
+      }
       case "allFiles": return { ok: true, files: filesOut(d, true) };
       case "addFile": {
         if (!String(p.title || "").trim()) return { ok: false, error: "Give the file a title" };
         if (!/^data:application\/pdf;base64,/.test(p.file || "")) return { ok: false, error: "Pick a PDF file" };
-        const id = "demo" + Date.now();
+        const id = "demo" + Date.now(), code = String(p.title).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32) + "-" + Math.random().toString(36).slice(2, 8);
         demoPdf[id] = p.file;                                // preview only: kept while this tab is open
-        d.files.push({ id, title: String(p.title).trim().slice(0, 120), note: String(p.note || "").slice(0, 300), until: p.until || "", kb: Math.round(p.file.length * 0.75 / 1024), day: today(), status: "Shown" });
-        save(d); return { ok: true };
+        d.files.push({ id, title: String(p.title).trim().slice(0, 120), note: String(p.note || "").slice(0, 300), until: p.until || "", kb: Math.round(p.file.length * 0.75 / 1024), day: today(), status: "Shown", code });
+        save(d); return { ok: true, code };
       }
       case "setFile": {
         const f = d.files.find(x => x.id === p.id); if (!f) return { ok: false, error: "File not found" };
@@ -220,7 +223,7 @@
       return res;
     }
     const res = isGet
-      ? await fetch(CFG.SCRIPT_URL + "?action=" + encodeURIComponent(p.action) + "&t=" + Date.now())
+      ? await fetch(CFG.SCRIPT_URL + "?" + Object.keys(p).map(k => k + "=" + encodeURIComponent(p[k])).join("&") + "&t=" + Date.now())
       : await fetch(CFG.SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(p) });
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || "Something went wrong");
@@ -242,7 +245,7 @@
     demo: DEMO, store,
     async public() { const d = await call({ action: "public" }, true); d.readings = (d.readings || []).map(decorate).sort((a, b) => a.date.localeCompare(b.date)); return d; },
     scores: () => call({ action: "scores" }, true),
-    files: () => call({ action: "readingFiles" }, true),
+    file: f => call({ action: "readingFile", f }, true),
     post: p => call(p, false),
     week, decorate,
     // the reading(s) for a given day
